@@ -4,6 +4,9 @@ import com.quarkdown.core.lexer.scan.Matchers.balancedDelimiters
 import com.quarkdown.core.lexer.scan.Matchers.unescapedMatch
 import com.quarkdown.core.parser.walker.funcall.FunctionCallGrammar.Companion.ARGUMENT_BEGIN
 import com.quarkdown.core.parser.walker.funcall.FunctionCallGrammar.Companion.ARGUMENT_END
+import com.quarkdown.core.source.SourceInput
+import com.quarkdown.core.source.trim
+import com.quarkdown.core.source.trimIndent
 
 /**
  * A variant of the delimiters that wrap an inline function call argument.
@@ -61,9 +64,10 @@ enum class ArgumentDelimiters(
 
     /**
      * @param content the raw content of an argument wrapped by this variant
-     * @return the value of the argument: [content] as-is if this variant [preservesWhitespace], trimmed otherwise
+     * @return the value of the argument, read in place: [content] as-is if this variant [preservesWhitespace],
+     *         trimmed otherwise
      */
-    fun valueOf(content: String): String =
+    fun valueOf(content: SourceInput): SourceInput =
         when {
             preservesWhitespace -> content
             else -> content.trimIndent().trim()

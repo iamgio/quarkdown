@@ -1,7 +1,7 @@
 package com.quarkdown.core.lexer.scan.block.base
 
 import com.quarkdown.core.lexer.scan.LineCursor
-import com.quarkdown.core.lexer.scan.Lines
+import com.quarkdown.core.lexer.scan.testLines
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 class CommentRecognizerTest {
     private fun comment(source: String) =
         CommentRecognizer
-            .open(LineCursor(Lines.of(source), 0))
+            .open(LineCursor(testLines(source), 0))
             ?.token
             ?.data
             ?.text

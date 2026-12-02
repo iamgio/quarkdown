@@ -1,6 +1,7 @@
 package com.quarkdown.core.lexer.scan.inline.quarkdown
 
 import com.quarkdown.core.lexer.tokens.InlineMathToken
+import com.quarkdown.core.source.SourceInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -9,7 +10,7 @@ class InlineMathRecognizerTest {
     private fun math(
         source: String,
         index: Int = 0,
-    ) = InlineMathRecognizer.recognize("$source\n", index)?.token as InlineMathToken?
+    ) = InlineMathRecognizer.recognize(SourceInput.of("$source\n"), index)?.token as InlineMathToken?
 
     @Test
     fun `reads an isolated expression`() {

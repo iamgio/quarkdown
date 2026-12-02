@@ -1,5 +1,6 @@
 package com.quarkdown.core.lexer.scan.inline
 
+import com.quarkdown.core.source.SourceInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -10,14 +11,14 @@ class DelimiterRunTest {
     private fun run(
         source: String,
         index: Int,
-    ) = DelimiterRuns.classify(source, index, source[index])
+    ) = DelimiterRuns.classify(SourceInput.of(source), index, source[index])
 
     @Test
     fun `counts runs and finds line starts`() {
-        assertEquals(3, DelimiterRuns.runLengthOf("***a", 0, '*'))
-        assertEquals(0, DelimiterRuns.runLengthOf("a***", 0, '*'))
-        assertTrue(DelimiterRuns.isLineStart("x\n*a*", 2))
-        assertFalse(DelimiterRuns.isLineStart("x*a*", 1))
+        assertEquals(3, DelimiterRuns.runLengthOf(SourceInput.of("***a"), 0, '*'))
+        assertEquals(0, DelimiterRuns.runLengthOf(SourceInput.of("a***"), 0, '*'))
+        assertTrue(DelimiterRuns.isLineStart(SourceInput.of("x\n*a*"), 2))
+        assertFalse(DelimiterRuns.isLineStart(SourceInput.of("x*a*"), 1))
     }
 
     @Test
@@ -45,7 +46,7 @@ class DelimiterRunTest {
         assertPairsNothing(run("~~~a~~~", 0)!!)
         assertEquals(3, run("~~~a~~~", 0)!!.originalLength)
         assertPairsNothing(run("a * b", 2)!!)
-        assertNull(DelimiterRuns.classify("a * b", 0, '*'))
+        assertNull(DelimiterRuns.classify(SourceInput.of("a * b"), 0, '*'))
     }
 
     private fun assertPairsNothing(run: DelimiterRun) {

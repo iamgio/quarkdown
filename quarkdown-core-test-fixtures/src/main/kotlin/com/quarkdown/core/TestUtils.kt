@@ -3,6 +3,7 @@ package com.quarkdown.core
 import com.quarkdown.core.ast.AstRoot
 import com.quarkdown.core.ast.InlineContent
 import com.quarkdown.core.ast.Node
+import com.quarkdown.core.context.Context
 import com.quarkdown.core.context.MutableContext
 import com.quarkdown.core.filesystem.FileSystem
 import com.quarkdown.core.lexer.Lexer
@@ -58,6 +59,7 @@ fun readSource(path: String) =
  * @param assertType if `true`, asserts each output node is of type [T]
  * @param lexer lexer to use to tokenize
  * @param parser parser to use on each token
+ * @param context if set, the context whose source locations record where each parsed node was written
  * @param T type of the nodes to output
  * @return iterator of the parsed nodes
  */
@@ -65,13 +67,14 @@ inline fun <reified T : Node> nodesIterator(
     lexer: Lexer,
     parser: TokenVisitor<Node>,
     assertType: Boolean = true,
+    context: Context? = null,
 ): Iterator<T> =
     lexer
         .tokenize()
         .filterNot { it is NewlineToken }
         .filterNot { it is PlainTextToken && it.data.text.isBlank() }
         .filterNot { it is LineBreakToken && it.data.text.first() != ' ' && it.data.text.first() != '\\' }
-        .map { it to it.accept(parser) }
+        .map { token -> token to token.accept(parser).also { context?.attributes?.sourceLocations?.record(token, it) } }
         .onEach { (token, node) ->
             if (assertType) {
                 assertIs<T>(

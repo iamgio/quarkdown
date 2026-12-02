@@ -12,6 +12,7 @@ import com.quarkdown.core.lexer.scan.block.Interruption
 import com.quarkdown.core.lexer.scan.block.extendWhile
 import com.quarkdown.core.lexer.scan.block.match
 import com.quarkdown.core.lexer.tokens.FootnoteDefinitionToken
+import com.quarkdown.core.source.slice
 
 /**
  * Recognizes a footnote definition.
@@ -28,12 +29,12 @@ class FootnoteDefinitionRecognizer(
                 line.charAt(line.contentStart) == LABEL_BEGIN &&
                 line.charAt(line.contentStart + 1) == FOOTNOTE_MARKER
         if (!isFootnote) return null
-        val scanner = Scanner(line.sourceOf(), index = line.contentStart + 2)
+        val scanner = Scanner(line.input, index = line.contentStart + 2)
         val label = scanner.takeDefinitionLabel() ?: return null
         if (!scanner.take(DEFINITION_MARKER)) return null
         scanner.takeWhile { it == ' ' }
         val extent = cursor.extendWhile { !it.current.isEmpty && !interruption.interrupts(it) }
-        val content = line.sourceSlice(minOf(scanner.index, extent.endIndex), extent.endIndex)
-        return cursor.match(extent) { FootnoteDefinitionToken(it, label, content) }
+        val content = line.input.slice(minOf(scanner.index, extent.endIndex), extent.endIndex)
+        return cursor.match(extent) { FootnoteDefinitionToken(it, label.text, content) }
     }
 }

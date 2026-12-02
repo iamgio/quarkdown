@@ -4,6 +4,7 @@ import com.quarkdown.core.lexer.scan.inline.DelimiterRuns
 import com.quarkdown.core.lexer.scan.inline.InlineMatch
 import com.quarkdown.core.lexer.scan.inline.InlinePiece
 import com.quarkdown.core.lexer.scan.inline.InlineRecognizer
+import com.quarkdown.core.source.SourceInput
 
 private const val DELIMITER_CHARS = "*_~"
 
@@ -18,12 +19,12 @@ private const val DELIMITER_CHARS = "*_~"
  */
 object DelimiterRunRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        val char = source.getOrNull(index) ?: return null
+        val char = input.charAt(index) ?: return null
         if (char !in DELIMITER_CHARS) return null
-        val run = DelimiterRuns.classify(source, index, char) ?: return null
+        val run = DelimiterRuns.classify(input, index, char) ?: return null
         return InlineMatch(InlinePiece.Delimiter(run), index + run.originalLength)
     }
 }

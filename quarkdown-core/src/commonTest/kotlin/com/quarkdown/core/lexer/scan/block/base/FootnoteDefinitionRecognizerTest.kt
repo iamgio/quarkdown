@@ -1,8 +1,8 @@
 package com.quarkdown.core.lexer.scan.block.base
 
 import com.quarkdown.core.lexer.scan.LineCursor
-import com.quarkdown.core.lexer.scan.Lines
 import com.quarkdown.core.lexer.scan.block.BaseInterruptions
+import com.quarkdown.core.lexer.scan.testLines
 import com.quarkdown.core.lexer.tokens.FootnoteDefinitionToken
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,13 +11,13 @@ import kotlin.test.assertNull
 class FootnoteDefinitionRecognizerTest {
     private val recognizer = FootnoteDefinitionRecognizer(BaseInterruptions.paragraph)
 
-    private fun footnote(source: String) = recognizer.open(LineCursor(Lines.of(source), 0))?.token as FootnoteDefinitionToken?
+    private fun footnote(source: String) = recognizer.open(LineCursor(testLines(source), 0))?.token as FootnoteDefinitionToken?
 
     @Test
     fun `reads the label and a one-line definition`() {
         val one = footnote("[^f]: one\n")!!
         assertEquals("f", one.label)
-        assertEquals("one", one.content)
+        assertEquals("one", one.content.text)
         assertEquals("[^f]: one", one.data.text)
     }
 

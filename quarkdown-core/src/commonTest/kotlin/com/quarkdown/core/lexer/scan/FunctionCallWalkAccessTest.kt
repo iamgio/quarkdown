@@ -1,5 +1,6 @@
 package com.quarkdown.core.lexer.scan
 
+import com.quarkdown.core.parser.walker.funcall.FunctionCallWalkerParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -49,7 +50,9 @@ class FunctionCallWalkAccessTest {
         val tail = "\nPlain paragraph text that follows the call.\n".repeat(10_000)
         val source = CountingCharSequence(call + tail)
 
-        val result = assertNotNull(walkFunctionCallAt(source, 0))
+        // Inputs hold plain strings, which cannot count reads: the walker parser is what reads lazily,
+        // and walkFunctionCallAt hands it a view of the input with no copy.
+        val result = assertNotNull(FunctionCallWalkerParser(source, allowsBody = true).parse())
 
         assertEquals(call.trimEnd(), result.sourceText.toString().trimEnd())
         assertTrue(

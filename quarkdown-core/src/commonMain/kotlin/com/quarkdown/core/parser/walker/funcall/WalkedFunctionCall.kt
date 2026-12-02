@@ -2,6 +2,7 @@ package com.quarkdown.core.parser.walker.funcall
 
 import com.quarkdown.core.function.call.FunctionCall
 import com.quarkdown.core.parser.BlockTokenParser
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Structured data produced by [FunctionCallWalkerParser] which represents a function call.
@@ -22,12 +23,12 @@ data class WalkedFunctionCall(
 /**
  * Structured data produced by [FunctionCallWalkerParser] which represents a function call argument.
  * @param name the name of the argument, if the argument is named
- * @param value the raw value of the argument
- * @param range the range of the argument value (including delimiters) in the source text
+ * @param value the value of the argument, read in place from the walked input
+ * @param range the position of the argument (including delimiters) in the walked input
  */
 data class WalkedFunctionArgument(
     val name: String?,
-    val value: String,
+    val value: SourceInput,
     val range: IntRange,
 )
 

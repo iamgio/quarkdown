@@ -1,5 +1,6 @@
 package com.quarkdown.core.lexer.scan.inline.quarkdown
 
+import com.quarkdown.core.source.SourceInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -8,7 +9,7 @@ class ExpressionFunctionCallRecognizerTest {
     private fun call(
         source: String,
         index: Int = 0,
-    ) = ExpressionFunctionCallRecognizer.recognize("$source\n", index)
+    ) = ExpressionFunctionCallRecognizer.recognize(SourceInput.of("$source\n"), index)
 
     @Test
     fun `matches at a line start and always produces a token`() {

@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ScannerTest {
-    private fun scanner(source: String) = Scanner(source)
+    private fun scanner(source: String) = testScanner(source)
 
     @Test
     fun `peeks, marks and slices`() {
@@ -23,7 +23,7 @@ class ScannerTest {
 
     @Test
     fun `respects its limit`() {
-        val scanner = Scanner("abcdef", limit = 3)
+        val scanner = testScanner("abcdef", limit = 3)
         assertEquals(3, scanner.takeWhile { true })
         assertTrue(scanner.isAtEnd)
         assertNull(scanner.peek())

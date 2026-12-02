@@ -17,7 +17,7 @@ object CommentRecognizer : BlockRecognizer {
 
     override fun open(cursor: LineCursor): BlockMatch? {
         val line = cursor.current
-        val end = commentEndAt(line.sourceOf(), line.start) ?: return null
+        val end = commentEndAt(line.input, line.start) ?: return null
         val lineCount = cursor.lineCountThrough(end) ?: return null
         return cursor.match(lineCount, endIndex = end, wrap = ::CommentToken)
     }

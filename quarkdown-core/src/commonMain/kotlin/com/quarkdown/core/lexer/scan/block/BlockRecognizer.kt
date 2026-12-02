@@ -184,7 +184,7 @@ fun LineCursor.match(
     wrap: (TokenData) -> Token,
 ): BlockMatch {
     val start = current.start
-    val data = TokenData(text = current.sourceSlice(start, endIndex), position = start until endIndex)
+    val data = TokenData(text = current.sourceSlice(start, endIndex), position = start until endIndex, input = current.input)
     return BlockMatch(wrap(data), lineCount, scanEnd = endIndex)
 }
 

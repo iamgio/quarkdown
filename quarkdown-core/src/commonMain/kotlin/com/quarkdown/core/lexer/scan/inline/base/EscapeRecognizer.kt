@@ -6,6 +6,7 @@ import com.quarkdown.core.lexer.scan.inline.InlineMatch
 import com.quarkdown.core.lexer.scan.inline.InlineRecognizer
 import com.quarkdown.core.lexer.scan.inline.inlineMatch
 import com.quarkdown.core.lexer.tokens.EscapeToken
+import com.quarkdown.core.source.SourceInput
 
 private const val ESCAPABLE = "!\"#$%&'()*+,-./:;<=>?@[]\\^_`{|}~"
 
@@ -14,14 +15,14 @@ private const val ESCAPABLE = "!\"#$%&'()*+,-./:;<=>?@[]\\^_`{|}~"
  */
 object EscapeRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        if (source.getOrNull(index) != ESCAPE) return null
-        val scanner = Scanner(source, index = index)
+        if (input.charAt(index) != ESCAPE) return null
+        val scanner = Scanner(input, index = index)
         scanner.take(ESCAPE)
         val escaped = scanner.peek() ?: return null
         if (!scanner.takeIf { it in ESCAPABLE }) return null
-        return inlineMatch(source, index, scanner.index) { EscapeToken(it, character = escaped.toString()) }
+        return inlineMatch(input, index, scanner.index) { EscapeToken(it, character = escaped.toString()) }
     }
 }

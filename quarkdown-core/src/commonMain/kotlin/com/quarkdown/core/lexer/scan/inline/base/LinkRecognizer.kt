@@ -8,18 +8,19 @@ import com.quarkdown.core.lexer.scan.inline.inlineMatch
 import com.quarkdown.core.lexer.scan.inline.takeLabel
 import com.quarkdown.core.lexer.scan.inline.takeLinkTarget
 import com.quarkdown.core.lexer.tokens.LinkToken
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Recognizes a link with its label in brackets and its destination in parentheses.
  */
 object LinkRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        if (source.getOrNull(index) != LABEL_BEGIN) return null
-        val scanner = Scanner(source, index = index)
+        if (input.charAt(index) != LABEL_BEGIN) return null
+        val scanner = Scanner(input, index = index)
         val (label, target) = scanner.takeLabel { takeLinkTarget() } ?: return null
-        return inlineMatch(source, index, scanner.index) { LinkToken(it, label = label, url = target.url, title = target.title) }
+        return inlineMatch(input, index, scanner.index) { LinkToken(it, label = label, url = target.url, title = target.title) }
     }
 }

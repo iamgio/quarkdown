@@ -1,6 +1,7 @@
 package com.quarkdown.core.lexer.scan.inline.quarkdown
 
 import com.quarkdown.core.lexer.scan.CharCategories
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Sequences of characters that correspond to text symbols.
@@ -47,12 +48,12 @@ enum class TextSymbolReplacement(
      */
     EN_DASH('–') {
         override fun matches(
-            source: CharSequence,
+            input: SourceInput,
             index: Int,
         ): Int? {
-            if (source.getOrNull(index) != '-') return null
-            val before = source.getOrNull(index - 2).isWordChar() && source.getOrNull(index - 1).isSpace()
-            val after = source.getOrNull(index + 1).isSpace() && source.getOrNull(index + 2).isWordChar()
+            if (input.charAt(index) != '-') return null
+            val before = input.charAt(index, -2).isWordChar() && input.charAt(index, -1).isSpace()
+            val after = input.charAt(index, 1).isSpace() && input.charAt(index, 2).isWordChar()
             return 1.takeIf { before && after }
         }
     },
@@ -64,12 +65,12 @@ enum class TextSymbolReplacement(
      */
     ELLIPSIS('…') {
         override fun matches(
-            source: CharSequence,
+            input: SourceInput,
             index: Int,
         ): Int? {
-            if (literalAt(source, index, "...") == null) return null
-            val endsWord = source.getOrNull(index + 3).isSpaceOrEdge()
-            val startsWord = source.getOrNull(index - 1).isSpaceOrEdge()
+            if (literalAt(input, index, "...") == null) return null
+            val endsWord = input.charAt(index, 3).isSpaceOrEdge()
+            val startsWord = input.charAt(index, -1).isSpaceOrEdge()
             return 3.takeIf { endsWord || startsWord }
         }
     },
@@ -121,11 +122,11 @@ enum class TextSymbolReplacement(
      */
     TYPOGRAPHIC_LEFT_APOSTROPHE('‘') {
         override fun matches(
-            source: CharSequence,
+            input: SourceInput,
             index: Int,
         ): Int? {
-            if (source.getOrNull(index) != '\'') return null
-            return 1.takeIf { source.getOrNull(index - 1).isSpaceOrEdge() && source.getOrNull(index + 1).isWordChar() }
+            if (input.charAt(index) != '\'') return null
+            return 1.takeIf { input.charAt(index, -1).isSpaceOrEdge() && input.charAt(index, 1).isWordChar() }
         }
     },
 
@@ -136,11 +137,11 @@ enum class TextSymbolReplacement(
      */
     TYPOGRAPHIC_RIGHT_APOSTROPHE('’') {
         override fun matches(
-            source: CharSequence,
+            input: SourceInput,
             index: Int,
         ): Int? {
-            if (source.getOrNull(index) != '\'') return null
-            return 1.takeIf { !source.getOrNull(index - 1).isSpace() }
+            if (input.charAt(index) != '\'') return null
+            return 1.takeIf { !input.charAt(index, -1).isSpace() }
         }
     },
 
@@ -151,11 +152,11 @@ enum class TextSymbolReplacement(
      */
     TYPOGRAPHIC_LEFT_QUOTATION_MARK('“') {
         override fun matches(
-            source: CharSequence,
+            input: SourceInput,
             index: Int,
         ): Int? {
-            if (source.getOrNull(index) != '"') return null
-            return 1.takeIf { !source.getOrNull(index - 1).isWordChar() && source.getOrNull(index + 1).isWordChar() }
+            if (input.charAt(index) != '"') return null
+            return 1.takeIf { !input.charAt(index, -1).isWordChar() && input.charAt(index, 1).isWordChar() }
         }
     },
 
@@ -166,11 +167,11 @@ enum class TextSymbolReplacement(
      */
     TYPOGRAPHIC_RIGHT_QUOTATION_MARK('”') {
         override fun matches(
-            source: CharSequence,
+            input: SourceInput,
             index: Int,
         ): Int? {
-            if (source.getOrNull(index) != '"') return null
-            return 1.takeIf { !source.getOrNull(index - 1).isSpace() && !source.getOrNull(index + 1).isWordChar() }
+            if (input.charAt(index) != '"') return null
+            return 1.takeIf { !input.charAt(index, -1).isSpace() && !input.charAt(index, 1).isWordChar() }
         }
     },
     ;
@@ -181,9 +182,9 @@ enum class TextSymbolReplacement(
      * @return the amount of characters the sequence spans, or `null` when it does not start at [index]
      */
     open fun matches(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
-    ): Int? = literalAt(source, index, sequence!!, ignoreCase)
+    ): Int? = literalAt(input, index, sequence!!, ignoreCase)
 }
 
 /**
@@ -194,11 +195,11 @@ enum class TextSymbolReplacement(
  * @return the length of [text] when it starts at [index], or `null` otherwise
  */
 private fun literalAt(
-    source: CharSequence,
+    input: SourceInput,
     index: Int,
     text: String,
     ignoreCase: Boolean = false,
-): Int? = text.length.takeIf { source.startsWith(text, index, ignoreCase) }
+): Int? = text.length.takeIf { input.startsWith(text, index, ignoreCase) }
 
 /**
  * @return whether the character is an ASCII letter, digit or underscore

@@ -1,7 +1,9 @@
 package com.quarkdown.core
 
+import com.quarkdown.core.ast.quarkdown.FunctionCallNode
 import com.quarkdown.core.context.Context
 import com.quarkdown.core.context.MutableContext
+import com.quarkdown.core.context.locationOf
 import com.quarkdown.core.document.size.Size
 import com.quarkdown.core.document.size.Sizes
 import com.quarkdown.core.document.size.cm
@@ -20,6 +22,8 @@ import com.quarkdown.core.function.value.data.Range
 import com.quarkdown.core.function.value.factory.IllegalRawValueException
 import com.quarkdown.core.function.value.factory.ValueFactory
 import com.quarkdown.core.misc.color.Color
+import com.quarkdown.core.source.SourceInput
+import com.quarkdown.core.source.slice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
@@ -32,6 +36,16 @@ import kotlin.test.assertNull
  */
 class ValueFactoryTest {
     private fun newContext() = MutableContext(QuarkdownFlavor).apply { attachMockPipeline() }
+
+    @Test
+    fun `body argument is lexed in place`() {
+        // A body argument holds its input, not a copy of its text: what it parses into keeps source positions.
+        val body = SourceInput.of("xx Hello .func {x}").let { it.slice(3, it.end) }
+        val context = newContext()
+        val content = ValueFactory.inlineMarkdown(DynamicValue(body), context).unwrappedValue.children
+        val call = content.filterIsInstance<FunctionCallNode>().single()
+        assertEquals(9 until 18, context.locationOf(call)?.let { it.start until it.endExclusive })
+    }
 
     @Test
     fun string() {

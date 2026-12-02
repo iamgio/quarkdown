@@ -3,6 +3,7 @@ package com.quarkdown.core.lexer.tokens
 import com.quarkdown.core.lexer.Token
 import com.quarkdown.core.lexer.TokenData
 import com.quarkdown.core.lexer.scan.inline.quarkdown.TextSymbolReplacement
+import com.quarkdown.core.source.SourceInput
 import com.quarkdown.core.visitor.token.TokenVisitor
 
 // Inline tokens
@@ -92,9 +93,9 @@ class LineBreakToken(
  */
 class LinkToken(
     data: TokenData,
-    val label: String,
+    val label: SourceInput,
     val url: String,
-    val title: String?,
+    val title: SourceInput?,
 ) : Token(data) {
     override fun <T> accept(visitor: TokenVisitor<T>) = visitor.visit(this)
 }
@@ -145,8 +146,8 @@ class UrlAutolinkToken(
  */
 class ReferenceLinkToken(
     data: TokenData,
-    val label: String,
-    val reference: String?,
+    val label: SourceInput,
+    val reference: SourceInput?,
 ) : Token(data) {
     override fun <T> accept(visitor: TokenVisitor<T>) = visitor.visit(this)
 }
@@ -169,7 +170,7 @@ class ReferenceLinkToken(
 class ReferenceFootnoteToken(
     data: TokenData,
     val label: String,
-    val definition: String?,
+    val definition: SourceInput?,
 ) : Token(data) {
     override fun <T> accept(visitor: TokenVisitor<T>) = visitor.visit(this)
 }
@@ -189,9 +190,9 @@ class ReferenceFootnoteToken(
  */
 class ImageToken(
     data: TokenData,
-    val label: String,
+    val label: SourceInput,
     val url: String,
-    val title: String?,
+    val title: SourceInput?,
     val width: String?,
     val height: String?,
     val customId: String?,
@@ -219,8 +220,8 @@ class ImageToken(
  */
 class ReferenceImageToken(
     data: TokenData,
-    val label: String,
-    val reference: String?,
+    val label: SourceInput,
+    val reference: SourceInput?,
     val width: String?,
     val height: String?,
     val customId: String?,

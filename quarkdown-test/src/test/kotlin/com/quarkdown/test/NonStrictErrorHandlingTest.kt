@@ -131,4 +131,32 @@ class NonStrictErrorHandlingTest {
             assertContains(it, "9\n... (2 more lines)")
         }
     }
+
+    @Test
+    fun `source of a multi-line call in a blockquote`() {
+        execute("> .column alignment:{x}\n>     Hi", errorHandler = BasePipelineErrorHandler()) {
+            assertContains(it, "<pre><code class=\"no-highlight nohljsln\">.column alignment:{x}\n    Hi</code></pre>")
+        }
+    }
+
+    @Test
+    fun `source of a multi-line call in a list item`() {
+        execute("- .column alignment:{x}\n      Hi", errorHandler = BasePipelineErrorHandler()) {
+            assertContains(it, "<pre><code class=\"no-highlight nohljsln\">.column alignment:{x}\n    Hi</code></pre>")
+        }
+    }
+
+    @Test
+    fun `source of a call nested in an argument`() {
+        execute("x\n\n.center {.column alignment:{x}}", errorHandler = BasePipelineErrorHandler()) {
+            assertContains(it, "<pre><code class=\"no-highlight nohljsln\">.column alignment:{x}</code></pre>")
+        }
+    }
+
+    @Test
+    fun `source of a failing call in a chain`() {
+        execute("x\n\n.column alignment:{x}::uppercase", errorHandler = BasePipelineErrorHandler()) {
+            assertContains(it, "<pre><code class=\"no-highlight nohljsln\">.column alignment:{x}::uppercase</code></pre>")
+        }
+    }
 }

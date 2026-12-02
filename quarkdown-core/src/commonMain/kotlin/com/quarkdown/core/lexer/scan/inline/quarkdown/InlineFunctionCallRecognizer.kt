@@ -8,6 +8,7 @@ import com.quarkdown.core.lexer.scan.isFunctionCallAllowedBefore
 import com.quarkdown.core.lexer.scan.walkFunctionCallAt
 import com.quarkdown.core.lexer.tokens.FunctionCallToken
 import com.quarkdown.core.parser.walker.funcall.FunctionCallGrammar
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Recognizes an inline function call.
@@ -16,15 +17,16 @@ import com.quarkdown.core.parser.walker.funcall.FunctionCallGrammar
  */
 object InlineFunctionCallRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        if (!functionCallStartAt(source, index)) return null
+        if (!functionCallStartAt(input, index)) return null
         // Only the `.name` form constrains what precedes it; a wrapped call may follow any character.
-        val isWrapped = source.getOrNull(index) == FunctionCallGrammar.ARGUMENT_BEGIN
-        if (!isWrapped && !isFunctionCallAllowedBefore(source, index)) return null
-        val result = walkFunctionCallAt(source, index) ?: return null
-        val token = FunctionCallToken(TokenData(text = "", position = index until index), isBlock = false, walkerResult = result)
-        return InlineMatch(token, index + result.endIndex)
+        val isWrapped = input.charAt(index) == FunctionCallGrammar.ARGUMENT_BEGIN
+        if (!isWrapped && !isFunctionCallAllowedBefore(input, index)) return null
+        val walked = walkFunctionCallAt(input, index) ?: return null
+        val data = TokenData(text = "", position = index until index, input = input)
+        val token = FunctionCallToken(data, isBlock = false, walkerResult = walked.result, end = walked.extentEnd)
+        return InlineMatch(token, walked.end)
     }
 }

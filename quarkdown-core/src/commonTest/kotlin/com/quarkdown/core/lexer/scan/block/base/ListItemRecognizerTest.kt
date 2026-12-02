@@ -1,14 +1,14 @@
 package com.quarkdown.core.lexer.scan.block.base
 
 import com.quarkdown.core.lexer.scan.LineCursor
-import com.quarkdown.core.lexer.scan.Lines
+import com.quarkdown.core.lexer.scan.testLines
 import com.quarkdown.core.lexer.tokens.ListItemToken
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class ListItemRecognizerTest {
-    private fun item(source: String) = ListItemRecognizer.open(LineCursor(Lines.of("$source\n"), 0))?.token as ListItemToken?
+    private fun item(source: String) = ListItemRecognizer.open(LineCursor(testLines("$source\n"), 0))?.token as ListItemToken?
 
     @Test
     fun `reads the marker and the task group`() {

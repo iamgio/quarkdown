@@ -33,7 +33,7 @@ object CustomIds {
         from: Int,
         end: Int,
     ): TrailingCustomId {
-        val source = line.sourceOf()
+        val source = line.input.source.text
         if (end - 1 < from || source[end - 1] != CUSTOM_ID_END) return TrailingCustomId(end, null)
         var open = end - 2
         while (open > from && source[open] != CUSTOM_ID_BEGIN && source[open] != CUSTOM_ID_END) open--
