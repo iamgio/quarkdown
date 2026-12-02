@@ -19,6 +19,7 @@ import com.quarkdown.core.function.value.PairValue
 import com.quarkdown.core.function.value.UnorderedCollectionValue
 import com.quarkdown.core.function.value.VoidValue
 import com.quarkdown.core.function.value.output.OutputValueVisitor
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Producer of a [Node] output, ready to append to the AST, from a generic function output.
@@ -90,13 +91,16 @@ abstract class NodeOutputValueVisitor : OutputValueVisitor<Node> {
         return when (val unwrapped = value.unwrappedValue) {
             is Iterable<*> -> GeneralCollectionValue(unwrapped as Iterable<OutputValue<*>>).accept(this)
             is Node -> this.visit(NodeValue(unwrapped))
-            else -> this.visit(parseRaw(unwrapped.toString(), value.evaluationContext))
+            else -> {
+                val raw = value.origin ?: unwrapped as? SourceInput ?: SourceInput.of(unwrapped.toString())
+                this.visit(parseRaw(raw, value.evaluationContext))
+            }
         }
     }
 
     /**
-     * When a [DynamicValue] cannot be converted to a [NodeValue], its string content is parsed as Markdown.
-     * @param raw string content of the [DynamicValue]
+     * When a [DynamicValue] cannot be converted to a [NodeValue], its content is parsed as Markdown.
+     * @param raw content of the [DynamicValue]: an input read in place, or its text as an input of its own
      * @param context optional context to use for parsing instead of the visitor's own.
      *                When a [DynamicValue] carries an [DynamicValue.evaluationContext],
      *                it is passed here to preserve the scope in which the value was produced.
@@ -104,7 +108,7 @@ abstract class NodeOutputValueVisitor : OutputValueVisitor<Node> {
      * @return wrapped node parsed from the raw Markdown string
      */
     protected abstract fun parseRaw(
-        raw: String,
+        raw: SourceInput,
         context: Context? = null,
     ): NodeValue
 }

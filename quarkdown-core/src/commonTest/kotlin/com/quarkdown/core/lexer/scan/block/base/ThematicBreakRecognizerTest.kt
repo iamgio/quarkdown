@@ -1,7 +1,7 @@
 package com.quarkdown.core.lexer.scan.block.base
 
 import com.quarkdown.core.lexer.scan.LineCursor
-import com.quarkdown.core.lexer.scan.Lines
+import com.quarkdown.core.lexer.scan.testLines
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -9,11 +9,11 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ThematicBreakRecognizerTest {
-    private fun line(text: String) = Lines.of("$text\n").first()
+    private fun line(text: String) = testLines("$text\n").first()
 
     private fun text(source: String) =
         ThematicBreakRecognizer
-            .open(LineCursor(Lines.of(source), 0))
+            .open(LineCursor(testLines(source), 0))
             ?.token
             ?.data
             ?.text

@@ -63,5 +63,6 @@ private fun Line.isSpacesOrEmpty(): Boolean =
  * @return the line without its code indentation
  */
 private fun Line.appendWithoutCodeIndent(builder: StringBuilder) {
-    builder.append(sourceOf(), Indentation.endOfColumns(sourceOf(), start, end, TAB_WIDTH), end)
+    val source = input.source.text
+    builder.append(source, Indentation.endOfColumns(source, start, end, TAB_WIDTH), end)
 }

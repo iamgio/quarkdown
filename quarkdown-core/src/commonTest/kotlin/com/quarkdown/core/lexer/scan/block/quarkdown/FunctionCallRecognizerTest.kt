@@ -1,7 +1,7 @@
 package com.quarkdown.core.lexer.scan.block.quarkdown
 
 import com.quarkdown.core.lexer.scan.LineCursor
-import com.quarkdown.core.lexer.scan.Lines
+import com.quarkdown.core.lexer.scan.testLines
 import com.quarkdown.core.lexer.tokens.FunctionCallToken
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FunctionCallRecognizerTest {
-    private fun call(source: String) = FunctionCallRecognizer.open(LineCursor(Lines.of(source), 0))
+    private fun call(source: String) = FunctionCallRecognizer.open(LineCursor(testLines(source), 0))
 
     @Test
     fun `produces a zero-width token and reports the walker's end`() {

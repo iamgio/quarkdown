@@ -1,5 +1,6 @@
 package com.quarkdown.core.context
 
+import com.quarkdown.core.ast.Node
 import com.quarkdown.core.ast.attributes.AstAttributes
 import com.quarkdown.core.ast.quarkdown.FunctionCallNode
 import com.quarkdown.core.context.options.ContextOptions
@@ -13,6 +14,8 @@ import com.quarkdown.core.function.call.FunctionCall
 import com.quarkdown.core.function.call.UncheckedFunctionCall
 import com.quarkdown.core.function.library.Library
 import com.quarkdown.core.graph.Graph
+import com.quarkdown.core.lexer.Token
+import com.quarkdown.core.lexer.acceptAll
 import com.quarkdown.core.localization.Locale
 import com.quarkdown.core.localization.LocaleNotSetException
 import com.quarkdown.core.localization.LocalizationTables
@@ -21,6 +24,9 @@ import com.quarkdown.core.packages.PackageResolver
 import com.quarkdown.core.permissions.PermissionHolder
 import com.quarkdown.core.pipeline.Pipeline
 import com.quarkdown.core.pipeline.error.PipelineErrorHandler
+import com.quarkdown.core.source.SourceLocation
+import com.quarkdown.core.source.SourceLocations
+import com.quarkdown.core.visitor.token.TokenVisitor
 
 /**
  * Container of information about the current state of the pipeline, shared across the whole pipeline itself.
@@ -171,6 +177,26 @@ interface Context : PermissionHolder {
  */
 val Context.errorHandler: PipelineErrorHandler?
     get() = attachedPipeline?.options?.errorHandler
+
+/**
+ * Parses [tokens] into nodes, recording where each node was written.
+ * Every token is turned into a node through this function, so that every parsed node has a location.
+ * @param tokens tokens to parse
+ * @param parser parser to visit each token with
+ * @return the parsed nodes, in order
+ * @see SourceLocations.record
+ */
+fun MutableContext.parse(
+    tokens: Sequence<Token>,
+    parser: TokenVisitor<Node> = flavor.parserFactory.newParser(this),
+): List<Node> = tokens.acceptAll(parser, attributes.sourceLocations::record).toList()
+
+/**
+ * @param node node to locate
+ * @return where [node] was written and which function calls led to it being parsed, or `null` if it has no location
+ * @see SourceLocations
+ */
+fun Context.locationOf(node: Node): SourceLocation? = attributes.sourceLocations[node]
 
 /**
  * The package resolver of the attached pipeline, or [PackageResolver.Unsupported] if no pipeline is attached.

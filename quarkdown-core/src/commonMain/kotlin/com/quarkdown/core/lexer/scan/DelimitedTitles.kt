@@ -1,5 +1,7 @@
 package com.quarkdown.core.lexer.scan
 
+import com.quarkdown.core.source.SourceInput
+
 private val TITLE_DELIMITERS = mapOf('"' to '"', '\'' to '\'', '(' to ')')
 
 private val TITLE_OPENINGS = TITLE_DELIMITERS.entries.associate { (opening, closing) -> closing to opening }
@@ -16,7 +18,7 @@ internal fun titleOpeningFor(closing: Char): Char? = TITLE_OPENINGS[closing]
  * blank one, since the construct it belongs to ends where a paragraph does.
  * @return the title including its delimiters, or `null` when none starts here
  */
-fun Scanner.takeDelimitedTitle(): String? =
+fun Scanner.takeDelimitedTitle(): SourceInput? =
     attempt {
         val mark = mark()
         val opening = peek() ?: return@attempt null
@@ -24,5 +26,5 @@ fun Scanner.takeDelimitedTitle(): String? =
         take(opening)
         repeatWhile { takeEscape() || takeIf { it != closing } }
         if (!take(closing)) return@attempt null
-        sliceFrom(mark).takeUnless { it.holdsBlankLine() }
+        inputFrom(mark).takeUnless { it.text.holdsBlankLine() }
     }

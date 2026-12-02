@@ -23,17 +23,16 @@ import com.quarkdown.core.parser.walker.funcall.WalkedFunctionCall
  * @param context context of the function call
  * @param call walked function call to refine
  * @param isBlock whether the function call is a block
- * @param sourceText if available, the source code of the whole function call
- * @param sourceRange if available, the range of the function call in the source code
  * @param initialArguments initial arguments to add to the function call (used internally for chaining)
+ * @param onChainedNode action to run on each intermediate function call of a chain, which is an argument of the next one
+ *                      rather than a node of the tree. For instance, it lets the caller record where it was written
  */
 class FunctionCallRefiner(
     private val context: Context,
     private val call: WalkedFunctionCall,
     private val isBlock: Boolean,
-    private val sourceText: CharSequence?,
-    private val sourceRange: IntRange?,
     private val initialArguments: List<FunctionCallArgument> = emptyList(),
+    private val onChainedNode: (FunctionCallNode) -> Unit = {},
 ) {
     /**
      * Extracts arguments from the walked function [call].
@@ -57,7 +56,7 @@ class FunctionCallRefiner(
 
         // Body function argument.
         // A body argument is always the last one, it goes on a new line and each line is indented.
-        call.bodyArgument?.takeUnless { it.value.isBlank() }?.value?.let { body ->
+        call.bodyArgument?.takeUnless { it.value.text.isBlank() }?.value?.let { body ->
             // A body argument is treated as plain text, thus nested function calls are not executed by default.
             // They are executed if the argument is used as Markdown content from the referenced function,
             // that runs recursive lexing & parsing on the arg content, triggering function calls.
@@ -79,17 +78,16 @@ class FunctionCallRefiner(
                 call.name,
                 extractArguments(),
                 isBlock,
-                sourceText = sourceText,
-                sourceRange = sourceRange,
             )
 
         // Chaining: if this function call (A) is chained with another one (B),
         // then the result node is B(A).
         call.next?.let { next ->
+            onChainedNode(node)
             val call: UncheckedFunctionCall<*> = context.resolveUnchecked(node) // A
             val initialArguments = listOf(FunctionCallArgument(call)) // A as an argument for B
 
-            val refiner = FunctionCallRefiner(context, next, isBlock, sourceText, sourceRange, initialArguments) // B(A)
+            val refiner = FunctionCallRefiner(context, next, isBlock, initialArguments, onChainedNode) // B(A)
             return refiner.toNode()
         }
 

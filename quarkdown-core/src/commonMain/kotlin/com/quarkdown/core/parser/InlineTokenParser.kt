@@ -24,13 +24,12 @@ import com.quarkdown.core.ast.quarkdown.inline.MathSpan
 import com.quarkdown.core.ast.quarkdown.inline.TextSymbol
 import com.quarkdown.core.context.MutableContext
 import com.quarkdown.core.context.options.isSubdocumentUrl
+import com.quarkdown.core.context.parse
 import com.quarkdown.core.document.size.Size
 import com.quarkdown.core.flavor.InlineLexerVariant
 import com.quarkdown.core.function.value.factory.IllegalRawValueException
 import com.quarkdown.core.function.value.factory.ValueFactory
-import com.quarkdown.core.lexer.Lexer
 import com.quarkdown.core.lexer.Token
-import com.quarkdown.core.lexer.acceptAll
 import com.quarkdown.core.lexer.tokens.CodeSpanToken
 import com.quarkdown.core.lexer.tokens.CommentToken
 import com.quarkdown.core.lexer.tokens.CriticalContentToken
@@ -57,6 +56,9 @@ import com.quarkdown.core.misc.color.decoder.HsvHslColorDecoder
 import com.quarkdown.core.misc.color.decoder.RgbColorDecoder
 import com.quarkdown.core.misc.color.decoder.RgbaColorDecoder
 import com.quarkdown.core.misc.color.decoder.decode
+import com.quarkdown.core.source.SourceInput
+import com.quarkdown.core.source.trim
+import com.quarkdown.core.source.trimDelimiters
 import com.quarkdown.core.util.Escape
 import com.quarkdown.core.util.trimDelimiters
 import com.quarkdown.core.visitor.token.InlineTokenVisitor
@@ -82,33 +84,26 @@ class InlineTokenParser(
     private val tokenParser: TokenVisitor<Node> by lazy { context.flavor.parserFactory.newParser(context) }
 
     /**
-     * @return the parsed content of the tokenization from [this] lexer
+     * Tokenizes, in place, and parses sub-nodes.
+     * @param input input to tokenize using the default inline lexer from this flavor
+     * @return parsed nodes
      */
-    private fun Lexer.tokenizeAndParse(): List<Node> =
-        this
+    private fun parseSubContent(input: SourceInput) =
+        context.flavor.lexerFactory
+            .newInlineLexer(input)
             .tokenize()
-            .acceptAll(context.flavor.parserFactory.newParser(context))
-            .toList()
+            .let(context::parse)
 
     /**
-     * Tokenizes and parses sub-nodes.
-     * @param source source to tokenize using the default inline lexer from this flavor
+     * Tokenizes, in place, and parses sub-nodes within a link label.
+     * @param input input to tokenize using the link label inline lexer from this flavor
      * @return parsed nodes
      */
-    private fun parseSubContent(source: CharSequence) =
+    private fun parseLinkLabelSubContent(input: SourceInput) =
         context.flavor.lexerFactory
-            .newInlineLexer(source)
-            .tokenizeAndParse()
-
-    /**
-     * Tokenizes and parses sub-nodes within a link label.
-     * @param source source to tokenize using the link label inline lexer from this flavor
-     * @return parsed nodes
-     */
-    private fun parseLinkLabelSubContent(source: CharSequence) =
-        context.flavor.lexerFactory
-            .newInlineLexer(source, variant = InlineLexerVariant.LINK_LABEL)
-            .tokenizeAndParse()
+            .newInlineLexer(input, variant = InlineLexerVariant.LINK_LABEL)
+            .tokenize()
+            .let(context::parse)
 
     override fun visit(token: EscapeToken): Node = Text(text = token.character)
 
@@ -169,9 +164,9 @@ class InlineTokenParser(
      * @return the link node
      */
     private fun linkNode(
-        label: String,
+        label: SourceInput,
         url: String,
-        title: String?,
+        title: SourceInput?,
     ): LinkNode {
         val link =
             Link(
@@ -216,8 +211,8 @@ class InlineTokenParser(
      */
     private fun referenceLinkNode(
         token: Token,
-        label: String,
-        reference: String?,
+        label: SourceInput,
+        reference: SourceInput?,
     ): ReferenceLink {
         val labelContent = parseLinkLabelSubContent(label)
         // When the reference is collapsed, the label is the same as the reference label.
@@ -325,7 +320,7 @@ class InlineTokenParser(
      * @param children the emphasis token's resolved children
      * @return the emphasis' inner content
      */
-    private fun emphasisContent(children: List<Token>): InlineContent = children.map { it.accept(tokenParser) }
+    private fun emphasisContent(children: List<Token>): InlineContent = context.parse(children.asSequence(), tokenParser)
 
     override fun visit(token: EmphasisToken): Node = Emphasis(emphasisContent(token.children))
 

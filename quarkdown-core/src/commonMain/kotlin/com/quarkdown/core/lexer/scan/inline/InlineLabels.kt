@@ -6,6 +6,7 @@ import com.quarkdown.core.lexer.scan.LABEL_BEGIN
 import com.quarkdown.core.lexer.scan.LABEL_END
 import com.quarkdown.core.lexer.scan.Scanner
 import com.quarkdown.core.lexer.scan.takeEscape
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Consumes the bracketed label shared by links, reference links, images and reference images.
@@ -17,14 +18,14 @@ import com.quarkdown.core.lexer.scan.takeEscape
  * @param closes parses the rest of the construct, returning `null` to reject this closing bracket
  * @return the raw label and what [closes] produced, or `null` when no label closes here
  */
-fun <T : Any> Scanner.takeLabel(closes: Scanner.() -> T?): Pair<String, T>? =
+fun <T : Any> Scanner.takeLabel(closes: Scanner.() -> T?): Pair<SourceInput, T>? =
     attempt {
         if (!take(LABEL_BEGIN)) return@attempt null
         val mark = mark()
-        var closed: Pair<String, T>? = null
+        var closed: Pair<SourceInput, T>? = null
         while (closed == null && !isAtEnd) {
             if (peek() == LABEL_END) {
-                val label = sliceFrom(mark)
+                val label = inputFrom(mark)
                 closed =
                     attempt {
                         take(LABEL_END)

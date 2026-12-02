@@ -13,14 +13,14 @@ class LambdaParserTest {
     fun `no parameters`() {
         val result = LambdaParser.parse("Hello world")
         assertEquals(emptyList(), result.parameters)
-        assertEquals("Hello world", result.body)
+        assertEquals("Hello world", result.body.text)
     }
 
     @Test
     fun `single parameter`() {
         val result = LambdaParser.parse("n: .pow {.n} to:{2}")
         assertEquals(listOf(LambdaParameter("n")), result.parameters)
-        assertEquals(".pow {.n} to:{2}", result.body)
+        assertEquals(".pow {.n} to:{2}", result.body.text)
     }
 
     @Test
@@ -30,7 +30,7 @@ class LambdaParserTest {
             listOf(LambdaParameter("a"), LambdaParameter("b")),
             result.parameters,
         )
-        assertEquals("Hello .a and .b", result.body)
+        assertEquals("Hello .a and .b", result.body.text)
     }
 
     @Test
@@ -40,34 +40,34 @@ class LambdaParserTest {
             listOf(LambdaParameter("x"), LambdaParameter("y", isOptional = true)),
             result.parameters,
         )
-        assertEquals("body", result.body)
+        assertEquals("body", result.body.text)
     }
 
     @Test
     fun `multiline body`() {
         val result = LambdaParser.parse("n:\n.pow {.n} to:{2}")
         assertEquals(listOf(LambdaParameter("n")), result.parameters)
-        assertEquals(".pow {.n} to:{2}", result.body)
+        assertEquals(".pow {.n} to:{2}", result.body.text)
     }
 
     @Test
     fun `empty body`() {
         val result = LambdaParser.parse("n:")
         assertEquals(listOf(LambdaParameter("n")), result.parameters)
-        assertEquals("", result.body)
+        assertEquals("", result.body.text)
     }
 
     @Test
     fun `no colon means no parameters`() {
         val result = LambdaParser.parse(".sum {1} {2}")
         assertEquals(emptyList(), result.parameters)
-        assertEquals(".sum {1} {2}", result.body)
+        assertEquals(".sum {1} {2}", result.body.text)
     }
 
     @Test
     fun `escaped delimiter means no parameters`() {
         val result = LambdaParser.parse("n\\: not a lambda")
         assertEquals(emptyList(), result.parameters)
-        assertEquals("n\\: not a lambda", result.body)
+        assertEquals("n\\: not a lambda", result.body.text)
     }
 }

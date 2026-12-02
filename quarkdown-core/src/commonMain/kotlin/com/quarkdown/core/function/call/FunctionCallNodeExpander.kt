@@ -44,7 +44,7 @@ class FunctionCallNodeExpander(
             // The result of the function is converted into a node to be appended to the AST.
             // The value-to-node mapper used depends on whether the function call is block or inline.
             val mapper = if (node.isBlock) blockMapper else inlineMapper
-            val outputNode = call.execute().accept(mapper)
+            val outputNode = call.execute { it.accept(mapper) }
             node.children += outputNode
         } catch (e: Exception) {
             node.error = e.asPipelineException() to errorHandler

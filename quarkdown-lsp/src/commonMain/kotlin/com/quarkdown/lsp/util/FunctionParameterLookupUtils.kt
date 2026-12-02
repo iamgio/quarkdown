@@ -2,7 +2,6 @@ package com.quarkdown.lsp.util
 
 import com.quarkdown.core.parser.walker.funcall.WalkedFunctionArgument
 import com.quarkdown.core.parser.walker.funcall.WalkedFunctionCall
-import com.quarkdown.core.util.offset
 import com.quarkdown.lsp.tokenizer.FunctionCall
 import com.quarkdown.lsp.tokenizer.FunctionCallToken
 import com.quarkdown.quarkdoc.reader.DocsFunction
@@ -58,7 +57,7 @@ fun FunctionCall.getChainedCallAtSourceIndex(index: Int): ChainedFunctionCall {
 fun FunctionCall.getArgumentAtSourceIndex(index: Int): WalkedFunctionArgument? =
     getChainedCallAtSourceIndex(index)
         .call.arguments
-        .find { index in it.range.offset(this.range.first) }
+        .find { index in it.range }
 
 /**
  * Finds the parameter corresponding to the argument at the given source index in this function call.

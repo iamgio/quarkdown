@@ -24,6 +24,7 @@ import com.quarkdown.core.document.size.mm
 import com.quarkdown.core.document.size.percent
 import com.quarkdown.core.document.size.px
 import com.quarkdown.core.flavor.MarkdownFlavor
+import com.quarkdown.core.flavor.newInlineLexer
 import com.quarkdown.core.flavor.quarkdown.QuarkdownFlavor
 import com.quarkdown.core.misc.color.Color
 import com.quarkdown.core.util.node.toPlainText

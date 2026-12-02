@@ -4,6 +4,7 @@ import com.quarkdown.core.lexer.scan.inline.InlineMatch
 import com.quarkdown.core.lexer.scan.inline.InlineRecognizer
 import com.quarkdown.core.lexer.scan.inline.inlineMatch
 import com.quarkdown.core.lexer.tokens.TextSymbolToken
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Recognizes a sequence of characters that stands for a symbol.
@@ -13,12 +14,12 @@ class TextSymbolRecognizer(
     private val replacement: TextSymbolReplacement,
 ) : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        val length = replacement.matches(source, index) ?: return null
-        val end = index + length
-        return inlineMatch(source, index, end) { TextSymbolToken(it, symbol = replacement) }
+        val length = replacement.matches(input, index) ?: return null
+        val end = input.step(index, length)
+        return inlineMatch(input, index, end) { TextSymbolToken(it, symbol = replacement) }
     }
 }
 

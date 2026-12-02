@@ -6,6 +6,7 @@ import com.quarkdown.core.lexer.scan.Scanner
 import com.quarkdown.core.lexer.scan.takeAngleDestination
 import com.quarkdown.core.lexer.scan.takeDelimitedTitle
 import com.quarkdown.core.lexer.scan.takePlainDestination
+import com.quarkdown.core.source.SourceInput
 
 private const val TARGET_BEGIN = '('
 
@@ -18,7 +19,7 @@ private const val TARGET_END = ')'
  */
 class TargetMatch(
     val url: String,
-    val title: String?,
+    val title: SourceInput?,
 )
 
 /**
@@ -44,7 +45,7 @@ fun Scanner.takeLinkTarget(): TargetMatch? =
  * A title needs at least one space before it.
  * @return the raw title including its delimiters, or `null` when there is none
  */
-private fun Scanner.takeTargetTitle(): String? =
+private fun Scanner.takeTargetTitle(): SourceInput? =
     attempt {
         if (takeWhile(CharCategories::isAsciiWhitespace) == 0) return@attempt null
         takeDelimitedTitle()

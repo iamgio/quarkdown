@@ -2,6 +2,7 @@ package com.quarkdown.core.lexer.tokens
 
 import com.quarkdown.core.lexer.Token
 import com.quarkdown.core.lexer.TokenData
+import com.quarkdown.core.source.SourceInput
 import com.quarkdown.core.visitor.token.TokenVisitor
 
 /**
@@ -53,7 +54,7 @@ class FencesCodeToken(
     data: TokenData,
     val indent: Int,
     val language: String?,
-    val caption: String?,
+    val caption: SourceInput?,
     val customId: String?,
     val content: String,
 ) : Token(data) {
@@ -148,7 +149,7 @@ class HeadingToken(
     data: TokenData,
     val depth: Int,
     val isDecorative: Boolean,
-    val content: String,
+    val content: SourceInput,
     val customId: String?,
 ) : Token(data) {
     override fun <T> accept(visitor: TokenVisitor<T>) = visitor.visit(this)
@@ -171,7 +172,7 @@ class HeadingToken(
  */
 class SetextHeadingToken(
     data: TokenData,
-    val content: String,
+    val content: SourceInput,
     val underline: String,
     val customId: String?,
 ) : Token(data) {
@@ -190,9 +191,9 @@ class SetextHeadingToken(
  */
 class LinkDefinitionToken(
     data: TokenData,
-    val label: String,
+    val label: SourceInput,
     val url: String,
-    val title: String?,
+    val title: SourceInput?,
 ) : Token(data) {
     override fun <T> accept(visitor: TokenVisitor<T>) = visitor.visit(this)
 }
@@ -211,7 +212,7 @@ class LinkDefinitionToken(
 class FootnoteDefinitionToken(
     data: TokenData,
     val label: String,
-    val content: String,
+    val content: SourceInput,
 ) : Token(data) {
     override fun <T> accept(visitor: TokenVisitor<T>) = visitor.visit(this)
 }
@@ -285,9 +286,9 @@ class ListItemToken(
  */
 class TableToken(
     data: TokenData,
-    val header: String,
+    val header: SourceInput,
     val alignment: String,
-    val rows: String,
+    val rows: SourceInput,
 ) : Token(data) {
     override fun <T> accept(visitor: TokenVisitor<T>) = visitor.visit(this)
 }
@@ -326,7 +327,7 @@ class ParagraphToken(
  */
 class BlockQuoteToken(
     data: TokenData,
-    val content: String,
+    val content: SourceInput,
 ) : Token(data) {
     override fun <T> accept(visitor: TokenVisitor<T>) = visitor.visit(this)
 }

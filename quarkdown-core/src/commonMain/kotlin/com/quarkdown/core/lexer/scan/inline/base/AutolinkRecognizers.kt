@@ -10,6 +10,7 @@ import com.quarkdown.core.lexer.scan.inline.InlineRecognizer
 import com.quarkdown.core.lexer.scan.inline.inlineMatch
 import com.quarkdown.core.lexer.tokens.DiamondAutolinkToken
 import com.quarkdown.core.lexer.tokens.UrlAutolinkToken
+import com.quarkdown.core.source.SourceInput
 
 private const val MAX_SCHEME_TAIL = 31
 
@@ -40,17 +41,17 @@ private val URL_PREFIX_FIRST_CHARS = URL_PREFIXES.mapTo(mutableSetOf()) { it[0] 
  */
 object DiamondAutolinkRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        if (source.getOrNull(index) != DESTINATION_BEGIN) return null
-        val scanner = Scanner(source, index = index)
+        if (input.charAt(index) != DESTINATION_BEGIN) return null
+        val scanner = Scanner(input, index = index)
         scanner.take(DESTINATION_BEGIN)
         val innerMark = scanner.mark()
         if (!scanner.takeSchemeUrl() && !scanner.takeDiamondEmail()) return null
         val url = scanner.sliceFrom(innerMark)
         if (!scanner.take(DESTINATION_END)) return null
-        return inlineMatch(source, index, scanner.index) { DiamondAutolinkToken(it, url = url) }
+        return inlineMatch(input, index, scanner.index) { DiamondAutolinkToken(it, url = url) }
     }
 }
 
@@ -59,12 +60,12 @@ object DiamondAutolinkRecognizer : InlineRecognizer {
  */
 object UrlAutolinkRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        val scanner = Scanner(source, index = index)
+        val scanner = Scanner(input, index = index)
         if (!scanner.takePrefixedUrl() && !scanner.takePlainEmail()) return null
-        return inlineMatch(source, index, scanner.index, ::UrlAutolinkToken)
+        return inlineMatch(input, index, scanner.index, ::UrlAutolinkToken)
     }
 }
 

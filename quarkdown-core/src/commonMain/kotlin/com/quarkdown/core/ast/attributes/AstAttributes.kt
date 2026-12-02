@@ -9,6 +9,7 @@ import com.quarkdown.core.property.AssociatedProperties
 import com.quarkdown.core.property.MutableAssociatedProperties
 import com.quarkdown.core.property.MutablePropertyContainer
 import com.quarkdown.core.property.PropertyContainer
+import com.quarkdown.core.source.SourceLocations
 
 /**
  * Additional information about the node tree, produced by the parsing stage and stored in a [com.quarkdown.core.context.Context].
@@ -58,6 +59,11 @@ interface AstAttributes {
     val tableOfContents: TableOfContents?
 
     /**
+     * Where each parsed node was written, and which function calls led to it being parsed.
+     */
+    val sourceLocations: SourceLocations
+
+    /**
      * @return a new copied mutable instance of these attributes
      */
     fun toMutable(): MutableAstAttributes
@@ -79,6 +85,7 @@ data class MutableAstAttributes(
     override val thirdPartyPresenceProperties: MutablePropertyContainer<Boolean> = MutablePropertyContainer(),
     override val functionCalls: MutableList<FunctionCallNode> = mutableListOf(),
     override var tableOfContents: TableOfContents? = null,
+    override val sourceLocations: SourceLocations = SourceLocations(),
 ) : AstAttributes {
     override fun of(node: Node): MutablePropertyContainer<Any> = properties.of(node)
 

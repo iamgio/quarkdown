@@ -1,6 +1,7 @@
 package com.quarkdown.test.util
 
 import com.quarkdown.core.function.library.Library
+import com.quarkdown.core.source.Source
 import com.quarkdown.stdlib.external.QdLibraryExporter
 import java.io.File
 
@@ -22,6 +23,6 @@ object LibraryUtils {
             .map {
                 QdLibraryExporter(
                     it,
-                ) { File(directory, "$it.qd").readText() }.library
+                ) { File(directory, "$it.qd").let { file -> Source.File(file.absolutePath, file.readText()) } }.library
             }.toSet()
 }

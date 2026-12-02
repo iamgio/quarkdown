@@ -13,6 +13,7 @@ import com.quarkdown.core.lexer.scan.block.extent
 import com.quarkdown.core.lexer.scan.block.match
 import com.quarkdown.core.lexer.scan.contentScanner
 import com.quarkdown.core.lexer.tokens.SetextHeadingToken
+import com.quarkdown.core.source.slice
 
 private const val UNDERLINE_CHARS = "=-"
 
@@ -34,7 +35,7 @@ object SetextHeadingRecognizer : BlockRecognizer {
         val underline = cursor.peek(textLines)!!
         val lastTextLine = cursor.peek(textLines - 1)!!
         val customId = CustomIds.trailing(lastTextLine, lastTextLine.start, lastTextLine.end)
-        val content = cursor.current.sourceSlice(cursor.current.start, customId.contentEnd)
+        val content = cursor.current.input.slice(cursor.current.start, customId.contentEnd)
         return cursor.match(cursor.extent(textLines + 1, BlockEnd.AFTER_EMPTY_LINES)) { data ->
             SetextHeadingToken(
                 data,
