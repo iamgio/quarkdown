@@ -8,6 +8,7 @@ import com.quarkdown.lsp.model.Completion
 import com.quarkdown.lsp.tokenizer.FunctionCall
 import com.quarkdown.lsp.tokenizer.FunctionCallToken
 import com.quarkdown.lsp.tokenizer.getTokenAtSourceIndex
+import com.quarkdown.lsp.util.getChainedCallAtSourceIndex
 import com.quarkdown.lsp.util.remainderUntilIndex
 
 /**
@@ -48,10 +49,13 @@ class FunctionParameterNameCompletionSupplier(
         // the remainder is `param`.
         val remainder = call.remainderUntilIndex(originalCursorIndex)?.trim() ?: ""
 
-        val arguments = call.parserResult.value.arguments
+        // In a chain, only the arguments of the call the cursor belongs to are considered.
+        val chained = call.getChainedCallAtSourceIndex(originalCursorIndex)
+        val arguments = chained.call.arguments
 
         return function.data.parameters
             .asSequence()
+            .drop(chained.implicitParameterCount)
             .filter { it.name.startsWith(remainder) }
             .filter { param -> arguments.none { arg -> arg.name == param.name } } // Exclude already present parameters
             .map { it.toCompletionItem() }
