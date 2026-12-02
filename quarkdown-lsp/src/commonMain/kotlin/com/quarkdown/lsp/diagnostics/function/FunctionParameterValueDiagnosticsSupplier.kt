@@ -25,7 +25,7 @@ class FunctionParameterValueDiagnosticsSupplier(
         call: FunctionCall,
     ): List<SimpleDiagnostic> {
         val function = getDocumentation(this.docs, functionName) ?: return emptyList()
-        val valueTokens = call.tokens.filter { it.type == FunctionCallToken.Type.INLINE_ARGUMENT_VALUE }
+        val valueTokens = tokens.filter { it.type == FunctionCallToken.Type.INLINE_ARGUMENT_VALUE }
         val diagnostics = mutableListOf<SimpleDiagnostic>()
 
         // Validating each value to its corresponding parameter.
