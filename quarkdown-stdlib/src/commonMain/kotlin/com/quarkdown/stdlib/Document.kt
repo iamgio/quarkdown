@@ -87,21 +87,27 @@ private fun <T> MutableContext.modifyOrEchoDocumentInfo(
 }
 
 /**
- * If [type] is specified, sets the document type to that value.
- * The document type affects its final output style, numbering format and several other properties.
+ * Sets the document type, which affects the document's output, style, numbering format, and more.
+ *
+ * - `plain` (default): a continuous document, suitable for notes and websites.
+ * - `paged`: a document split into pages, suitable for books, articles, and reports.
+ * - `slides`: a presentation.
+ * - `docs`: a technical documentation website.
+ *
+ * It should be called at the beginning of the main file.
  *
  * ```
  * .doctype {paged}
  * ```
  *
- * If it's unset, the lowercase name of the current document type is returned.
+ * If [type] is unset, the current document type is returned instead.
  *
  * ```
  * The current document type is .doctype
  * ```
  *
- * @param type optional type to assign to the document
- * @return the lowercase name of the current document type if [type] is unset, nothing otherwise
+ * @param type document type to set
+ * @return the current document type, such as `paged`, if [type] is unset. Nothing otherwise
  * @wiki document-types
  */
 @QFunction
@@ -121,21 +127,21 @@ fun docType(
     )
 
 /**
- * If [name] is specified, sets the document name to that value.
- * The document name affects the name of the output file.
+ * Sets the document name, which is used as the title of the output, such as the browser tab title,
+ * and as the name of the output file.
  *
  * ```
  * .docname {My document}
  * ```
  *
- * If it's unset, the current name of the document is returned.
+ * If [name] is unset, the current document name is returned instead.
  *
  * ```
  * The current document name is .docname
  * ```
  *
- * @param name optional non-blank name to assign to the document
- * @return the current document name if [name] is unset, nothing otherwise
+ * @param name non-blank name to set
+ * @return the current document name, or an empty string if not set, if [name] is unset. Nothing otherwise
  * @throws IllegalArgumentException if [name] is blank
  * @wiki document-metadata
  */
@@ -155,22 +161,21 @@ fun docName(
     )
 
 /**
- * If [description] is specified, sets the document description to that value.
- *
- * In HTML, descriptions are exported to SEO-friendly meta tags.
+ * Sets the document description.
+ * In HTML output, it is included in the page metadata, which search engines and link previews can display.
  *
  * ```
  * .docdescription {This is a sample document}
  * ```
  *
- * If it's unset, the current description of the document is returned.
+ * If [description] is unset, the current description is returned instead.
  *
  * ```
  * The current document description is .docdescription
  * ```
  *
- * @param description optional description to assign to the document
- * @return the current document description if [description] is unset, nothing otherwise
+ * @param description description to set
+ * @return the current description, or an empty string if not set, if [description] is unset. Nothing otherwise
  * @wiki document-metadata
  */
 @QFunction
@@ -186,24 +191,23 @@ fun docDescription(
     )
 
 /**
- * If [author] is specified, sets the document author to that value.
- * This is a shortcut for [docAuthors] when there's only one author without additional information.
+ * Adds an author to the document.
+ * This is a shorthand for [docAuthors] for an author without additional information.
+ * Calling it multiple times adds multiple authors.
  *
  * ```
  * .docauthor {John Doe}
  * ```
  *
- * If it's unset, the current author of the document is returned.
- *
- * If the authors were set via [docAuthors], only the name of the first author is returned.
- * If you are looking forward to iterating over all authors, use [forEach] over [docAuthors] instead.
+ * If [author] is unset, the name of the first author is returned instead.
+ * To iterate over all authors, use [forEach] over [docAuthors].
  *
  * ```
  * The current document author is .docauthor
  * ```
  *
- * @param author optional author name to assign to the document
- * @return the current document author if [author] is unset, nothing otherwise
+ * @param author name of the author to add
+ * @return the name of the first author, or an empty string if there are none, if [author] is unset. Nothing otherwise
  * @wiki document-metadata
  */
 @QFunction
@@ -219,8 +223,9 @@ fun docAuthor(
     )
 
 /**
- * If [authors] is specified, sets the document authors to that value.
- * Compared to [docAuthor], this function allows for multiple authors and additional information.
+ * Adds one or more authors to the document, each with optional additional information,
+ * such as their email or website.
+ * Any information key is allowed, and how it is displayed depends on the theme.
  *
  * ```
  * .docauthors
@@ -231,10 +236,10 @@ fun docAuthor(
  *     - email: janedoe@email.com
  * ```
  *
- * If it's unset, the current authors of the document are returned as a dictionary,
- * where each key is the author's name, and its value is another dictionary containing the additional information.
+ * If [authors] is unset, the current authors are returned instead, as a dictionary
+ * that maps each author's name to a dictionary of their additional information.
  *
- * The following example takes advantage of [forEach] with destructuring to iterate over all authors and their information.
+ * The following example iterates over all authors and their information via [forEach]:
  *
  * ```
  * .foreach {.docauthors}
@@ -248,9 +253,8 @@ fun docAuthor(
  * >
  * > Jane Doe, janedoe@email.com
  *
- * @param authors optional authors to assign to the document.
- *                Each dictionary entry contains the author's name associated with a nested dictionary of additional information.
- * @return the current document authors if [authors] is unset, nothing otherwise
+ * @param authors Markdown list of author names, each with an optional nested list of `key: value` information
+ * @return the current authors if [authors] is unset. Nothing otherwise
  * @wiki document-metadata
  */
 @QFunction
@@ -287,8 +291,8 @@ fun docAuthors(
     )
 
 /**
- * If [keywords] is specified, sets the document keywords to those values.
- * In HTML, keywords are exported to SEO-friendly meta tags.
+ * Sets the document keywords, replacing any previous ones.
+ * In HTML output, they are included in the page metadata, which search engines can use.
  *
  * ```
  * .dockeywords
@@ -297,7 +301,7 @@ fun docAuthors(
  *   - documentation
  * ```
  *
- * If it's unset, the current keywords of the document are returned as a list.
+ * If [keywords] is unset, the current keywords are returned instead, as a collection.
  *
  * ```
  * .foreach {.dockeywords}
@@ -305,8 +309,8 @@ fun docAuthors(
  *     .keyword
  * ```
  *
- * @param keywords optional collection of keywords to assign to the document
- * @return the current document keywords if [keywords] is unset, nothing otherwise
+ * @param keywords Markdown list of keywords to set
+ * @return the current keywords if [keywords] is unset. Nothing otherwise
  * @wiki document-metadata
  */
 @QFunction
@@ -324,10 +328,11 @@ fun docKeywords(
     )
 
 /**
- * If [locale] is specified, sets the document language to that value.
- * The document language affects localization ([localization], [localize]), hyphenation and other locale-specific properties.
+ * Sets the document language, which affects the language of built-in labels such as *Table of contents*,
+ * hyphenation, and other language-specific behavior, including [localize].
  *
- * For a list of supported locales for built-in localizations, see [here](https://quarkdown.com/wiki/localization).
+ * Any language can be set, while built-in labels are available for the languages listed
+ * [here](https://quarkdown.com/wiki/localization).
  *
  * ```
  * .doclang {en}
@@ -339,18 +344,16 @@ fun docKeywords(
  * .doclang {English}
  * ```
  *
- * If it's unset, the current language of the document is returned as its localized name (e.g. `English`, `Italiano`, `Français`).
+ * If [locale] is unset, the English name of the current language, such as `Italian`, is returned instead.
  *
  * ```
  * The current document language is .doclang
  * ```
  *
- * @param locale optional, case-insensitive,
- *               either a locale tag (e.g. `en`, `en-US`, `it`, `fr-CA`)
- *               or an English name of a locale (e.g. `English`, `English (United States)`, `Italian`, `French (Canada)`)
- *               to assign to the document
- * @return the English name of the current document language if [locale] is unset, nothing otherwise
- * @throws IllegalArgumentException if the locale tag is invalid or not found
+ * @param locale language to set, case-insensitive. Either a language tag, such as `en`, `en-US`, `it`, or `fr-CA`,
+ *               or an English name, such as `English`, `English (United States)`, `Italian`, or `French (Canada)`
+ * @return the English name of the current language, or an empty string if not set, if [locale] is unset. Nothing otherwise
+ * @throws IllegalArgumentException if the language is not recognized
  * @wiki document-metadata
  */
 @QFunction
@@ -372,18 +375,19 @@ fun docLanguage(
     )
 
 /**
- * Sets the document theme.
+ * Sets the document theme, made of two independent components:
+ * - a color theme, which defines the colors of text, backgrounds, and other elements;
+ * - a layout theme, which defines fonts, spacing, and the structure of elements.
  *
- * The two components of a theme are:
- * - Color themes, which define the color scheme of a document, including colors for text, backgrounds, and other elements.
- * - Layout themes, which define the general structural rules of the layout, including margins, spacing, and positioning.
+ * ```
+ * .theme {darko} layout:{minimal}
+ * ```
  *
- * If any of the components isn't specified, the current one is kept, or the default one is used if not set yet.
+ * A component that is not specified uses the default theme, even if it was set by a previous call.
+ * See the wiki page for the available themes. An unknown theme name causes an error when the document is rendered.
  *
- * Check out the wiki page for a list of available themes. Theme existence is validated at rendering time.
- *
- * @param color optional color scheme to assign
- * @param layout layout format to assign
+ * @param color name of the color theme, case-insensitive
+ * @param layout name of the layout theme, case-insensitive
  * @wiki themes
  */
 @QFunction
@@ -428,12 +432,11 @@ fun theme(
  *     - figures: 1.a
  * ```
  *
- * If this function is *not* called, the default numbering format is picked depending on the document type.
+ * If this function is not called, the default numbering of the document type is used.
  *
- * @param merge if true, merges the given formats with the current ones (including defaults),
- * so that unspecified formats are kept unchanged.
- * If false, completely overrides the current formats, so that unspecified formats are disabled.
- * @param formats dictionary of numbering formats for different element types.
+ * @param merge if `true`, formats that are not specified keep their current value.
+ *              If `false`, formats that are not specified are disabled
+ * @param formats Markdown list of `key: format` items, one per element type.
  * Built-in keys are:
  * - `headings`, used for headings (titles) and [tableOfContents] entries;
  * - `figures`, used for captioned images;
@@ -484,7 +487,7 @@ fun numbering(
 }
 
 /**
- * Disables numbering across the document, in case a default numbering is set by either [numbering] or the document type default.
+ * Disables all numbering across the document, including the default numbering of the document type.
  * @see numbering
  * @wiki numbering
  */
@@ -498,10 +501,10 @@ fun disableNumbering(
  * Updates the global font configuration of the document.
  *
  * Font families can be loaded from any of the following sources:
- * - From file (e.g. `path/to/font.ttf`)
- * - From URL (e.g. `https://example.com/font.ttf`)
- * - From system fonts (e.g. `Arial`, `Times New Roman`)
- * - From Google Fonts (e.g. `GoogleFonts:Roboto`).
+ * - From file: `path/to/font.ttf`
+ * - From URL: `https://example.com/font.ttf`
+ * - From system fonts: `Arial`, `Times New Roman`
+ * - From Google Fonts: `GoogleFonts:Roboto`
  *
  * Local and remote font resources are processed by the [media storage](https://quarkdown.com/wiki/media-storage).
  * This means, for instance, HTML output will carry local fonts into the output directory for increased portability.
@@ -551,18 +554,23 @@ fun font(
 }
 
 /**
- * Sets the global style of paragraphs in the document.
- * If a value is unset, the default value supplied by the underlying renderer is used.
+ * Sets the style of all paragraphs in the document.
+ * Values are relative to the font size: for instance, `1.5` means one and a half times the font size.
  *
- * The default values may also be affected by the current document locale, set via [docLanguage].
- * For instance, the Chinese `zh` locale prefers a 2em indentation and no vertical spacing by default.
+ * ```
+ * .paragraphstyle lineheight:{1.8} indent:{2}
+ * ```
  *
- * @param lineHeight height of each line, multiplied by the font size
- * @param letterSpacing whitespace between letters, multiplied by the font size
- * @param spacing whitespace between paragraphs, multiplied by the font size.
- *                This also minorly affects whitespace around lists and between list items
- * @param indent whitespace at the start of each paragraph, multiplied by the font size.
- *               LaTeX's policy is used: indenting the first line of paragraphs, except the first one and aligned ones
+ * Each value that is not specified keeps its current value, or the theme's default.
+ * The defaults may also depend on the document language set via [docLanguage]:
+ * for instance, Chinese (`zh`) uses a 2-character indentation and no spacing between paragraphs.
+ *
+ * @param lineHeight height of each line, relative to the font size
+ * @param letterSpacing extra space between letters, relative to the font size
+ * @param spacing vertical space between paragraphs, relative to the font size.
+ *                It also slightly affects the space around lists and between list items
+ * @param indent indentation of the first line of each paragraph, relative to the font size.
+ *               As in LaTeX, paragraphs right after a heading, figure or table, as well as aligned paragraphs, are not indented
  * @wiki paragraph-style
  */
 @QFunction
@@ -591,11 +599,18 @@ fun paragraphStyle(
 }
 
 /**
- * Sets the position of captions, relative to the content they describe.
- * @param default the default position for all captions. Defaults to bottom
- * @param figures caption position for figures. If set, overrides [default] for figures
- * @param tables caption position for tables. If set, overrides [default] for tables
- * @param codeBlocks caption position for code blocks. If set, overrides [default] for code blocks
+ * Sets whether captions are placed above or below the content they describe.
+ *
+ * ```
+ * .captionposition default:{bottom} tables:{top}
+ * ```
+ *
+ * Each value that is not specified keeps its current value.
+ *
+ * @param default position of all captions, unless overridden by the other parameters. Initially `bottom`
+ * @param figures position of image captions. Overrides [default]
+ * @param tables position of table captions. Overrides [default]
+ * @param codeBlocks position of code block captions. Overrides [default]
  * @wiki caption-position
  */
 @QFunction
@@ -623,15 +638,17 @@ fun captionPosition(
 }
 
 /**
- * Creates a new global TeX macro that can be accessed within math blocks.
+ * Defines a TeX macro, which can be used in any math expression of the document.
  *
  * ```
  * .texmacro {\R}
  *     \mathbb{R}
+ *
+ * $ x \in \R $
  * ```
  *
- * @param name name of the macro
- * @param macro TeX code
+ * @param name name of the macro, including the leading backslash
+ * @param macro TeX code that the macro expands to. It can contain parameters such as `#1`
  * @wiki tex-macros
  */
 @QFunction
@@ -661,7 +678,7 @@ fun texMacro(
  *
  * This function can be called multiple times. Each call appends a new format layer, and later layers
  * take priority over earlier ones. When [side] or [range] is specified, the format is scoped only to specific pages
- * of `paged` documents, or specific slides of `slides` documents, enabling distinct formatting per side (e.g. mirrored margins):
+ * of `paged` documents, or specific slides of `slides` documents, enabling distinct formatting per side, such as mirrored margins:
  *
  * ```
  * .pageformat size:{A4}
@@ -675,14 +692,13 @@ fun texMacro(
  * If any of [borderTop], [borderRight], [borderBottom], [borderLeft] or [borderColor] is set,
  * the border will be applied around the content area of each page.
  * If only [borderColor] is set, the border will be applied with a default width to each side.
- * Border is not supported in plain documents.
  *
  * @param format standard size format of each page (overridden by [width] and [height])
  * @param side the page side this format applies to: `left` (verso) or `right` (recto).
  *             In `slides` documents, `right` matches odd slides and `left` matches even slides.
  *             If unset, the format applies to all pages. Combinable with [range].
  *             Only supported in `paged` and `slides` documents
- * @param range 1-based inclusive range of page indices to restrict this format to (e.g. `2..5`).
+ * @param range pages to restrict this format to, as a range of page numbers starting at 1, both included, such as `2..5`.
  *              If unset, the format applies to all pages. Combinable with [side].
  *              Only supported in `paged` and `slides` documents.
  *              Page size and margin cannot be scoped in `slides` documents
@@ -692,6 +708,7 @@ fun texMacro(
  * @param width width of each page
  * @param height height of each page
  * @param margin blank space around the content area of each page, between the page edge and the content area.
+ *               As in CSS, it accepts 1 to 4 sizes, such as `2cm` or `2cm 3cm 2cm 1cm` (top, right, bottom, left).
  *               Not supported in slides documents
  * @param padding blank space inside the content area of each page, between its border and the content.
  *                Not supported in docs documents
@@ -769,15 +786,24 @@ fun pageFormat(
 }
 
 /**
- * Displays content on each page of a document.
+ * Displays content in a margin of each page, such as a header or a page number.
  *
- * - In case of `paged` documents, the content is displayed in a dedicated area on each page.
- * - In case of `slides` documents, the content is displayed on each slide, not in a dedicated area.
- * - In case of `plain` documents, the content is displayed in a fixed position (not affected by scrolling).
+ * ```
+ * .pagemargin {topright}
+ *     .currentpage
+ * ```
  *
- * @param position position of the content within the page
- * @param content content to be displayed on each page
- * @return a [PageMarginContentInitializer] node
+ * - In `paged` documents, the content is displayed in a dedicated area along the page edges.
+ * - In `slides` documents, the content is displayed on each slide, and may overlap the slide content.
+ * - In `plain` documents, the content is displayed once, in a fixed position that is not affected by scrolling.
+ *
+ * In `paged` and `slides` documents, the content appears from the page where this function is called onward.
+ * Calling it again for the same [position] replaces the content from that page onward.
+ *
+ * @param position area of the page to display the content in. `inside` and `outside` positions
+ *                 refer to the binding edge, and alternate between left and right pages
+ * @param content content to display on each page
+ * @return the page margin content, which is not displayed where the function is called
  * @wiki page-margin-content
  */
 @QFunction
@@ -792,13 +818,13 @@ fun pageMarginContent(
     ).wrappedAsValue()
 
 /**
- * Displays content on the bottom center of each page of a document.
+ * Displays a footer at the bottom center of each page.
  *
- * This is a shortcut for [pageMarginContent] with `bottomcenter` as its position.
- * Some themes may style footers differently than other page margin content.
+ * This is a shorthand for [pageMarginContent] with `bottomcenter` as its position,
+ * although some themes may style footers differently.
  *
- * @param content content to be displayed on each page as a footer
- * @return a [PageMarginContentInitializer] node with its position set to bottom center
+ * @param content content of the footer
+ * @return the footer, which is not displayed where the function is called
  * @see pageMarginContent
  * @wiki page-margin-content
  */
@@ -812,11 +838,18 @@ fun footer(
     )
 
 /**
- * Displays the index (starting from 1) of the page this element lies in.
+ * Displays the number of the page it appears in, starting from 1.
+ * It is commonly used within [pageMarginContent] to number each page:
  *
- * In case the current document type does not support page counting (e.g. `plain` documents), `-` is displayed instead.
+ * ```
+ * .pagemargin {bottomcenter}
+ *     .currentpage / .totalpages
+ * ```
  *
- * @return a new [PageCounter] node
+ * The number follows the format set via [formatPageNumber] and resets set via [resetPageNumber].
+ * In documents without pages, such as `plain` ones, `-` is displayed instead.
+ *
+ * @return the current page number
  * @wiki page-counter
  */
 @QFunction
@@ -824,11 +857,11 @@ fun footer(
 fun currentPage() = PageCounter(PageCounter.Target.CURRENT).wrappedAsValue()
 
 /**
- * Displays the total amount of pages in the document.
+ * Displays the total number of pages in the document.
  *
- * In case the current document type does not support page counting (e.g. `plain` documents), `-` is displayed instead.
+ * In documents without pages, such as `plain` ones, `-` is displayed instead.
  *
- * @return a new [PageCounter] node
+ * @return the total number of pages
  * @wiki page-counter
  */
 @QFunction
@@ -836,31 +869,32 @@ fun currentPage() = PageCounter(PageCounter.Target.CURRENT).wrappedAsValue()
 fun totalPages() = PageCounter(PageCounter.Target.TOTAL).wrappedAsValue()
 
 /**
- * Sets a new page number format from the page where this function appears.
- *
- * The format string accepts the same syntax as the one in [numbering], but it only affects page numbers from the current page and onwards.
+ * Changes how page numbers are displayed, from the page where this function appears onward.
+ * For instance, front matter is commonly numbered with roman numerals:
  *
  * ```
  * .formatpagenumber {i}
  * ```
  *
- * @param format page number format to apply from the page where this function appears
+ * @param format numbering format, with the same syntax as [numbering]: `1` (decimal), `a`/`A` (letters), `i`/`I` (roman numerals)
+ * @return an invisible element that applies the format
  */
 @QFunction
 @Name("formatpagenumber")
 fun formatPageNumber(format: String): NodeValue = PageNumberFormatter(format).wrappedAsValue()
 
 /**
- * Resets the logical page number counter.
- *
- * The page that contains this command is assigned [startFrom] as its displayed number.
- * This affects features that read page numbers, such as [currentPage].
+ * Restarts page numbering from the page where this function appears.
+ * Subsequent pages are numbered incrementally from there.
  *
  * ```
  * .resetpagenumber start:{5}
  * ```
  *
- * @param startFrom page number to assign to the page where this function appears
+ * This affects the page numbers displayed by [currentPage].
+ *
+ * @param startFrom number to assign to the page where this function appears
+ * @return an invisible element that resets the numbering
  */
 @QFunction
 @Name("resetpagenumber")
@@ -869,7 +903,8 @@ fun resetPageNumber(
 ): NodeValue = PageNumberReset(startFrom).wrappedAsValue()
 
 /**
- * Displays the last heading, of the given [depth], encountered in the current page.
+ * Displays the text of the last heading of the given [depth] in the current page.
+ * It is typically used in [pageMarginContent] to display the current chapter or section name.
  *
  * ```markdown
  * # The heading
@@ -877,8 +912,8 @@ fun resetPageNumber(
  * .lastheading depth:{1} <!-- Displays "The heading" -->
  * ```
  *
- * If the current page does not contain any, the last heading of the previous page is used instead, continuing backwards until a heading is found.
- * If, ultimately, no such heading is found in the whole document, nothing is displayed.
+ * If the current page does not contain any, the last one from the previous pages is used.
+ * If there is none at all, nothing is displayed.
  *
  * ```markdown
  * <!-- Page 1 -->
@@ -892,15 +927,15 @@ fun resetPageNumber(
  * .lastheading depth:{2} <!-- Displays "Heading 2" -->
  * ```
  *
- * This can be particularly useful in combination with [pageMarginContent], to show the current section of the document:
+ * For instance, the following displays the current chapter at the bottom of each page:
  *
  * ```
  * .pagemargin {bottomcenter}
  *     .lastheading depth:{1}
  * ```
  *
- * Note that encountering a heading of lesser depth than [depth] resets the current last heading.
- * For instance:
+ * A heading of a lower depth than [depth] resets the last heading, so that the section title of a previous chapter
+ * does not carry over to a new chapter:
  *
  * ```markdown
  * <!-- Page 1 -->
@@ -916,8 +951,8 @@ fun resetPageNumber(
  * .lastheading depth:{2} <!-- Empty -->
  * ```
  *
- * @param depth the depth of the last [Heading] to match (1-6)
- * @return a new [LastHeading] node
+ * @param depth depth of the heading to display, from 1 (`#`) to 6 (`######`)
+ * @return the text of the last heading of the given depth
  * @see pageMarginContent
  * @wiki persistent-headings
  */
@@ -927,16 +962,20 @@ fun resetPageNumber(
 fun lastHeading(depth: Int) = LastHeading(depth).wrappedAsValue()
 
 /**
- * Sets a new automatic page break threshold when a heading is found:
- * if a heading's depth value (the amount of leading `#`s) is equal to or less than [maxDepth],
- * a page break is forced before the heading.
+ * Sets which headings automatically start a new page: those whose depth, the number of leading `#`,
+ * is less than or equal to [maxDepth].
  *
- * If this function is *not* called, automatic page breaks are set depending on the document type.
- * For instance, `paged` documents have automatic page breaks enabled for headings of depth `1` by default.
+ * ```
+ * .autopagebreak maxdepth:{2} <!-- Both # and ## start a new page -->
+ * ```
  *
- * Any page break can be disabled via [disableAutoPageBreak] (or by setting [maxDepth] to `0`).
+ * If this function is not called, the default of the document type is used.
+ * For instance, in `paged` documents, each `#` heading starts a new page.
  *
- * @param maxDepth heading depth to force page breaks for (positive only).
+ * Automatic page breaks can be disabled via [disableAutoPageBreak], or by setting [maxDepth] to `0`.
+ * Manual page breaks via `<<<` are not affected.
+ *
+ * @param maxDepth maximum depth of the headings that start a new page, or `0` to disable
  * @throws IllegalArgumentException if [maxDepth] is a negative value
  * @see disableAutoPageBreak
  * @wiki page-break
@@ -956,7 +995,7 @@ fun autoPageBreak(
 }
 
 /**
- * Disables automatic page breaks when a heading is found.
+ * Disables automatic page breaks before headings. Manual page breaks via `<<<` are not affected.
  * @see autoPageBreak
  * @wiki page-break
  */
@@ -967,13 +1006,15 @@ fun disableAutoPageBreak(
 ) = autoPageBreak(context, 0)
 
 /**
- * Creates an invisible marker, that points to a specific location in the document,
- * and can be referenced by other elements as would happen with a regular heading.
+ * Creates an invisible heading, which appears in the [tableOfContents] without being displayed in the document.
+ * Selecting its entry in the table of contents navigates to the marker's location.
  *
- * It can be particularly useful when using a table of contents.
+ * ```
+ * .marker {Appendix}
+ * ```
  *
- * @param name name of the marker
- * @return a [Heading] marker node
+ * @param name text of the entry in the table of contents
+ * @return the invisible marker
  * @see tableOfContents
  * @wiki table-of-contents
  */
@@ -981,10 +1022,10 @@ fun disableAutoPageBreak(
 fun marker(name: InlineMarkdownContent) = Heading.marker(name.children).wrappedAsValue()
 
 /**
- * Creates a navigation container, which marks its content as a navigable section.
+ * Marks content as a navigation section, such as a menu or a list of pages.
  *
- * This doesn't affect the layout of the document by itself, but rather brings semantic meaning that
- * can be used by themes and renderers to provide additional navigation features, styling, behaviors and accessibility.
+ * It does not change the layout by itself, but themes and assistive technologies, such as screen readers,
+ * can recognize it and provide navigation features and styling accordingly.
  *
  * For example, this can be useful in `docs` documents to mark sidebar navigation sections,
  * in combination with [pageMarginContent], in order to list links to subdocuments:
@@ -996,9 +1037,9 @@ fun marker(name: InlineMarkdownContent) = Heading.marker(name.children).wrappedA
  *         - [Page 2](page-2.qd)
  * ```
  *
- * @param role role of the navigation container
- * @param content content of the container
- * @return a [NavigationContainer] node
+ * @param role purpose of the navigation section, which themes can style accordingly
+ * @param content content of the navigation section, typically a list of links
+ * @return the navigation section
  */
 @QFunction
 @Name("navigation")
@@ -1012,25 +1053,27 @@ fun navigationContainer(
     ).wrappedAsValue()
 
 /**
- * Generates a table of contents, based on the headings in the document,
- * organized in a hierarchical structure defined by each heading's depth.
+ * Displays a table of contents, preceded by a heading, listing the document's headings as a nested list.
  *
- * @param title title of the table of contents. If unset, the default localized title is used. If blank, no title is displayed.
- * @param maxDepth maximum depth of the table of contents.
- *                 Only headings with a depth (number of leading `#`s) equal to or less than this value are included.
- * @param breakPage whether the heading preceding the table of contents triggers an automatic page break.
- *                  Enabled by default.
- * @param headingDepth depth of the heading preceding the table of contents.
- *                     If unset, the depth is determined by the document type.
- * @param trackHeadingLocation whether the heading preceding the table of contents should be numbered
- *                             and have its position tracked in the document hierarchy.
- *                             Implicitly enabled when [indexHeading] is enabled.
- * @param indexHeading whether the heading preceding the table of contents should itself be indexed
- *                     in the document's table of contents.
- * @param focusedItem if set, adds focus to the item of the table of contents with the same text content as this argument.
- *                    Inline style (strong, emphasis, etc.) is ignored when comparing the text content.
- *                    When at least one item is focused, non-focused items are visually de-emphasized.
- * @return an [AstGroup] containing an optional heading and a [TableOfContentsView]
+ * ```
+ * .tableofcontents maxdepth:{2}
+ * ```
+ *
+ * It can be placed anywhere, and also lists headings that come after it.
+ * Decorative headings, such as `#! Title`, are excluded,
+ * while invisible entries can be added via [marker].
+ *
+ * @param title text of the heading. If unset, a localized title, such as *Table of contents*, is used.
+ *              If blank, no heading is displayed
+ * @param maxDepth maximum depth of the headings to list: `2` lists `#` and `##` headings
+ * @param breakPage whether the heading can start a new page, following the document's page break rules
+ * @param headingDepth depth of the heading: 1 is equivalent to `#`, 2 to `##`, and so on.
+ *                     If unset, it depends on the document type
+ * @param trackHeadingLocation whether the heading is numbered like other headings
+ * @param indexHeading whether the heading appears in the table of contents itself
+ * @param focusedItem text of an entry to highlight, ignoring formatting such as bold.
+ *                    When an entry is highlighted, the other entries are de-emphasized
+ * @return the table of contents, preceded by its heading
  * @wiki table-of-contents
  */
 @QFunction

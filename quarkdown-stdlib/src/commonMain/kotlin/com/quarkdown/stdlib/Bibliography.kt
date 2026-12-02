@@ -26,35 +26,32 @@ import com.quarkdown.processor.annotation.QModule
 internal const val DEFAULT_CSL_STYLE = "ieee"
 
 /**
- * Generates a bibliography from a bibliography file.
+ * Displays a bibliography, preceded by a heading unless [title] is empty, from a bibliography file.
  *
- * Supported formats include [BibTeX](https://www.bibtex.org) (`.bib`),
- * CSL JSON, YAML, EndNote, and RIS.
+ * Supported formats are [BibTeX](https://www.bibtex.org) (`.bib`), CSL JSON, YAML, EndNote, and RIS.
  *
- * The bibliography is formatted using a [CSL](https://citationstyles.org) style definition,
- * powered by [kotlin-bibliographer](https://github.com/quarkdown-labs/kotlin-bibliographer),
- * which embeds a curated selection of citation styles from the
+ * Entries are formatted according to a [CSL](https://citationstyles.org) style,
+ * chosen from a curated selection of the
  * [CSL Style Repository](https://github.com/citation-style-language/styles).
+ * Labels and wording follow the document language set via [docLanguage].
  *
- * Example:
+ * Entries can be cited anywhere in the document via [cite], even before the bibliography appears.
+ *
  * ```markdown
  * .bibliography {bibliography.bib} style:{apa}
  * ```
  *
- * @param path path to the bibliography file, with extension
- * @param style CSL (https://citationstyles.org) style identifier (e.g. `apa`, `ieee`, `chicago-author-date`).
- *              See https://github.com/quarkdown-labs/kotlin-bibliographer/tree/main/styles
- *              for the available styles.
- * @param title title of the bibliography. If unset, the default localized title is used
- * @param breakPage whether the heading preceding the bibliography triggers an automatic page break.
- *                  Enabled by default.
- * @param headingDepth depth of the heading preceding the bibliography
- * @param trackHeadingLocation whether the heading preceding the bibliography should be numbered
- *                             and have its position tracked in the document hierarchy.
- *                             Implicitly enabled when [indexHeading] is enabled.
- * @param indexHeading whether the heading preceding the bibliography should itself be indexed
- *                     in the document's table of contents.
- * @return an [AstGroup] containing an optional heading and a [BibliographyView]
+ * @param path path to the bibliography file, with extension.
+ *             Relative paths are resolved from the current file's location
+ * @param style CSL style identifier, such as `ieee`, `apa`, or `chicago-author-date`.
+ *              The available styles are listed [here](https://github.com/quarkdown-labs/kotlin-bibliographer/tree/main/styles)
+ * @param title text of the heading. If unset, a localized title, such as *Bibliography*, is used.
+ *              If empty, no heading is displayed
+ * @param breakPage whether the heading can start a new page, following the document's page break rules
+ * @param headingDepth depth of the heading: 1 is equivalent to `#`, 2 to `##`, and so on
+ * @param trackHeadingLocation whether the heading is numbered like other headings
+ * @param indexHeading whether the heading appears in the table of contents
+ * @return the bibliography, preceded by its heading
  * @see cite to cite bibliography entries
  * @throws java.io.IOException if the bibliography file cannot be read or parsed
  * @throws IllegalArgumentException if the specified style does not exist or is invalid
@@ -105,11 +102,13 @@ fun bibliography(
 }
 
 /**
- * Creates a citation to one or more bibliography entries.
+ * Cites one or more entries of the document's [bibliography].
  *
- * The result is a label that matches with that of the bibliography entries with the given [key].
- * Multiple keys can be specified as a comma-separated list,
- * producing a single combined label (e.g. `[1], [3]` or `(Einstein, 1905; Hawking, 1988)`).
+ * The citation label, such as `[1]` or `(Einstein, 1905)`, depends on the bibliography style.
+ * Multiple keys can be cited at once as a comma-separated list,
+ * producing a single combined label, such as `[1], [3]` or `(Einstein, 1905; Hawking, 1988)`.
+ *
+ * If a key does not match any bibliography entry, the label `[???]` is displayed.
  *
  * Example:
  *
@@ -139,8 +138,8 @@ fun bibliography(
  *
  * These results [1], [2] are well-known.
  * ```
- * @param key the key (or comma-separated keys) of the bibliography entries to cite
- * @return a wrapped [BibliographyCitation] node
+ * @param key key of the bibliography entry to cite, or comma-separated keys to cite multiple entries
+ * @return the citation label
  * @throws IllegalArgumentException if no non-blank citation key is provided
  * @wiki bibliography#citations
  */

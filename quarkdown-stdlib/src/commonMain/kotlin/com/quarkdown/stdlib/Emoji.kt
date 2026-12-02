@@ -17,7 +17,7 @@ private val allEmojis by lazy { Emoji.list() }
 private val emojiCatalog by lazy { EmojiTemplateCatalog(allEmojis) }
 
 /**
- * Inserts an emoji by its shortcode, e.g., `smile`.
+ * Inserts an emoji by its shortcode, such as `smile`.
  *
  * An emoji can be described with:
  *
@@ -27,18 +27,18 @@ private val emojiCatalog by lazy { EmojiTemplateCatalog(allEmojis) }
  *
  * A complete list of shortcodes can be found at [quarkdown.com/tools/emoji](https://quarkdown.com/tools/emoji).
  *
- * Note: the first call to this function initializes the emoji catalog, which may take a moment.
- * Subsequent calls will be faster.
+ * The first call may take a moment, as the emoji catalog is loaded. Subsequent calls are faster.
  *
- * @param shortcode the shortcode of the emoji to insert (without colons)
- * @return the emoji as a string, or the shortcode as plain text, surrounded by colons, if not found
+ * @param shortcode shortcode of the emoji, without surrounding colons.
+ *                  Skin tones can be appended after `~`, separated by a comma if two are given
+ * @return the emoji. If no emoji matches, the shortcode surrounded by colons as plain text, such as `:unknown:`
  * @wiki emojis
  */
 @QFunction
 fun emoji(shortcode: String) = emojiCatalog.replaceShortcodes(":$shortcode:").wrappedAsValue()
 
 /**
- * Provides a dictionary of all available emojis, mapping the emoji character to its shortest shortcode.
+ * Lists all available emojis, each mapped to its shortest shortcode.
  * ```
  * .foreach {.allemojis}
  *     emoji shortcode:
@@ -48,7 +48,7 @@ fun emoji(shortcode: String) = emojiCatalog.replaceShortcodes(":$shortcode:").wr
  * > Did you know?
  * > [quarkdown.com/tools/emoji](https://quarkdown.com/tools/emoji) is generated from this function!
  *
- * @return a dictionary where keys are emoji characters and values are their shortest shortcodes
+ * @return a dictionary whose keys are emoji characters, and whose values are their shortest shortcodes
  * @wiki emojis
  */
 @QFunction

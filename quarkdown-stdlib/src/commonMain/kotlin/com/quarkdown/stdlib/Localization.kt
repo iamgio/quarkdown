@@ -55,7 +55,8 @@ private fun mergeLocalizationTables(
     }
 
 /**
- * Defines and registers a new localization table, whose entries are key-value pairs for each locale and defined by a Markdown dictionary.
+ * Defines a localization table, which holds translations of the same texts in multiple languages.
+ * Each language is a list item, containing `key: text` items.
  *
  * ```
  * .localization {mytable}
@@ -67,7 +68,7 @@ private fun mergeLocalizationTables(
  *         - evening: Buonasera
  * ```
  *
- * The localization entries can then be accessed via the [localize] function, after setting the document language via [docLanguage]:
+ * Texts are then retrieved via [localize], in the document language set via [docLanguage]:
  *
  * ```
  * .doclang {English}
@@ -75,9 +76,8 @@ private fun mergeLocalizationTables(
  * .localize {mytable:morning} <!-- Good morning -->
  * ```
  *
- * If [merge] is set to true, it can be used to expand an existing localization table.
- *
- * Example, extending stdlib's localization table:
+ * With [merge], an existing table can be extended or overridden,
+ * including the built-in `std` table, which holds the labels of Quarkdown's own elements:
  *
  * ```
  * .doclang {fr-CA}
@@ -90,14 +90,15 @@ private fun mergeLocalizationTables(
  *     Box content
  * ```
  *
- * In this example, the warning box will automatically feature the "Avertissement" title,
- * since the `std:warning` localization key is accessed by the `.box` function.
+ * In this example, the warning box is titled *Avertissement*, since [box] reads its title from the `std:warning` key.
  *
- * @param tableName name of the localization table. Must be unique if [merge] is false.
- * @param merge if enabled and a table with the same name already exists, the two tables will be merged, with higher priority to the new one
- * @param contents dictionary of locales and their key-value entries
- * @throws IllegalArgumentException if the contents are not in the correct format,
- * or if the table name is already defined and [merge] is false
+ * @param tableName name of the table, used to reference it via [localize]
+ * @param merge whether to merge the entries into an existing table with the same name, overriding duplicate keys.
+ *              If `false`, a table with the same name must not exist
+ * @param contents Markdown list of languages, each containing a list of `key: text` items.
+ *                 Languages are identified by English name, such as `English`, or by tag, such as `en`
+ * @throws IllegalArgumentException if a language is not recognized,
+ *                                  or if the table already exists and [merge] is `false`
  * @wiki localization
  */
 @QFunction
@@ -131,16 +132,17 @@ fun localization(
 }
 
 /**
- * Localizes a key from a pre-existing localization table (defined via [localization]).
+ * Retrieves a text from a localization table, in the document language set via [docLanguage].
  *
  * ```
- * .localize {mytable:key}
+ * .localize {mytable:morning}
  * ```
  *
- * @param key key to localize, in the format `tableName:keyName`
- * @param separator separator between the table name and the key name. Defaults to `:`
- * @return the localized value
- * @throws com.quarkdown.core.localization.LocalizationException if an error occurs during the lookup
+ * @param key table name and key, separated by [separator], such as `mytable:morning`
+ * @param separator text that separates the table name from the key
+ * @return the text in the document language
+ * @throws com.quarkdown.core.localization.LocalizationException if the document language is not set,
+ *         or if the table, the language, or the key does not exist
  * @see localization
  * @wiki localization
  */

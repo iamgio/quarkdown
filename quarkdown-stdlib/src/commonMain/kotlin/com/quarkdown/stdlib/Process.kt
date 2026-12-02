@@ -14,17 +14,23 @@ import com.quarkdown.processor.annotation.QModule
 import com.quarkdown.stdlib.internal.environmentVariable
 
 /**
- * Retrieves the value of an environment variable.
+ * Retrieves the value of an environment variable of the system that compiles the document.
  *
  * Example:
  * ```
  * .env {HOME}
  * ```
  *
- * On platforms without an environment, such as browsers, this function raises an error.
+ * Combined with [otherwise], it can provide a fallback value:
  *
- * @param name name of the environment variable to look up
- * @return the value of the environment variable as a string, or `none` if not set
+ * ```
+ * Built by .env {USER}::otherwise {unknown}
+ * ```
+ *
+ * On platforms without environment variables, such as web browsers, this function raises an error.
+ *
+ * @param name name of the environment variable, case-sensitive on most systems
+ * @return the value of the environment variable, or [none] if it is not set
  * @permission [Permission.ProcessAccess] to access environment variables
  * @wiki environment
  */

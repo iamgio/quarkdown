@@ -24,19 +24,24 @@ import com.quarkdown.processor.annotation.QModule
 import com.quarkdown.stdlib.internal.replaceMatches
 
 /**
- * Creates an inline text node with specified formatting and transformation.
+ * Formats a piece of text, beyond what Markdown syntax allows.
  *
- * @param text inline content to transform
- * @param size font size, or default if not specified
- * @param weight font weight, or default if not specified
- * @param style font style, or default if not specified
- * @param decoration text decoration, or default if not specified
- * @param case text case, or default if not specified
- * @param variant font variant, or default if not specified
- * @param script vertical script position (`sub` for subscript, `sup` for superscript), or default if not specified
- * @param color text color, or default if not specified
- * @param url optional URL to link the text to. If empty (but specified), the URL will match the text content
- * @param className CSS class name to apply to the element, if supported by the renderer. None if not specified.
+ * ```
+ * This is .text {important} size:{large} weight:{bold} color:{red} information.
+ * ```
+ *
+ * @param text text to format
+ * @param size font size, relative to the surrounding text. Unchanged if unset
+ * @param weight font weight, such as `bold`. Unchanged if unset
+ * @param style font style, such as `italic`. Unchanged if unset
+ * @param decoration text decoration, such as `underline` or `strikethrough`. None if unset
+ * @param case letter case transformation, such as `uppercase`. Unchanged if unset
+ * @param variant font variant, such as `smallcaps`. Unchanged if unset
+ * @param script vertical position: `sub` for subscript, `sup` for superscript. Unchanged if unset
+ * @param color text color. Unchanged if unset
+ * @param url URL to link the text to. If empty, the text itself is used as the URL
+ * @param className CSS class to assign to the text, for custom styling via [css]
+ * @return the formatted text
  */
 @QFunction
 fun text(
@@ -76,36 +81,42 @@ fun text(
 }
 
 /**
- * Creates a line break. In standard Markdown, this is also achievable with two spaces at the end of a line,
- * but this function provides a more explicit and unambiguous way to insert a line break.
- * @return a [LineBreak] node
+ * Breaks the line, continuing the text on the next line within the same paragraph.
+ * This is equivalent to ending a line with two spaces in Markdown, but visible and explicit.
+ *
+ * ```
+ * First line .br Second line
+ * ```
+ *
+ * @return the line break
  */
 @QFunction
 @Name("br")
 fun lineBreak() = LineBreak.wrappedAsValue()
 
 /**
- * Creates an inline code span.
- * Equivalent to backticks in standard Markdown, but also accepts function calls within its [text] argument.
- * @param text code content
- * @return a [CodeSpan] node
+ * Displays inline code, like text between backticks.
+ * Unlike backticks, function calls within [text] are evaluated.
+ *
+ * ```
+ * .var {command} {quarkdown c main.qd}
+ *
+ * Run .codespan {.command} to compile.
+ * ```
+ *
+ * @param text code to display
+ * @return the inline code
  */
 @QFunction
 @Name("codespan")
 fun codeSpan(text: String) = CodeSpan(text).wrappedAsValue()
 
 /**
- * Finds every substring of [content] that matches the regular expression [pattern]
- * and replaces each match with the inline content produced by [replacement].
+ * Replaces each part of a text that matches a regular expression, for instance to highlight specific words.
  *
- * Matches are searched within plain text leaves only: existing inline structure
- * (links, emphasis, code spans, transformed text, etc.) is preserved around the matches.
+ * Existing formatting, such as links and emphasis, is preserved.
+ * A match cannot span across differently formatted parts, such as `**bold** and plain` text.
  *
- * The [replacement] lambda receives the matched substring as its single argument
- * and returns inline content to insert in its place. If [pattern] is empty,
- * [content] is returned unchanged.
- *
- * Example:
  *
  * ```
  * .match {Quarkdown takes its name from quarks} pattern:{[Qq]uark(down|s)?}
@@ -117,11 +128,10 @@ fun codeSpan(text: String) = CodeSpan(text).wrappedAsValue()
  *
  * > **Quarkdown** takes its name from **quarks**
  *
- * @param content inline content to scan for matches
- * @param pattern regular expression to match
- * @param replacement lambda invoked with each matched substring,
- *                    producing the inline content that replaces it
- * @return [content] with every match of [pattern] replaced by the output of [replacement]
+ * @param content text to search in
+ * @param pattern regular expression to search for. If empty, [content] is returned unchanged
+ * @param replacement content to replace each match with. Accepts 1 parameter: the matched text
+ * @return [content], with every match replaced
  * @throws IllegalArgumentException if [pattern] is not a valid regular expression
  */
 @QFunction
@@ -160,7 +170,10 @@ private const val LOREM_IPSUM =
         "nibh, non porttitor ex. Vestibulum ligula metus, dignissim ac nisi non, tristique hendrerit purus."
 
 /**
- * @return a fixed Lorem Ipsum text.
+ * Generates a paragraph of *Lorem ipsum* placeholder text, useful to preview layouts.
+ * The text is always the same.
+ *
+ * @return the placeholder text
  */
 @QFunction
 @Name("loremipsum")

@@ -8,25 +8,38 @@ import com.quarkdown.processor.annotation.QFunction
 import com.quarkdown.processor.annotation.QModule
 
 /**
- * Logs a message (info level) to the standard output.
- * @param message message to log
+ * Prints a message to the console while compiling. Nothing is displayed in the document.
+ * This is useful to inspect values while writing a document.
+ *
+ * ```
+ * .log {The document type is .doctype}
+ * ```
+ *
+ * @param message message to print
  */
 @QFunction
 fun log(message: String) = VoidValue.also { Log.info(message) }
 
 /**
- * Logs a message (debug level) to the standard output.
- * Note that the `debug` log level must be enabled (via the CLI's `--log-level debug` option) to see debug messages.
- * @param message message to log
+ * Prints a debug message to the console while compiling. Nothing is displayed in the document.
+ * Debug messages are only shown when the `--log-level debug` command-line option is set.
+ *
+ * @param message message to print
  */
 @QFunction
 fun debug(message: String) = VoidValue.also { Log.debug(message) }
 
 /**
- * Throws an [Exception] with the given message.
- * The result depends on the pipeline's error handler.
- * By default, the message is logged (error level) to the standard output and an error box is rendered on the document.
- * If the program is run on strict mode, the stack trace is printed and the process will be stopped.
+ * Raises an error with a custom message, for example to report invalid input to a custom function.
+ *
+ * ```
+ * .if {.n::islower than:{0}}
+ *     .error {n must not be negative}
+ * ```
+ *
+ * By default, the message is printed to the console and displayed in an error box in the document,
+ * while compilation continues. With the `--strict` command-line option, compilation stops instead.
+ *
  * @param message error message
  */
 @QFunction

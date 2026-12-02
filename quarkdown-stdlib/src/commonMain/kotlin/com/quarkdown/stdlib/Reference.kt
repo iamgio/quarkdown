@@ -9,9 +9,11 @@ import com.quarkdown.processor.annotation.QFunction
 import com.quarkdown.processor.annotation.QModule
 
 /**
- * Creates a reference to a target node with a matching ID.
+ * Creates a cross-reference to an element of the document, linking to it.
+ * It is displayed as the element's label and number, such as *Figure 1.2*,
+ * or, if the element is not numbered, as its caption or text.
  *
- * Examples of referenceable nodes include:
+ * Elements that can be referenced, by assigning them an ID, include:
  *
  * - Headings
  *
@@ -48,14 +50,16 @@ import com.quarkdown.processor.annotation.QModule
  *   .numbered {key} ref:{id}
  *   ```
  *
- * The reference is successfully resolved if the ID matches that of a referenceable node in the document:
+ * The element can then be referenced anywhere in the document, even before it appears:
  *
  * ```
- * .ref {id}
+ * As shown in .ref {id}, ...
  * ```
  *
- * @param id the reference ID of the target node being referenced
- * @return a [CrossReference] to the target node
+ * If no element has the given ID, `[???]` is displayed instead.
+ *
+ * @param id ID of the element to reference
+ * @return the cross-reference
  * @wiki cross-references
  */
 @QFunction

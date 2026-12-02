@@ -29,9 +29,9 @@ import com.quarkdown.processor.annotation.QModule
  * ```
  *
  * @param a first string
- * @param b second string
- * @param condition if true, concatenates `a` and `b`
- * @return a new string that is the concatenation of `a` and `b` if `condition` is true, `a` otherwise
+ * @param b string to append to [a]
+ * @param condition whether to append [b]. Useful to append it conditionally
+ * @return [a] followed by [b] if [condition] is true, [a] alone otherwise
  */
 @QFunction
 @LikelyChained
@@ -48,7 +48,7 @@ fun concatenate(
 /**
  * Converts a string to uppercase.
  *
- * Example: `Hello, World!` -> `HELLO, WORLD!
+ * Example: `Hello, World!` -> `HELLO, WORLD!`
  *
  * @param string string to convert
  * @return a new uppercase string
@@ -70,19 +70,19 @@ fun uppercase(string: String) = string.case(StringCase.Upper).wrappedAsValue()
 fun lowercase(string: String) = string.case(StringCase.Lower).wrappedAsValue()
 
 /**
- * Capitalizes the first character of a string.
+ * Capitalizes the first character of a string. The other characters are left unchanged.
  *
  * Example: `hello, world!` -> `Hello, world!`
  *
  * @param string string to capitalize
- * @return a new string with the first character capitalized
+ * @return a new string with its first character capitalized
  */
 @QFunction
 @LikelyChained
 fun capitalize(string: String) = string.case(StringCase.Capitalize).wrappedAsValue()
 
 /**
- * Checks if a string is empty.
+ * Checks whether a string is empty, that is, it has no characters.
  *
  * @param string string to check
  * @return `true` if the string is empty, `false` otherwise
@@ -93,7 +93,7 @@ fun capitalize(string: String) = string.case(StringCase.Capitalize).wrappedAsVal
 fun isEmpty(string: String) = string.isEmpty().wrappedAsValue()
 
 /**
- * Checks if a string is not empty.
+ * Checks whether a string has at least one character.
  *
  * @param string string to check
  * @return `true` if the string is not empty, `false` otherwise
@@ -105,11 +105,15 @@ fun isEmpty(string: String) = string.isEmpty().wrappedAsValue()
 fun isNotEmpty(string: String) = string.isNotEmpty().wrappedAsValue()
 
 /**
- * Checks if a string starts with a given prefix.
+ * Checks whether a string starts with a given prefix.
+ *
+ * ```
+ * .startswith {Quarkdown} {quark} ignorecase:{yes} <!-- True -->
+ * ```
  *
  * @param string string to check
- * @param prefix prefix to check for
- * @param ignoreCase whether to ignore case when checking
+ * @param prefix prefix to look for
+ * @param ignoreCase whether uppercase and lowercase letters are considered equal
  * @return `true` if the string starts with the prefix, `false` otherwise
  */
 @QFunction
@@ -153,12 +157,12 @@ fun split(
         .wrappedAsValue()
 
 /**
- * Converts Markdown content to plain text.
+ * Converts inline Markdown content to plain text, removing any formatting.
  *
  * Example: `Hello, **world**!` -> `Hello, world!`
  *
  * @param content inline content to convert
- * @return a new string that is the plain text of the content
+ * @return the text of [content], without formatting
  */
 @QFunction
 @Name("plaintext")

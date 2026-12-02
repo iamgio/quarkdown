@@ -8,14 +8,17 @@ import com.quarkdown.processor.annotation.QFunction
 import com.quarkdown.processor.annotation.QModule
 
 /**
- * Shows a pixel-perfect icon, looked up from the icon library by its name.
+ * Displays an icon from the icon library, by its name.
  *
- * Note: icon libraries and names are dependent on the renderer.
- * No validation is performed at compile time, and missing icons may not be rendered or rendered incorrectly.
+ * HTML and PDF output use the [Bootstrap Icons](https://icons.getbootstrap.com/#icons) library.
+ * Icon names are not validated: an unknown name results in an empty or broken icon, with no error.
  *
- * In HTML (and HTML-PDF) rendering, the [Bootstrap Icons](https://icons.getbootstrap.com/#icons) library is used.
+ * ```
+ * .icon {github} Star us on GitHub!
+ * ```
  *
- * @param name the name of the icon
+ * @param name name of the icon, as listed by the icon library, without the `bi-` prefix
+ * @return the icon, which can be inlined in text
  */
 @QFunction
 fun icon(name: String) = IconImage(name).wrappedAsValue()

@@ -44,10 +44,22 @@ private fun nativeCollectionGet(
 ): OutputValue<*> = collection.toList().getOrNull(index) ?: fallback
 
 /**
+ * Gets the element at a position of a collection.
+ *
+ * ```
+ * .var {letters}
+ *     - A
+ *     - B
+ *     - C
+ *
+ * .letters::getat {2} <!-- B -->
+ * .letters::getat {5} orelse:{?} <!-- ? -->
+ * ```
+ *
  * @param collection collection to get the element from
- * @param index index of the element to get **(starting at 1)**
- * @param fallback value to return if the index is out of bounds. If unset, `false` is returned.
- * @return element at the given index, or [none] if the index is out of bounds
+ * @param index position of the element, **starting at 1**
+ * @param fallback value to return if [index] is out of bounds
+ * @return the element at [index], or [fallback] if out of bounds. If [fallback] is unset, [none] is returned
  */
 @QFunction
 @Name("getat")
@@ -59,8 +71,9 @@ fun collectionGet(
 ) = nativeCollectionGet(quarkdownIndexToKotlin(index), collection, fallback)
 
 /**
+ * Gets the first element of a collection.
  * @param collection collection to get the first element from
- * @return first element of the collection, or [none] if the collection is empty
+ * @return the first element, or [none] if the collection is empty
  */
 @QFunction
 @Name("first")
@@ -70,8 +83,9 @@ fun collectionFirst(
 ) = nativeCollectionGet(0, collection)
 
 /**
+ * Gets the second element of a collection.
  * @param collection collection to get the second element from
- * @return second element of the collection, or [none] if the collection has less than 2 elements
+ * @return the second element, or [none] if the collection has fewer than 2 elements
  */
 @QFunction
 @Name("second")
@@ -81,8 +95,9 @@ fun collectionSecond(
 ) = nativeCollectionGet(1, collection)
 
 /**
+ * Gets the third element of a collection.
  * @param collection collection to get the third element from
- * @return third element of the collection, or [none] if the collection has less than 3 elements
+ * @return the third element, or [none] if the collection has fewer than 3 elements
  */
 @QFunction
 @Name("third")
@@ -92,8 +107,9 @@ fun collectionThird(
 ) = nativeCollectionGet(2, collection)
 
 /**
+ * Gets the last element of a collection.
  * @param collection collection to get the last element from
- * @return last element of the collection, or [none] if the collection is empty
+ * @return the last element, or [none] if the collection is empty
  */
 @QFunction
 @Name("last")
@@ -103,8 +119,9 @@ fun collectionLast(
 ): OutputValue<*> = collection.toList().lastOrNull() ?: NOT_FOUND
 
 /**
- * @param collection collection to get the size of
- * @return the non-negative size of the collection
+ * Counts the elements of a collection.
+ * @param collection collection to count the elements of
+ * @return the number of elements, or 0 if the collection is empty
  */
 @QFunction
 @Name("size")
@@ -114,8 +131,18 @@ fun collectionSize(
 ): NumberValue = collection.count().wrappedAsValue()
 
 /**
- * @param collection numeric collection to sum
- * @return the sum of all elements in the collection. If an element is not numeric it is ignored.
+ * Sums the elements of a numeric collection.
+ *
+ * ```
+ * .var {prices}
+ *     - 10
+ *     - 2.5
+ *
+ * .prices::sumall <!-- 12.5 -->
+ * ```
+ *
+ * @param collection collection of numbers to sum. Non-numeric elements count as 0
+ * @return the sum of all elements, or 0 if the collection is empty
  */
 @QFunction
 @Name("sumall")
@@ -128,8 +155,9 @@ fun collectionSumAll(
         .wrappedAsValue()
 
 /**
- * @param collection numeric collection to get the average from
- * @return the average of all elements in the collection. If an element is not numeric it is ignored.
+ * Calculates the arithmetic mean of a numeric collection.
+ * @param collection collection of numbers to average. Non-numeric elements count as 0
+ * @return the average of all elements, or `NaN` if the collection is empty
  */
 @QFunction
 @Name("average")
@@ -143,8 +171,10 @@ fun collectionAverage(
         .wrappedAsValue()
 
 /**
- * @param collection collection to get the distinct elements from
- * @return a new collection with the same elements as the original, without duplicates
+ * Removes duplicate elements from a collection, keeping the first occurrence of each.
+ * The original collection is not modified.
+ * @param collection collection to remove duplicates from
+ * @return a new collection without duplicates, in their original order
  */
 @QFunction
 @Name("distinct")
@@ -154,10 +184,25 @@ fun collectionDistinct(
 ): IterableValue<OutputValue<*>> = collection.distinct().wrappedAsValue()
 
 /**
+ * Sorts a collection in ascending order. The original collection is not modified.
+ *
+ * ```
+ * .var {words}
+ *     - banana
+ *     - kiwi
+ *     - apple
+ *
+ * .words::sorted <!-- apple, banana, kiwi -->
+ * ```
+ *
+ * To sort in descending order, chain [collectionReverse].
+ *
  * @param collection collection to sort
- * @param sorting optional sorting function. If not provided, the collection is sorted by its natural order.
- * @return a new collection with the same elements as the original, sorted
- * @throws IllegalArgumentException if the elements, or the properties supplied by [sorting], cannot be compared
+ * @param sorting lambda that accepts an element and returns the value to sort it by.
+ *                If unset, elements are compared directly
+ * @return a new collection with the same elements, sorted.
+ *         Elements with equal sorting values keep their original order
+ * @throws IllegalArgumentException if the elements, or the values returned by [sorting], cannot be compared
  */
 @QFunction
 @Suppress("UNCHECKED_CAST")
@@ -188,8 +233,9 @@ fun collectionSorted(
 }
 
 /**
+ * Reverses the order of a collection. The original collection is not modified.
  * @param collection collection to reverse
- * @return a new collection with the same elements as the original, in reverse order
+ * @return a new collection with the same elements, in reverse order
  */
 @QFunction
 @Name("reversed")
@@ -199,9 +245,19 @@ fun collectionReverse(
 ): IterableValue<OutputValue<*>> = collection.reversed().wrappedAsValue()
 
 /**
- * Groups a collection by their value.
+ * Groups equal elements of a collection together.
+ *
+ * ```
+ * .var {fruits}
+ *     - apple
+ *     - kiwi
+ *     - apple
+ *
+ * .fruits::groupvalues <!-- (apple, apple), (kiwi) -->
+ * ```
+ *
  * @param collection collection to group
- * @return a collection of collections, each containing the elements that are equal to each other
+ * @return a collection of groups, in order of first appearance. Each group is a collection of equal elements
  */
 @QFunction
 @Name("groupvalues")
@@ -275,7 +331,7 @@ fun collectionAppend(
  * ```
  *
  * @param collection collection to search in
- * @param condition condition to check, which accepts one argument (the current element) and returns a boolean
+ * @param condition lambda that accepts an element and returns whether it matches
  * @return the first element that satisfies [condition], or [none] if no element does
  */
 @QFunction
@@ -299,7 +355,7 @@ fun collectionFindFirst(
  * ```
  *
  * @param collection collection to search in
- * @param condition condition to check, which accepts one argument (the current element) and returns a boolean
+ * @param condition lambda that accepts an element and returns whether it matches
  * @return a new collection containing the elements that satisfy [condition], in their original order.
  *         If no element does, the collection is empty
  */
@@ -355,10 +411,18 @@ fun collectionWithIndices(
 fun emptyCollection(): IterableValue<OutputValue<*>> = emptyList<OutputValue<*>>().wrappedAsValue()
 
 /**
- * Creates a new pair.
- * @param first first element of the pair
- * @param second second element of the pair
- * @return a pair of the two elements
+ * Creates a pair of two values.
+ * Its elements can be accessed via [collectionFirst] and [collectionSecond].
+ *
+ * ```
+ * .var {point} {.pair {3} {4}}
+ *
+ * .point::first, .point::second <!-- 3, 4 -->
+ * ```
+ *
+ * @param first first value
+ * @param second second value
+ * @return a pair of the two values
  */
 @QFunction
 fun pair(

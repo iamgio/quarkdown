@@ -31,17 +31,15 @@ import com.quarkdown.processor.annotation.QModule
 import com.quarkdown.processor.annotation.Spread
 
 /**
- * Creates a heading with fine-grained control over its behavior.
- *
- * Unlike standard Markdown headings (`#`, `##`, etc.), this function allows explicit control
- * over numbering, page breaks, table of contents indexing, and custom identifiers.
+ * Creates a heading, like `#`, `##` and so on, with fine-grained control over its behavior:
+ * numbering, page breaks, table of contents, and cross-reference ID.
  *
  * Example:
  * ```markdown
  * .heading {My heading} depth:{2} numbered:{no}
  * ```
  *
- * As a [Heading] primitive, this function can be used in `.extend` to affect all headings in the document:
+ * Since this function backs the `#` syntax, extending it via [extend] affects all headings in the document:
  *
  * ```markdown
  * .extend {heading} where:{depth: .depth::equals {1}}
@@ -50,15 +48,14 @@ import com.quarkdown.processor.annotation.Spread
  *         *.content*
  * ```
  *
- * @param content inline content of the heading
- * @param depth importance level of the heading (1 for H1, 6 for H6). For 0-depth, see [marker] instead
- * @param customId optional custom identifier for cross-referencing. If unset, the ID is automatically generated
- * @param canTrackLocation whether the heading **can** be numbered and has its position tracked in the document hierarchy.
- *                         Actual numbering depends on [numbering].
- * @param includeInTableOfContents whether the heading should appear in the table of contents and navigation sidebar.
- *                                 Can be used independently from [canTrackLocation].
- * @param canBreakPage whether the heading triggers an automatic page break
- * @return a wrapped [Heading] node
+ * @param content text of the heading
+ * @param depth depth of the heading, from 1 (`#`) to 6 (`######`). For an invisible heading, see [marker]
+ * @param customId ID to cross-reference the heading via [reference]. If unset, it is generated from the text
+ * @param canTrackLocation whether the heading is numbered, according to the format set via [numbering]
+ * @param includeInTableOfContents whether the heading appears in the table of contents and navigation sidebar,
+ *                                 independently of [canTrackLocation]
+ * @param canBreakPage whether the heading can start a new page, according to [autoPageBreak]
+ * @return the heading
  * @throws IllegalArgumentException if [depth] is not in the 1-6 range
  */
 @QFunction
@@ -87,14 +84,22 @@ fun heading(
 }
 
 /**
- * Creates a paragraph with fine-grained control over its properties.
+ * Creates a paragraph, which can be styled.
  *
- * As a [Paragraph] primitive, this function can be used in `.extend` to affect all paragraphs in the document:
+ * ```markdown
+ * .paragraph foreground:{gray}
+ *     This paragraph is gray.
+ * ```
+ *
+ * Since this function backs regular paragraphs, extending it via [extend] affects all paragraphs in the document:
  *
  * ```markdown
  * .extend {paragraph}
  *     .super foreground:{gray}
  * ```
+ *
+ * @param content text of the paragraph
+ * @return the paragraph
  */
 @QFunction
 fun paragraph(
@@ -106,20 +111,24 @@ fun paragraph(
 ).wrappedAsValue()
 
 /**
- * Creates a link.
+ * Creates a link, like `[label](url "title")`, which can be styled.
  *
- * As a [Link] primitive, this function can be used in `.extend` to affect all links in the document,
- * including those introduced by the standard `[text](url)` Markdown syntax:
+ * ```markdown
+ * .link url:{https://quarkdown.com}
+ *     Quarkdown
+ * ```
+ *
+ * Since this function backs the `[label](url)` syntax, extending it via [extend] affects all links in the document:
  *
  * ```markdown
  * .extend {link} where:{url: .url::startswith {https://}}
  *     .super foreground:{blue}
  * ```
  *
- * @param content inline label of the link
- * @param url URL the link points to
- * @param title optional inline title used as the tooltip
- * @return a wrapped [Link] node
+ * @param content text of the link
+ * @param url URL or path the link points to. Links to `.qd` and `.md` files point to subdocuments
+ * @param title tooltip displayed when hovering over the link
+ * @return the link
  */
 @QFunction
 fun link(
@@ -137,8 +146,7 @@ fun link(
 ).wrappedAsValue()
 
 /**
- * Creates an image with fine-grained control over its properties,
- * compared to the standard Markdown image syntax (`![alt text](url "title")`).
+ * Displays an image, like `![label](url "title")`, with fine-grained control over its properties.
  *
  * Example:
  * ```markdown
@@ -147,17 +155,17 @@ fun link(
  * .image {photo.jpg} label:{A photo} title:{A beautiful photo} width:{200px}
  * ```
  *
- * @param url path or URL to the image
- * @param label inline content used as the image's alt text
- * @param title optional inline content used as both the tooltip and figure caption
- * @param width optional width constraint for the image
- * @param height optional height constraint for the image
- * @param referenceId optional ID for cross-referencing via [reference]
- * @param wrapInFigure whether to wrap the image in a [Figure] block
- * @param usesMediaStorage whether this image should be registered in the media storage system.
- *                         When disabled, the image URL is used as-is without being copied to the output's media directory.
- *                         Useful for images that should reference a fixed relative path rather than a stored copy
- * @return a wrapped [Figure] or [Image] node, depending on [wrapInFigure]
+ * @param url path or URL of the image. Relative paths are resolved from the current file's location
+ * @param label alternative text, read by screen readers and displayed if the image cannot be loaded
+ * @param title text used as both the tooltip and the caption
+ * @param width width of the image. If only one of [width] and [height] is set, the other scales proportionally
+ * @param height height of the image. If only one of [width] and [height] is set, the other scales proportionally
+ * @param referenceId ID to cross-reference the image via [reference]
+ * @param wrapInFigure whether to display the image as a standalone block, with its caption, as a [figure].
+ *                     If `false`, the image is inline, and no caption is displayed
+ * @param usesMediaStorage whether the image is copied into the output directory, so that the output works on its own.
+ *                         If `false`, [url] is used as-is, which is useful to reference a file that is published separately
+ * @return the image
  */
 @QFunction
 fun image(
@@ -196,44 +204,41 @@ fun image(
 }
 
 /**
- * Creates a page break. In standard Quarkdown, this is also achievable with `<<<` on its own line,
- * but this function provides a more explicit way to insert a page break,
- * and can be used within other function calls.
+ * Starts a new page, or a new slide in `slides` documents. This is equivalent to `<<<` on its own line,
+ * but it can also be used within other function calls.
  *
- * Example:
  * ```markdown
  * .pagebreak
  * ```
  *
- * As a [PageBreak] primitive, this function can be used in `.extend` to affect all page breaks in the document,
- * including those introduced by the `<<<` syntax:
+ * Since this function backs the `<<<` syntax, extending it via [extend] affects all page breaks in the document:
  *
  * ```markdown
  * .extend {pagebreak}
- *     .container border:{1px dashed gray}
+ *     .container border:{gray} borderstyle:{dashed}
  *
  *     .super
  * ```
  *
- * @return a [PageBreak] node
+ * @return the page break
  */
 @QFunction
 @Name("pagebreak")
 fun pageBreak() = PageBreak().wrappedAsValue()
 
 /**
- * Creates a code block. Contrary to its standard Markdown implementation with backtick/tilde fences,
- * this function accepts function calls within its [code] argument,
- * hence it can be used - for example - in combination with [read] to load code from file.
+ * Displays a code block, with syntax highlighting.
+ * Unlike fenced code blocks, function calls within [code] are evaluated,
+ * so code can be loaded from a file via [read], for example.
  *
  * Example of a code block loaded from file via [read]:
  *
  * ```markdown
- * .code lang:{kotlin} focus:{2..5}
- *     .read {snippet.kt}
+ * .code lang:{python} focus:{2..5}
+ *     .read {snippet.py}
  * ```
  *
- * [callouts] can be specified to annotate specific lines of code with additional information:
+ * [callouts] annotate specific lines of code with explanations:
  *
  * ```markdown
  * .code lang:{javascript} callouts:{
@@ -246,23 +251,24 @@ fun pageBreak() = PageBreak().wrappedAsValue()
  *     }
  * ```
  *
- * As a [Code] primitive, this function can be used in `.extend` to affect every code block in the document,
- * including those introduced by the standard triple-backtick and triple-tilde fences:
+ * Since this function backs fenced code blocks, extending it via [extend] affects all code blocks in the document:
  *
  * ```markdown
  * .extend {code} where:{lang: .lang::equals {javascript}}
  *     .super linenumbers:{no}
  * ```
  *
- * @param language optional language of the code
- * @param caption optional caption
+ * @param language language of the code for syntax highlighting, such as `python`. If unset, it is detected automatically
+ * @param caption caption of the code block
  * @param showLineNumbers whether to show line numbers
- * @param focusedLines range of lines to focus on (1-based). No lines are focused if unset. Supports open ranges.
- * Note: HTML rendering requires [showLineNumbers] to be enabled.
- * @param callouts optional dictionary of callout content, associated to their 1-based line number.
- * Note: HTML rendering requires [showLineNumbers] to be enabled.
- * @param referenceId optional identifier for cross-referencing this code block elsewhere via [reference]
- * @param code code content
+ * @param focusedLines lines to highlight, as a range of line numbers starting at 1, such as `2..5` or `3..`.
+ *                     The other lines are dimmed. Requires [showLineNumbers] in HTML output
+ * @param callouts Markdown list of `line: text` items, where `line` is a line number starting at 1.
+ *                 Requires [showLineNumbers] in HTML output
+ * @param referenceId ID to cross-reference the code block via [reference]
+ * @param code code to display. Function calls within it are evaluated
+ * @return the code block
+ * @throws IllegalArgumentException if a callout line number is not a positive integer
  */
 @QFunction
 fun code(
@@ -303,27 +309,27 @@ private fun codeCalloutsByLine(callouts: Map<String, OutputValue<String>>): Map<
         .toMap()
 
 /**
- * Creates a math (TeX) node, either inline or as a block.
+ * Displays a TeX math expression, either inline, like `$ ... $`, or as a standalone block.
+ * Unlike the `$` syntax, function calls within [content] are evaluated.
  *
- * Example:
  * ```markdown
  * .math {2 + 2}
  *
  * .math {E = mc^2} block:{yes} ref:{einstein}
  * ```
  *
- * As a primitive backing both [Math] blocks and [MathSpan] inlines, this function can be used
- * in `.extend` to affect all math nodes in the document:
+ * Since this function backs the `$` syntax, extending it via [extend] affects all math expressions in the document:
  *
  * ```markdown
  * .extend {math} where:{block: .block::not}
  *     .super foreground:{gray}
  * ```
  *
- * @param content TeX expression content
- * @param block whether the node is rendered as a block instead of inline. If unset, it's inferred from whether the source function call is block or inline
- * @param referenceId optional ID for cross-referencing via [reference], only applied to block math
- * @return the new [Math] block node or [MathSpan] inline node, depending on [block]
+ * @param content TeX expression
+ * @param block whether the expression is displayed as a standalone block rather than inline.
+ *              If unset, it is a block if the function call is on its own line, and inline otherwise
+ * @param referenceId ID to cross-reference the expression via [reference]. Only applies to blocks, which are then numbered
+ * @return the math expression
  */
 @QFunction
 fun math(
@@ -353,12 +359,17 @@ fun math(
 }
 
 /**
- * Inserts content in a figure block, with an optional caption.
+ * Displays content as a figure, a standalone block with an optional caption.
  *
- * If either [caption] or [referenceId] is set, the figure will be numbered according to the `figures` [numbering] rule.
+ * ```markdown
+ * .figure caption:{Monthly sales}
+ *     .csv {sales.csv}
+ * ```
  *
- * As a [Figure] primitive, this function can be used in `.extend` to affect all figures in the document,
- * including standalone Markdown images (`![alt](url)`) that are automatically wrapped in a figure:
+ * If either [caption] or [referenceId] is set, the figure is numbered according to the `figures` format of [numbering].
+ *
+ * Since this function backs standalone images, such as `![alt](url)` on its own line,
+ * extending it via [extend] affects all of them:
  *
  * ```markdown
  * .extend {figure} where:{ref: .ref::equals {logo}}
@@ -366,10 +377,10 @@ fun math(
  *         .super
  * ```
  *
- * @param caption optional inline caption of the figure
- * @param referenceId optional ID for cross-referencing via [reference]
- * @param body content of the figure
- * @return the new [Figure] node
+ * @param caption caption of the figure
+ * @param referenceId ID to cross-reference the figure via [reference]
+ * @param body content of the figure, such as an image or a diagram
+ * @return the figure
  */
 @QFunction
 fun figure(

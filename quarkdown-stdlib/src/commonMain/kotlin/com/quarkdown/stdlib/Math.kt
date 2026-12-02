@@ -17,9 +17,15 @@ import kotlin.math.pow
 // Basic operations
 
 /**
- * @param a first operand
- * @param b second operand
- * @return arithmetic floating-point sum of [a] and [b]
+ * Adds two numbers.
+ *
+ * ```
+ * .sum {2} {3} <!-- 5 -->
+ * ```
+ *
+ * @param a first number
+ * @param b second number
+ * @return `a + b`
  */
 @QFunction
 @LikelyChained
@@ -29,9 +35,15 @@ fun sum(
 ) = NumberValue(a.toFloat() + b.toFloat())
 
 /**
- * @param a first operand
- * @param b second operand
- * @return arithmetic floating-point subtraction of [a] and [b]
+ * Subtracts a number from another.
+ *
+ * ```
+ * .subtract {5} {3} <!-- 2 -->
+ * ```
+ *
+ * @param a number to subtract from
+ * @param b number to subtract
+ * @return `a - b`
  */
 @QFunction
 @LikelyChained
@@ -41,9 +53,15 @@ fun subtract(
 ) = NumberValue(a.toFloat() - b.toFloat())
 
 /**
- * @param a first operand
- * @param b second operand
- * @return arithmetic floating-point multiplication of [a] and [b]
+ * Multiplies two numbers.
+ *
+ * ```
+ * .multiply {4} by:{3} <!-- 12 -->
+ * ```
+ *
+ * @param a first number
+ * @param b second number
+ * @return `a × b`
  */
 @QFunction
 @LikelyChained
@@ -53,9 +71,15 @@ fun multiply(
 ) = NumberValue(a.toFloat() * b.toFloat())
 
 /**
- * @param a first operand
- * @param b second operand
- * @return arithmetic floating-point division of [a] and [b]
+ * Divides a number by another. The result keeps its decimal places: `.divide {7} by:{2}` is `3.5`.
+ * Calculations use single-precision floating-point numbers, so results are accurate to about 7 significant digits.
+ *
+ * Dividing by zero does not raise an error, but produces a meaningless result:
+ * `2147483647` or `-2147483648` depending on the sign of [a], or `NaN` if [a] is also zero.
+ *
+ * @param a dividend
+ * @param b divisor
+ * @return `a / b`
  */
 @QFunction
 @LikelyChained
@@ -65,9 +89,16 @@ fun divide(
 ) = NumberValue(a.toFloat() / b.toFloat())
 
 /**
- * @param a first operand
- * @param b second operand
- * @return remainder of the arithmetic floating-point division of [a] and [b]
+ * Calculates the remainder of the division of a number by another.
+ * The result has the same sign as [a]: `.rem {-7} {3}` is `-1`.
+ *
+ * ```
+ * .rem {7} {3} <!-- 1 -->
+ * ```
+ *
+ * @param a dividend
+ * @param b divisor
+ * @return the remainder of `a / b`
  */
 @QFunction
 @LikelyChained
@@ -77,8 +108,14 @@ fun rem(
 ) = NumberValue(a.toFloat() % b.toFloat())
 
 /**
- * @param base base number
- * @param exponent exponent number. If it is a floating-point number, it will be truncated to an integer
+ * Raises a number to a power.
+ *
+ * ```
+ * .pow {2} to:{10} <!-- 1024 -->
+ * ```
+ *
+ * @param base number to raise
+ * @param exponent integer exponent, which can be negative. Decimal places are discarded: `2.9` becomes `2`
  * @return [base] raised to the power of [exponent]
  */
 @QFunction
@@ -89,8 +126,9 @@ fun pow(
 ) = NumberValue(base.toFloat().pow(exponent.toInt()))
 
 /**
+ * Calculates the absolute value of a number, that is, the number without its sign.
  * @param x number to get the absolute value of
- * @return the absolute value of [x]
+ * @return [x] if it is positive or zero, `-x` otherwise
  */
 @QFunction
 @LikelyChained
@@ -101,8 +139,9 @@ fun abs(x: Number) =
     }.let(::NumberValue)
 
 /**
- * @param x the number to negate (positive to negative and vice versa)
- * @return the negation of [x]
+ * Flips the sign of a number.
+ * @param x number to negate
+ * @return `-x`
  */
 @QFunction
 @LikelyChained
@@ -113,16 +152,18 @@ fun negate(x: Number) =
     }.let(::NumberValue)
 
 /**
+ * Calculates the square root of a number.
  * @param x number to get the square root of
- * @return the square root of [x]
+ * @return the square root of [x], or `NaN` if [x] is negative
  */
 @QFunction
 @LikelyChained
 fun sqrt(x: Number) = kotlin.math.sqrt(x.toFloat()).let(::NumberValue)
 
 /**
- * @param x number to get the natural logarithm of
- * @return the natural logarithm of [x]
+ * Calculates the natural (base *e*) logarithm of a number.
+ * @param x number to get the logarithm of
+ * @return the natural logarithm of [x]. If [x] is 0, the result is meaningless (`-2147483648`). `NaN` if [x] is negative
  */
 @QFunction
 @LikelyChained
@@ -131,28 +172,37 @@ fun logn(x: Number) = kotlin.math.ln(x.toFloat()).let(::NumberValue)
 // Trigonometry
 
 /**
- * @return the value of pi
+ * The constant π, the ratio of a circle's circumference to its diameter.
+ * @return π, approximately 3.14159
  */
 @QFunction
 fun pi() = NumberValue(PI)
 
 /**
- * @param x angle in radians
- * @return sine of the angle [x]
+ * Calculates the sine of an angle.
+ *
+ * ```
+ * .sin {.divide {.pi} by:{2}} <!-- 1 -->
+ * ```
+ *
+ * @param x angle in radians. To convert from degrees, multiply by π/180
+ * @return the sine of [x], from -1 to 1
  */
 @QFunction
 fun sin(x: Number) = NumberValue(kotlin.math.sin(x.toFloat()))
 
 /**
- * @param x angle in radians
- * @return cosine of the angle [x]
+ * Calculates the cosine of an angle.
+ * @param x angle in radians. To convert from degrees, multiply by π/180
+ * @return the cosine of [x], from -1 to 1
  */
 @QFunction
 fun cos(x: Number) = NumberValue(kotlin.math.cos(x.toFloat()))
 
 /**
- * @param x angle in radians
- * @return tangent of the angle [x]
+ * Calculates the tangent of an angle.
+ * @param x angle in radians. To convert from degrees, multiply by π/180
+ * @return the tangent of [x]
  */
 @QFunction
 fun tan(x: Number) = NumberValue(kotlin.math.tan(x.toFloat()))
@@ -160,11 +210,18 @@ fun tan(x: Number) = NumberValue(kotlin.math.tan(x.toFloat()))
 // Decimals
 
 /**
- * Truncates a floating-point number to a specified number of decimal places.
+ * Cuts off the decimal places of a number beyond a given count, without rounding.
+ *
+ * ```
+ * .truncate {3.14159} decimals:{2} <!-- 3.14 -->
+ * .truncate {-2.7} decimals:{0} <!-- -2 -->
+ * ```
+ *
+ * To round to the nearest integer instead, see [round].
+ *
  * @param x number to truncate
- * @param decimals maximum number of decimal places to keep. Must be a non-negative number
- * @return [x] truncated to [decimals] decimal places. If [decimals] is 0, the number is truncated to an integer,
- * otherwise to a floating-point number
+ * @param decimals maximum number of decimal places to keep. `0` keeps the integer part only
+ * @return [x] with at most [decimals] decimal places
  * @throws IllegalArgumentException if [decimals] is negative
  */
 @QFunction
@@ -184,7 +241,17 @@ fun truncate(
     }.let(::NumberValue)
 
 /**
- * Rounds a floating-point number to the nearest integer.
+ * Rounds a number to the nearest integer.
+ *
+ * Numbers exactly halfway between two integers are rounded to the even one:
+ * `2.5` becomes `2`, while `3.5` becomes `4`.
+ *
+ * ```
+ * .round {2.7} <!-- 3 -->
+ * ```
+ *
+ * To cut off decimal places without rounding, see [truncate].
+ *
  * @param x number to round
  * @return [x] rounded to the nearest integer
  */
@@ -199,8 +266,14 @@ fun round(x: Number): NumberValue =
 // Misc
 
 /**
- * @param x number to check
- * @return whether the integer value of [x] is an even number
+ * Checks whether a number is even.
+ *
+ * ```
+ * .iseven {4} <!-- true -->
+ * ```
+ *
+ * @param x number to check. Decimal places are discarded: `4.9` is considered `4`
+ * @return whether [x] is even
  */
 @QFunction
 @Name("iseven")
@@ -208,18 +281,22 @@ fun round(x: Number): NumberValue =
 fun isEven(x: Number) = BooleanValue(x.toInt() % 2 == 0)
 
 /**
- * Creates a range of numbers, which can also be iterated through.
+ * Creates a range of integers, which can be iterated, for example via [forEach].
  *
- * The behavior of an open range is delegated to the consumer.
- * For instance, using a left-open range with [forEach] will make the loop start from 1.
+ * ```
+ * .foreach {.range from:{1} to:{.n}}
+ *     Step .1
+ * ```
  *
- * The difference between this function and the built-in `..` operator is that the latter
- * does not allow for dynamic evaluation, hence both ends must be literals.
- * This function allows evaluating ends dynamically: for instance, `.range from:{1} to:{.sum {1} {2}}`.
+ * The `..` syntax, such as `1..5`, is a shorthand that only accepts literal numbers.
+ * This function also accepts function calls as its ends.
  *
- * Floating-point numbers are truncated to integers.
- * @param start start of the range (inclusive). If unset, the range is infinite on the left end
- * @param end end of the range (inclusive). If unset, the range is infinite on the right end. [end] > [start]
+ * A range without an end is open on that side. Its meaning depends on the function it is passed to:
+ * for instance, [forEach] starts from 1 when [start] is unset.
+ *
+ * @param start first number of the range, included. Decimal places are discarded. If unset, the range has no start
+ * @param end last number of the range, included. Decimal places are discarded. If unset, the range has no end
+ * @return the new range
  */
 @QFunction
 fun range(

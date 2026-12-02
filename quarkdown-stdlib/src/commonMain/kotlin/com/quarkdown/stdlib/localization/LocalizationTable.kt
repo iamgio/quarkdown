@@ -5,7 +5,7 @@ import com.quarkdown.core.localization.LocaleLoader
 import com.quarkdown.core.localization.LocalizationTable
 
 /**
- * @param name name of the locale, e.g. `English`
+ * @param name name of the locale, such as `English`
  * @return the system locale named [name]
  */
 private fun locale(name: String): Locale = LocaleLoader.SYSTEM.find(name) ?: error("Could not find locale \"$name\".")

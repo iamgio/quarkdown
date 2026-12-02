@@ -17,7 +17,19 @@ import com.quarkdown.processor.annotation.QModule
 import com.quarkdown.stdlib.internal.test
 
 /**
- * @return a value which represents nothing
+ * Represents the absence of a value.
+ *
+ * Several functions return `none` when there is no result,
+ * such as [collectionFirst] on an empty collection.
+ * It can be detected via [isNone], or replaced with a fallback via [otherwise].
+ *
+ * ```
+ * .var {name} {.none}
+ *
+ * Hi, .name::otherwise {stranger}! <!-- Hi, stranger! -->
+ * ```
+ *
+ * @return the `none` value
  * @wiki none
  */
 @QFunction
@@ -31,7 +43,7 @@ fun none() = NoneValue
 internal fun isNone(value: Any?) = value == null || value is None || value is NoneValue
 
 /**
- * Checks whether [value] represents a [none] value.
+ * Checks whether a value is [none].
  *
  * ```
  * .none::isnone <!-- True -->
@@ -48,14 +60,14 @@ internal fun isNone(value: Any?) = value == null || value is None || value is No
 fun isNone(value: DynamicValue): BooleanValue = isNone(value.unwrappedValue).wrappedAsValue()
 
 /**
- * Returns [value] if it is not [none], [fallback] otherwise.
+ * Provides a fallback in case a value is [none].
  *
  * ```
  * Hi! I'm .name::otherwise {unnamed}
  * ```
  *
  * @param value value to check
- * @param fallback value to return if [value] is [none]
+ * @param fallback value to use if [value] is [none]
  * @return [value] if it is not [none], [fallback] otherwise
  * @see isNone
  * @wiki none
@@ -68,7 +80,7 @@ fun otherwise(
 ): DynamicValue = if (isNone(value.unwrappedValue)) fallback else value
 
 /**
- * Maps [value] to the result of [mapping]. This function is usually inlined:
+ * Transforms a value, unless it is [none]. This function is usually chained:
  *
  * ```
  * .name::ifpresent {x: .x::uppercase}::otherwise {unnamed}
@@ -81,9 +93,8 @@ fun otherwise(
  * ```
  *
  * @param value value to check
- * @param mapping lambda to execute if [value] is not [none].
- * It should accept one argument, which is [value], and return a value.
- * @return the result of [mapping] executed on [value] if [value] is not [none], [none] otherwise
+ * @param mapping lambda that accepts [value] and returns its transformed value. It is not executed if [value] is [none]
+ * @return the result of [mapping], or [none] if [value] is [none]
  * @see isNone
  * @wiki none
  */
@@ -96,22 +107,20 @@ fun ifPresent(
 ): OutputValue<*> = if (!isNone(value.unwrappedValue)) mapping.invokeDynamic(value) else NoneValue
 
 /**
- * Keeps [value] if [condition] is true, otherwise returns [none].
- *
- * Note: this function is usually inlined:
+ * Keeps a value only if it satisfies a condition, and turns it into [none] otherwise.
  *
  * ```
  * .takeif {5} {x: .x::iseven} <!-- None -->
  * ```
  *
- * This function is particularly useful when chained, for example:
+ * It is particularly useful when chained with [otherwise]:
  *
  * ```
  * .sum {2} {3}::takeif {x: .iseven {.x}}::otherwise {0} <!-- 0 -->
  * ```
  *
  * @param value value to check
- * @param condition condition to check, which accepts one argument ([value]) and returns a boolean
+ * @param condition lambda that accepts [value] and returns whether to keep it
  * @return [value] if the result of [condition] is true, [none] otherwise
  * @wiki none
  */

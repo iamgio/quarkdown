@@ -12,7 +12,11 @@ import com.quarkdown.processor.annotation.QFunction
 import com.quarkdown.processor.annotation.QModule
 
 /**
- * Makes the initialization of a dictionary explicit, to avoid ambiguity with collection initialization.
+ * Creates a dictionary from a Markdown list of `key: value` items.
+ * Values can be nested lists, which become nested dictionaries.
+ *
+ * Wrapping the list in `.dictionary` makes it explicitly a dictionary,
+ * since a plain list could also be read as a collection.
  *
  * ```
  * .var {dict}
@@ -28,7 +32,7 @@ import com.quarkdown.processor.annotation.QModule
  *   It would not iterate key-value pairs properly without the explicit `.dictionary` call.
  * ```
  *
- * @param dictionary dictionary to initialize
+ * @param dictionary list of `key: value` items
  * @return the dictionary
  * @wiki dictionary
  */
@@ -53,7 +57,7 @@ fun dictionary(
 fun emptyDictionary(): DictionaryValue<OutputValue<*>> = DictionaryValue(mutableMapOf())
 
 /**
- * Gets a value from a dictionary by its key.
+ * Gets the value associated with a key of a dictionary.
  *
  * ```
  * .var {dict}
@@ -61,13 +65,14 @@ fun emptyDictionary(): DictionaryValue<OutputValue<*>> = DictionaryValue(mutable
  *     - a: 1
  *     - b: 2
  *
- * .dict::get {a}
+ * .dict::get {a} <!-- 1 -->
+ * .dict::get {c} orelse:{0} <!-- 0 -->
  * ```
  *
  * @param dictionary dictionary to get the value from
- * @param key key to get the value of
- * @param fallback value to return if the key is not present. If unset, defaults to [NOT_FOUND].
- * @return value corresponding to the given key, or [fallback] if the key is not present
+ * @param key key to look up. Keys are case-sensitive
+ * @param fallback value to return if [key] is not present
+ * @return the value associated with [key], or [fallback] if not present. If [fallback] is unset, [none] is returned
  */
 @QFunction
 @Name("get")

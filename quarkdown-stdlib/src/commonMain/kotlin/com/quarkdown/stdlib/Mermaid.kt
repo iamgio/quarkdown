@@ -33,9 +33,9 @@ private fun mermaidFigure(
 ).wrappedAsValue()
 
 /**
- * Creates a Mermaid diagram.
+ * Displays a diagram, such as a flowchart or a sequence diagram, written in [Mermaid](https://mermaid.js.org) syntax.
  *
- * If either [caption] or [referenceId] is set, the diagram will be numbered as a figure.
+ * If either [caption] or [referenceId] is set, the diagram is numbered as a figure.
  *
  * ```
  * .mermaid
@@ -51,10 +51,10 @@ private fun mermaidFigure(
  *     .read {path/to/diagram.mmd}
  * ```
  *
- * @param caption optional caption
- * @param referenceId optional ID for cross-referencing via [reference]
- * @param code the Mermaid code of the diagram
- * @return a new [Figure] node
+ * @param caption caption of the diagram
+ * @param referenceId ID to cross-reference the diagram via [reference]
+ * @param code Mermaid code of the diagram. Function calls within it are evaluated
+ * @return the diagram
  */
 @QFunction
 fun mermaid(
@@ -95,7 +95,7 @@ private fun extractLines(values: Iterable<OutputValue<*>>): List<ChartLine> {
 
 /**
  * Appends the axis definition to the given [StringBuilder].
- * @param name name of the axis (e.g. "x" or "y")
+ * @param name name of the axis: "x" or "y"
  * @param label optional label of the axis
  * @param range optional range of the axis
  * @param tags optional categorical tags of the axis
@@ -134,7 +134,9 @@ private fun StringBuilder.axis(
 }
 
 /**
- * Creates a chart diagram on the XY plane.
+ * Displays a line or bar chart from a list of values, which are plotted on the Y axis.
+ * By default, the X axis is the position of each value, starting at 1.
+ * If [xAxisRange] is set, the values are instead spread evenly from the start to the end of the range.
  *
  * The following example plots 4 points at (1, 5), (2, 2), (3, 4), (4, 10), connected by a line:
  *
@@ -161,7 +163,7 @@ private fun StringBuilder.axis(
  *     - 5
  * ```
  *
- * Complex plottings can be achieved by manipulating collections, for instance via [forEach] or [repeat]:
+ * Values can also be generated, for instance via [forEach] or [repeat]:
  *
  * ```
  * .xychart
@@ -170,19 +172,19 @@ private fun StringBuilder.axis(
  *         .n::pow {2}::divide {100}
  * ```
  *
- * @param showLines whether to draw lines
- * @param showBars whether to draw bars
- * @param xAxisLabel optional label for the X axis
- * @param xAxisRange optional range for the X axis. If open-ended, the range will be set to the minimum and maximum values of the X values. Incompatible with [xAxisTags].
- * @param xAxisTags optional categorical tags for the X axis. Incompatible with [xAxisRange].
- * @param yAxisLabel optional label for the Y axis
- * @param yAxisRange optional range for the Y axis. If open-ended, the range will be set to the minimum and maximum values of the Y values
- * @param caption optional caption. If a caption is present, the diagram will be numbered as a figure
- * @param referenceId optional ID for cross-referencing via [reference]
- * @param values the Y values to plot.
- *               They can be a list of points, which will be plotted as a single line,
- *               or a list of lists of points, which will be plotted as multiple lines.
- * @return the generated diagram node
+ * @param showLines whether to connect the values with lines
+ * @param showBars whether to draw a bar for each value. Can be combined with [showLines]
+ * @param xAxisLabel label of the X axis
+ * @param xAxisRange range of the X axis, such as `0..10`. An open start is 0, and an open end is the number of values of the longest line.
+ *                   Incompatible with [xAxisTags]
+ * @param xAxisTags Markdown list of labels for the X axis, one per value, such as month names. Incompatible with [xAxisRange]
+ * @param yAxisLabel label of the Y axis
+ * @param yAxisRange range of the Y axis, such as `0..100`. An open end, such as `0..`, fits the plotted values
+ * @param caption caption of the chart. If set, the chart is numbered as a figure
+ * @param referenceId ID to cross-reference the chart via [reference]
+ * @param values values to plot, as a Markdown list of numbers, plotted as a single line,
+ *               or a list of lists of numbers, each plotted as a separate line
+ * @return the chart
  * @throws IllegalArgumentException if both [xAxisRange] and [xAxisTags] are set
  * @wiki xy-chart
  */
@@ -228,15 +230,12 @@ fun xyChart(
 }
 
 /**
- * Displays a directed graph of subdocuments within the document.
+ * Displays a diagram of the document's subdocuments, with arrows showing which ones link to which.
  *
- * A subdocument is an independent unit of content, usually contained in a separate file,
- * that can be linked to from the main document or other subdocuments.
+ * Subdocuments are separate files linked from the main document or from other subdocuments,
+ * each compiled to its own page. See [subdocument].
  *
- * This graph visualizes the relationships between subdocuments,
- * showing how they are connected through links.
- *
- * @return a new [SubdocumentGraph] node
+ * @return the diagram
  * @wiki subdocuments
  */
 @QFunction
