@@ -27,7 +27,7 @@ This is **bold** and _italic_ text.
 Output HTML:
 
 ```html
-<h1>Title</h1>
+<h2>Title</h2>
 <p>This is <strong>bold</strong> and <em>italic</em> text.</p>
 <ul>
   <li>Item 1</li>

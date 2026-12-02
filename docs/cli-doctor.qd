@@ -1,11 +1,11 @@
 .docname {CLI - Doctor}
 .include {docs}
 
-**`quarkdown doctor`** groups commands that report information about the current Quarkdown installation.
+**`quarkdown doctor`** groups commands that report information about your Quarkdown installation, useful to troubleshoot problems.
 
 ## `doctor env`
 
-**`quarkdown doctor env`** reports the status of the external runtimes Quarkdown depends on: the JVM, and the Chrome browser required for [PDF export](pdf-export.qd).
+**`quarkdown doctor env`** checks the external programs Quarkdown depends on: Java, and the Chrome browser required for [PDF export](pdf-export.qd).
 
 ```shell
 quarkdown doctor env
@@ -13,12 +13,11 @@ quarkdown doctor env
 
 ## `doctor get`
 
-The **`get`** subgroup exposes single-value getters that print one piece of information to standard output, one per line.
-This makes them well suited for shell substitution.
+The **`get`** commands each print a single piece of information, which makes them easy to use in shell scripts.
 
 ### `install-dir`
 
-**`quarkdown doctor get install-dir`** prints the absolute path of the Quarkdown install directory: the root of the distribution layout that contains `bin/`, `lib/`, and `docs/`.
+**`quarkdown doctor get install-dir`** prints the absolute path of the directory where Quarkdown is installed, which contains `bin/`, `lib/`, and `docs/`.
 
 ```shell
 quarkdown doctor get install-dir
@@ -33,7 +32,7 @@ ls "$INSTALL/docs"
 
 ### `agent-skill`
 
-**`quarkdown doctor get agent-skill`** prints the absolute path of the bundled agent skill directory, which contains the `SKILL.md` entrypoint that AI agent tools can read or symlink.
+**`quarkdown doctor get agent-skill`** prints the absolute path of the bundled AI agent skill, a directory containing the `SKILL.md` file that AI agents can read.
 
 ```shell
 quarkdown doctor get agent-skill

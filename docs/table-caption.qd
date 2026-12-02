@@ -1,7 +1,7 @@
 .docname {Table caption}
 .include {docs}
 
-The Quarkdown flavor introduces table captions, which you can set by adding a line immediately below the table. The content is wrapped between double quotes, single quotes, or parentheses, exactly like the image *title* attribute and [code captions](code-caption.qd).
+To add a caption to a table, write it on the line right below the table, wrapped in double quotes, single quotes, or parentheses, like the caption of [figures](figure.qd) and [code blocks](code-caption.qd).
 
 .examplemirror
     | Country | Capital |
@@ -11,7 +11,7 @@ The Quarkdown flavor introduces table captions, which you can set by adding a li
     | France  | Paris   |
     "Capitals of Europe"
 
-.examplemirror {The caption must be located immediately next to the table, on a new line. The following example renders a paragraph instead of a caption:} type:{warning}
+.examplemirror {The caption must be on the line right after the table, with no blank line in between. Otherwise, it is a regular paragraph:} type:{warning}
     | Country | Capital |
     |---------|---------|
     | England | London  |
@@ -22,8 +22,8 @@ The Quarkdown flavor introduces table captions, which you can set by adding a li
 
 ## Changing position
 
-The relative position of captions can be customized. See [Caption position](caption-position.qd) for further information.
+Captions can also be placed above tables. See [*Caption position*](caption-position.qd).
 
 ## Numbering
 
-Tables can also be **numbered**. See [Numbering](numbering.qd) for further information.
+Tables with a caption can be **numbered**. See [*Numbering*](numbering.qd).

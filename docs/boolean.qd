@@ -1,14 +1,14 @@
 .docname {Boolean}
 .include {docs}
 
-Boolean values are represented by the following literals, which are **case insensitive**:
+A boolean is either true or false. It is used for conditions, such as in [`.if`](conditional-statements.qd), and for options that can be turned on or off. It is written as one of the following, **case-insensitive**:
 
 | Boolean value | Literals      |
 |---------------|---------------|
 | **`true`**    | `true`, `yes` |
 | **`false`**   | `false`, `no` |
 
-Using the `yes` and `no` literals is encouraged because they contribute to a more natural language flow.
+We recommend `yes` and `no`, which read more naturally:
 
 ```markdown
 .code linenumbers:{no}
@@ -17,12 +17,13 @@ Using the `yes` and `no` literals is encouraged because they contribute to a mor
 
 ## Operators
 
-The following operator functions return a `Boolean` value. The [chaining syntax](syntax-of-a-function-call.qd#chaining-calls) is recommended (e.g. `.value::equals {other}`
+The following functions return a boolean. They read best with the [chaining syntax](syntax-of-a-function-call.qd#chaining-calls), such as `.value::equals {other}`.
 
-- `.not {bool}`: Negates a boolean.
-- `.and {a} {b}`: Returns `true` if both `a` and `b` are `true`.
-- `.or {a} {b}`: Returns `true` if at least one of `a` and `b` is `true`.
-- `.islower {a} {than}`: Returns `true` if `a` is less than `than`
-- `.isgreater {a} {than}`: Returns `true` if `a` is greater than `than`
-- `.isequal {a} {to}`: Returns `true` if `a` equals `to`
-- `.contains {value} {element}`: Returns `true` if the string `value` contains the text `element`, or if the collection `value` contains `element` as an element, or if the dictionary `value` contains `element` as a key
+- `.not {bool}`: `true` if `bool` is `false`, and vice versa.
+- `.and {a} {b}`: `true` if both `a` and `b` are `true`.
+- `.or {a} {b}`: `true` if at least one of `a` and `b` is `true`.
+- `.islower {a} than:{b}`: `true` if the number `a` is lower than `b`. Add `orequals:{yes}` to also accept equal numbers.
+- `.isgreater {a} than:{b}`: `true` if the number `a` is greater than `b`. Add `orequals:{yes}` to also accept equal numbers.
+- `.equals {a} to:{b}`: `true` if `a` equals `b`. Text is compared without formatting, and is case-sensitive.
+- `.contains {value} {element}`: `true` if the text `value` contains the text `element`, if the collection `value` contains `element`, or if the dictionary `value` has `element` as a key.
+- `.iseven {number}`: `true` if the integer part of `number` is even, so `4.9` counts as `4`.

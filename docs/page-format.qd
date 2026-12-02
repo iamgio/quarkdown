@@ -1,20 +1,26 @@
 .docname {Page format}
 .include {docs}
 
-The **`.pageformat`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Document/pageformat.html} function configures the page format. All its parameters are **optional**, and if left unset, they delegate their default value to the underlying renderer depending on the document type.
+The **`.pageformat`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Document/pageformat.html} function configures the size, margins, and other properties of each page.
+All its parameters are **optional**: the ones you leave unset keep the default of the document type and theme.
 
-Multiple calls to `.pageformat` are layered on top of each other, with later calls overriding earlier ones.
+```markdown
+.pageformat size:{A5} margin:{2cm}
+```
+
+Multiple calls to `.pageformat` stack on top of each other: each one only overrides the properties it sets.
+In `plain` and `docs` documents, which have no pages, some properties apply to the whole document, as shown in the table.
 
 | Parameter                                                | Description                                                                                                                                                             | Accepts                                                                                    | Supported documents                |
 |----------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|------------------------------------|
 | `side`                                                   | Restricts the format to left (verso) or right (recto) pages only. See [Scoped formatting](#scoped-formatting).                                                          | `left`, `right`                                                                            | `paged`, `slides`                  |
-| `pages`                                                  | Restricts the format to specific pages by 1-based inclusive range. See [Scoped formatting](#scoped-formatting). Combinable with `side`.                                 | Range, e.g. `2..5`                                                                         | `paged`, `slides`                  |
+| `pages`                                                  | Restricts the format to a range of pages, numbered from 1, both ends included. See [Scoped formatting](#scoped-formatting). Combinable with `side`.                     | [Range](range.qd), such as `2..5`                                                          | `paged`, `slides`                  |
 | `size`                                                   | Name of the paper format.                                                                                                                                               | `A0`..`A10`, `B0`..`B5`, `letter`, `legal`, `ledger`                                       | `paged`, `slides`                  |
-| `width`                                                  | Page width. If `size` is set too, this value overrides its width.                                                                                                       | [`Size`](sizes.qd#size-single-size), e.g. `300px`, `15cm`, `5.8in`                         | `plain`, `paged`, `slides`, `docs` |
-| `height`                                                 | Page height. If `size` is set too, this value overrides its height.                                                                                                     | [`Size`](sizes.qd#size-single-size), e.g. `300px`, `15cm`, `5.8in`                         | `paged`, `slides`                  |
-| `orientation`                                            | Whether width and height of the paper format (`size`) should be swapped. This defaults to `portrait` for `plain` and `paged` documents and to `landscape` for `slides`. | `portrait`, `landscape`                                                                    | `paged`, `slides`                  |
-| `margin`                                                 | Blank space between page borders and content area.                                                                                                                      | [`Sizes`](sizes.qd#size-group-sizes), e.g. `1cm`, `15mm 30px`, `2in 1in 3in 2in`           | `plain`, `paged`, `slides`         |
-| `padding`                                                | Blank space between the borders of the content area and the content itself.                                                                                             | [`Sizes`](sizes.qd#size-group-sizes), e.g. `1cm`, `15mm 30px`, `2in 1in 3in 2in`           | `plain`, `paged`, `slides`         |
+| `width`                                                  | Page width. If `size` is set too, this value overrides its width.                                                                                                       | [`Size`](sizes.qd#single-size-size), such as `300px`, `15cm`, `5.8in`                      | `plain`, `paged`, `slides`, `docs` |
+| `height`                                                 | Page height. If `size` is set too, this value overrides its height.                                                                                                     | [`Size`](sizes.qd#single-size-size), such as `300px`, `15cm`, `5.8in`                      | `paged`, `slides`                  |
+| `orientation`                                            | Orientation of the paper format set via `size`. Defaults to `portrait` for `plain` and `paged` documents, and to `landscape` for `slides`.                             | `portrait`, `landscape`                                                                    | `paged`, `slides`                  |
+| `margin`                                                 | Blank space between the page edges and the content area.                                                                                                                | [`Sizes`](sizes.qd#size-group-sizes), such as `1cm`, `15mm 30px`, `2in 1in 3in 2in`        | `plain`, `paged`, `slides`         |
+| `padding`                                                | Blank space between the borders of the content area and the content itself.                                                                                             | [`Sizes`](sizes.qd#size-group-sizes), such as `1cm`, `15mm 30px`, `2in 1in 3in 2in`        | `plain`, `paged`, `slides`         |
 | `bordertop`, `borderright`, `borderbottom`, `borderleft` | Thickness of the border at each side of the content area.                                                                                                               | [`Size`](sizes.qd)                                                                         | `plain`, `paged`, `slides`         |
 | `bordercolor`                                            | Color of the border around the content area.                                                                                                                            | [`Color`](color.qd)                                                                        | `plain`, `paged`, `slides`         |
 | `background`                                             | Background color of each page.                                                                                                                                          | [`Color`](color.qd)                                                                        | `plain`, `paged`, `slides`, `docs` |
@@ -36,9 +42,9 @@ The `margin` parameter affects the size of the margin area, reducing the surface
 
 ### Borders
 
-The `bordertop`, `borderright`, `borderbottom`, `borderleft`, and `bordercolor` parameters allow customization of borders around the content area of each page in `paged` and `slides` documents.
-- If you specify at least one side, the border applies to the specified sides. If you do not specify the color, it uses the default foreground text color.
-- If you do not specify any side but do specify the color, the border applies to all sides with a default thickness.
+The `bordertop`, `borderright`, `borderbottom`, `borderleft`, and `bordercolor` parameters draw a border around the content area of each page.
+- If you set at least one side, the border is drawn on those sides only. If you do not set the color, the text color is used.
+- If you set only the color, the border is drawn on all sides with a default thickness.
 
 .exampleoutput {!(500)[image](page-format/borders.png)}
     .pageformat bordertop:{1px} borderbottom:{4px}
@@ -46,10 +52,12 @@ The `bordertop`, `borderright`, `borderbottom`, `borderleft`, and `bordercolor` 
 ## Scoped formatting
 
 In `paged` and `slides` documents, the `side` and `pages` parameters restrict a format to specific pages or slides.
+In `slides` documents, `size` and `margin` always apply to all slides.
 
 ### Per-side formatting
 
-The `side` parameter restricts a format to left (verso) or right (recto) pages only. This is useful, for example, for mirrored margins in book-style layouts.
+The `side` parameter restricts a format to left (verso) or right (recto) pages only. This is useful for mirrored margins in book-style layouts.
+In `slides` documents, `right` matches odd slides and `left` matches even slides.
 
 .exampleoutput {![Per-side formatting](page-format/sides.png)}
     .pageformat size:{A4}
@@ -58,7 +66,8 @@ The `side` parameter restricts a format to left (verso) or right (recto) pages o
 
 ### Per-range formatting
 
-The `pages` parameter restricts a format to an inclusive range of page indices, starting from 1. This is useful, for example, for applying distinct styles to the first few pages of a document.
+The `pages` parameter restricts a format to a range of pages, numbered from 1, both ends included. This is useful for applying distinct styles to the first few pages of a document.
+The range must have an end: `2..` is not accepted.
 
 ```
 .pageformat pages:{2..5} margin:{3cm}

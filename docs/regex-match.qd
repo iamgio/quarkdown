@@ -1,9 +1,9 @@
 .docname {Regex-based styling}
 .include {docs}
 
-The **`.match {content} {pattern} {replacement}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Text/match.html} function:
-1. finds every substring of inline content that matches a regular expression,
-2. replaces each match with the inline content produced by a [lambda](lambda.qd).
+The **`.match {content} {pattern} {replacement}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Text/match.html} function finds each part of a text that matches a [regular expression](https://regexone.com), and replaces it with new content, such as a highlighted version of the match.
+
+The replacement is a [lambda](lambda.qd), which receives the matched text. Existing formatting of the text, such as links and bold text, is preserved.
 
 ## Basic example
 
@@ -12,7 +12,7 @@ The **`.match {content} {pattern} {replacement}`** .docslink {quarkdown-stdlib/c
         match:
         ***.match***
 
-The lambda runs once per matched substring, with its argument referring to the matched text.
+The replacement is evaluated once for each match.
 
 .examplemirror prelude:{Using the implicit `\.1` instead of a named parameter:}
     .match {Hello, world} pattern:{world}
@@ -30,7 +30,7 @@ The lambda runs once per matched substring, with its argument referring to the m
 
 ## Inside a function extension
 
-A common use case is rewriting a function's output through a regex transformation. For example, you can extend `.heading` so every occurrence of certain words is highlighted across all headings in the document:
+Combined with [element styling](element-styling.qd), `.match` applies to the whole document. For example, the following extension highlights certain words in all headings:
 
 .examplemirror
     .extend {heading}

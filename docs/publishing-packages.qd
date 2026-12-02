@@ -1,7 +1,8 @@
 .docname {Publishing packages}
 .include {docs}
 
-A package, called ***atom***, is a directory of Quarkdown sources and assets that other documents can load, as described in [*Installing and importing packages*](packages.qd).
+A package, called an ***atom***, is a directory of Quarkdown sources and assets that other documents can load, as described in [*Installing and importing packages*](packages.qd).
+This page explains how to create and publish your own.
 
 ## Anatomy of a package
 
@@ -48,7 +49,7 @@ min-quarkdown = "2.6.4"
 
 ## The entry point
 
-When the atom is included via `.include`, the entry point is included like any other Quarkdown file (see [*Including other Quarkdown files*](including-other-quarkdown-files.qd) for more).
+When a document includes the package, its entry point is included like any other Quarkdown file (see [*Including other Quarkdown files*](including-other-quarkdown-files.qd)): its functions become available, and its content is displayed.
 
 .exampleoutput {
     Hello, world!
@@ -70,7 +71,7 @@ When the atom is included via `.include`, the entry point is included like any o
 
 ## Templates
 
-A package can also act as a **project template** for `quarkdown create`, so that users scaffold a new project from it with a single command:
+A package can also be a **project template**, so that users can create a new project from it with a single command:
 
 ```
 quarkdown create --template @atoms/simple-cv:1.0.0
@@ -91,15 +92,15 @@ enforce-theme = true
 | `content`          | yes      | Quarkdown file whose text becomes the initial content of the new project's main file, copied as-is                                                        |
 | `doctype`          | no       | Document type of the new project (`plain`, `paged`, `slides`, `docs`). If set, the wizard skips the question                                              |
 | `additional-files` | no       | Files copied into the new project at the same relative path, as-is                                                                                        |
-| `enforce-theme`    | no       | Whether the template sets a preferred theme (default `false`). If `true`, new projects never declare a `.theme` |
+| `enforce-theme`    | no       | Set it to `true` if the package sets its own theme, so that new projects do not declare a `.theme` that would override it. Default: `false`              |
 
 ## Internal files
 
-Files and directories whose name starts with `__` (double underscore), are internal to the source files and are not installed into users' projects.
+Files and directories whose name starts with `__` (double underscore) are not installed into users' projects. Use them for files that are only needed during development, such as tests.
 
 ## Publishing
 
 Once the package works locally, publish it to the official `@atoms` repository by [following its instructions](https://github.com/quarkdown-labs/atoms).
-Because each published version is immutable, to ship a change you'll need to publish a new one.
+A published version cannot be changed: to ship a change, publish a new version.
 
 Published packages appear in the [atoms catalog](https://studio.quarkdown.com/atoms).

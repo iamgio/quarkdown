@@ -1,10 +1,15 @@
 .docname {PDF export}
 .include {docs}
 
-When running Quarkdown's [compiler](cli-compiler.qd) via `quarkdown c`, specifying the **`--pdf`** flag generates a PDF file.
+To export a document to PDF, add the **`--pdf`** option to the [compile command](cli-compiler.qd):
 
-- The content of the PDF matches exactly what the HTML output would render in the Chrome browser.
-- All document types and features supported by the HTML target are also supported.
+```shell
+quarkdown c main.qd --pdf
+```
+
+- The PDF looks exactly like the HTML output in the Chrome browser.
+- All document types and features of HTML output are supported.
+- In `plain` documents, the PDF has a single page that fits the whole content. See [*Document types*](document-types.qd) for how each type is exported.
 
 ### Requirements
 
@@ -21,16 +26,15 @@ Alternatively, point Quarkdown to any Chromium-family browser you already have.
 
 - `--chrome-path <path>`: Sets the path to the browser executable. Defaults to `chrome-headless-shell`.
 
-- `--pdf-no-sandbox`: Disables the Chromium sandbox during PDF generation.
-  This is potentially unsafe and should only be used when strictly needed. For instance, some Linux distributions do not support headless sandbox.
+- `--pdf-no-sandbox`: Disables the browser's security sandbox during PDF generation.
+  This is potentially unsafe, so only use it when necessary: for instance, some Linux environments, such as Docker containers, do not support the sandbox.
 
 ### Environment variables
 
 - `QD_CHROME_PATH`: Path to the browser executable, used when `--chrome-path` is not set.
 
-### Exporting manually (legacy way)
+### Exporting from the browser
 
-You can export an HTML artifact to PDF via the **in-browser print** feature (`CTRL/CMD + P`).
+Alternatively, you can open the HTML output in a browser and save it as PDF via its print feature (`Ctrl/Cmd + P`).
 
-While `paged` (and `plain`) documents are print-ready, you need a few additional steps to save your `slides` document as PDF.
-Please refer to [Reveal's instructions](https://revealjs.com/pdf-export/#instructions) to learn how to do so.
+`paged` and `plain` documents are ready to print, while `slides` documents need a few additional steps, described in [Reveal's instructions](https://revealjs.com/pdf-export/#instructions).

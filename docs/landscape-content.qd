@@ -3,9 +3,9 @@
 
 > Warning: This feature is **experimental**.
 
-Fitting wide tables, diagrams, charts, or other horizontally expansive elements onto a vertical page can be challenging, and the content may become difficult to read when constrained to portrait orientation.
+Wide tables, diagrams, and charts can be hard to fit in a portrait page, and hard to read when squeezed.
 
-To address this limitation, the **`.landscape`** function renders content in landscape orientation within a portrait page. This approach is ideal for printing or viewing resources that benefit from extra horizontal space.
+The **`.landscape`** function rotates content by 90 degrees, displaying it in landscape orientation within a portrait page, as is common in printed reports.
 
 ```markdown
 .landscape
@@ -14,6 +14,6 @@ To address this limitation, the **`.landscape`** function renders content in lan
 
 !(700)[Landscape](landscape-content/landscape.png)
 
-For comparison, the same content in portrait orientation would stretch and compress the content, reducing readability:
+For comparison, the same content in portrait orientation is squeezed and harder to read:
 
 !(700)[Portrait](landscape-content/portrait.png)

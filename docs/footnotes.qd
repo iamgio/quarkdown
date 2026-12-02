@@ -1,17 +1,17 @@
 .docname {Footnotes}
 .include {docs}
 
-Footnotes allow readers to reference additional information without cluttering the main content.
+Footnotes add side information to the text without cluttering it. Quarkdown supports two syntaxes: a compact one, which defines the footnote right where it is referenced, and the standard Markdown one.
 
 ## Compact footnotes
 
-Quarkdown introduces a compact `[^label: definition]` syntax that allows you to define footnotes directly at their reference point.
+The compact `[^label: definition]` syntax defines a footnote right where it is referenced.
 
 .exampleoutput {![Footnote](footnotes/basic.png)}
     This is a footnote reference[^first: This is the definition.],
     and another one[^second: This is another definition.].
 
-Named footnotes can be referenced multiple times.
+The label can be used to reference the same footnote again elsewhere:
 
 .exampleoutput {![Footnote multi-reference](footnotes/multi-reference.png)}
     This is a footnote reference[^first: This is the definition],
@@ -24,7 +24,7 @@ Definitions can include inline formatting.
 
 ### Anonymous footnotes
 
-When an inlined footnote does not need to be referenced elsewhere, you can omit the label to create an *anonymous* footnote.
+If a footnote does not need to be referenced elsewhere, you can omit the label:
 
 .example
     .code lang:{markdown} linenumbers:{no}
@@ -33,9 +33,9 @@ When an inlined footnote does not need to be referenced elsewhere, you can omit 
 
 ## Standard footnotes
 
-Quarkdown also supports the standard footnote syntax provided by many Markdown flavors.
+Quarkdown also supports the standard footnote syntax of GitHub Flavored Markdown.
 
-This approach is more verbose but allows for a clean separation between the footnote reference and its definition, reducing clutter in the main text.
+It is more verbose, but keeps the definition separate from the text, which can make long footnotes easier to manage.
 
 ```markdown
 This is a footnote reference[^1].
@@ -92,8 +92,8 @@ Footnotes are numbered by default with decimal numbers, starting from 1. To appl
     .numbering
         - footnotes: i
 
-Footnotes are numbered incrementally across the subdocument. Page-level numbering is not supported yet.
+Footnotes are numbered incrementally across the whole document, or [subdocument](subdocuments.qd). Restarting the numbering on each page is not supported yet.
 
 ## Display
 
-Footnotes render differently depending on the document type. See [*Document types*](document-types.qd) for more information.
+Where footnotes are displayed depends on the document type: at the bottom of the page in `paged` documents, and in the side margin in `plain` documents. See [*Document types*](document-types.qd) for details.

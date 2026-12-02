@@ -1,14 +1,15 @@
 .docname {Stacks}
 .include {docs}
 
-Stack functions are layout functions that arrange a group of elements according to certain layout rules. There are three of them:
-- **`.row`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Layout/row.html}
-- **`.column`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Layout/column.html}
-- **`.grid`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Layout/grid.html}
+Stack functions arrange a group of elements next to each other. There are three of them:
+- **`.row`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Layout/row.html} places elements horizontally, from left to right.
+- **`.column`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Layout/column.html} places elements vertically, from top to bottom.
+- **`.grid`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Layout/grid.html} places elements in a grid with a fixed number of columns, filling it row by row.
 
 ## Blocks
 
-To understand which elements to handle, stack functions rely on the strict Markdown concept of a block, which is an isolated chunk of the document: a paragraph, a code block, a list, a quote, a figure, or another function call.
+Each element of a stack is a Markdown *block*: a paragraph, a code block, a list, a quote, a figure, or another block function call.
+Blocks are separated by blank lines.
 
 .examplemirror
     .row gap:{1cm}
@@ -18,7 +19,7 @@ To understand which elements to handle, stack functions rely on the strict Markd
 
         C
 
-.examplemirror {The following example has only one item because A, B, and C are all part of the same paragraph (due to *lazy lines*):} type:{warning}
+.examplemirror {Without blank lines, A, B, and C are part of the same paragraph, so the row has only one element:} type:{warning}
     .row gap:{1cm}
         A
         B
@@ -33,18 +34,20 @@ To understand which elements to handle, stack functions rely on the strict Markd
 
 ## Parameters
 
-All stack functions accept the following optional arguments:
+All stack functions accept the following optional arguments.
+The *main axis* is the direction elements are placed in: horizontal for rows, vertical for columns. The *cross axis* is the other one.
 
-| Parameter   | Description                                  | Accepts                                                                |
-|-------------|----------------------------------------------|------------------------------------------------------------------------|
-| `alignment` | Main axis alignment (CSS `justify-content`). | `start`, `center`, `end`, `spacebetween`, `spacearound`, `spaceevenly` |
-| `cross`     | Cross axis alignment (CSS `align-items`).    | `start`, `center`, `end`, `stretch`                                    |
-| `gap`       | Space between items.                         | [`Size`](sizes.qd)                                                     |
-| `width`     | Width of the stack.                          | [`Size`](sizes.qd)                                                     |
-| `height`    | Height of the stack.                         | [`Size`](sizes.qd)                                                     |
+| Parameter   | Description                                                                                 | Accepts                                                                |
+|-------------|---------------------------------------------------------------------------------------------|------------------------------------------------------------------------|
+| `alignment` | How elements are distributed along the main axis. `space*` values spread them out.          | `start`, `center`, `end`, `spacebetween`, `spacearound`, `spaceevenly` |
+| `cross`     | How elements are aligned along the cross axis. `stretch` makes them fill it.                | `start`, `center`, `end`, `stretch`                                    |
+| `gap`       | Space between adjacent elements.                                                            | [`Size`](sizes.qd)                                                     |
+| `width`     | Width of the stack. If unset, it fits its content.                                          | [`Size`](sizes.qd)                                                     |
+| `height`    | Height of the stack. If unset, it fits its content.                                         | [`Size`](sizes.qd)                                                     |
 
-The `grid` function requires a `columns` argument, which must be specified as an integer. .br
-It also provides optional `vgap` and `hgap` parameters that override the `gap` setting, allowing you to control the vertical and horizontal spacing independently.
+`.grid` also requires a `columns` argument, the number of columns.
+Its optional `vgap` and `hgap` parameters set the vertical and horizontal spacing separately, overriding `gap`.
+If the number of elements is not a multiple of `columns`, the last row is partially filled.
 
 .examplemirror
     .grid columns:{2} alignment:{spacearound}
@@ -58,7 +61,7 @@ It also provides optional `vgap` and `hgap` parameters that override the `gap` s
 
 ## Styling
 
-Stack functions also accept the [element styling properties](element-styling-properties.qd), to style the block as a whole.
+Stack functions also accept the [element styling properties](element-styling-properties.qd), to style the stack as a whole.
 
 .examplemirror
     .row gap:{1cm} background:{teal} foreground:{white} padding:{12px} radius:{8px}
@@ -70,7 +73,7 @@ Stack functions also accept the [element styling properties](element-styling-pro
 
 ## Composition
 
-You can compose stack functions to create complex layouts:
+You can nest stack functions to create complex layouts:
 
 .examplemirror
     .row alignment:{spacearound}

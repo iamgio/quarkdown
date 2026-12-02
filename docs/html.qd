@@ -1,17 +1,16 @@
 .docname {HTML}
 .include {docs}
 
-Standard Markdown specifications allow freely mixing Markdown and HTML, as they are meant to be implemented by parsers that solely rely on HTML rendering.
+Standard Markdown lets you freely mix Markdown and HTML, since it is usually converted to HTML:
 
 ```markdown
 **Hello** <em>world</em>!
 ```
 
-On the other hand, Quarkdown strongly encourages **target agnosticism** in order to maintain rendering consistency across all supported rendering targets.
-
-At this time, only HTML rendering is supported (note: PDF export is not a rendering target, as it works on top of HTML post-processing). There are however future plans to bring support to more targets, such as LaTeX. In that case, HTML content cannot be handled by the native target anymore.
-
-For this reason, Quarkdown dropped mixed content support and focused on covering the most frequent HTML workarounds with dedicated functions.
+Quarkdown, instead, aims to produce the same document regardless of the output format.
+Besides HTML, and PDF, which is produced from HTML, it can also produce [Markdown and plain text](cli-options.qd#output), and more formats may come in the future.
+HTML code would only work in some of these formats, so Quarkdown does not support mixing it with Markdown.
+Instead, it provides functions that cover the most common reasons to write HTML.
 
 .example
     - A collapsible block in standard Markdown via HTML:
@@ -40,9 +39,11 @@ For this reason, Quarkdown dropped mixed content support and focused on covering
           This is a styled container.
       ```
 
-## Forcing HTML injection
+See the *Layout* section of this wiki for more.
 
-As a last resort, if the functionality you are looking for is not supported out of the box, you might consider calling the `.html` function, which directly renders its content into the final document, as long as the rendering target is HTML.
+## Inserting HTML
+
+As a last resort, if what you need is not available otherwise, the **`.html`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Html/html.html} function inserts HTML code as-is into the output.
 
 .examplemirror
     **Hello** .html {<em>world</em>}!
@@ -54,5 +55,8 @@ As a last resort, if the functionality you are looking for is not supported out 
       </div>
 
 > [!WARNING]
-> - The rendered output is unsanitized content, possibly vulnerable.
-> - This approach is not target-agnostic, as other rendering targets will ignore the provided content.
+> - The HTML code is inserted without any check, so only insert code you trust.
+> - Output formats that are not based on HTML, such as plain text, ignore it. PDF output supports it.
+> - It requires the `native-content` [permission](cli-compiler.qd#permissions), which is granted by default.
+
+To apply custom styles, see [CSS](css.qd).

@@ -1,7 +1,8 @@
 .docname {Decorative headings}
 .include {docs}
 
-To prevent a heading from being numbered and from appearing in the [table of contents](table-of-contents.qd), append a `!` after the last `#` sign. For example: `#!`, `##!`, `###!`, etc.
+A *decorative* heading is not numbered and does not appear in the [table of contents](table-of-contents.qd). It is useful for titles, such as the document title on a cover page.
+To make a heading decorative, append `!` to its `#` signs: `#!`, `##!`, `###!`, and so on.
 
 .exampleoutput {![Decorative heading](numbering/decorative-heading.png)}
     ```markdown
@@ -13,7 +14,7 @@ To prevent a heading from being numbered and from appearing in the [table of con
     .loremipsum
     ```
 
-> Note: A heading with all optional flags disabled via [`.heading`](headings.qd) is equivalent to a decorative heading:
+> Note: A decorative heading is equivalent to the following [`.heading`](headings.qd) call, which also lets you choose each behavior separately:
 >
 > ```markdown
 > .heading {My decorative heading} depth:{2} numbered:{no} indexed:{no} breakpage:{no}

@@ -64,6 +64,15 @@
 - [Landscape](landscape-content.qd)
 - [Whitespace](whitespace.qd)
 
+###! Text & code
+- [Advanced text formatting](text.qd)
+- [Advanced code block](code.qd)
+- [Explicit line breaks](line-breaks.qd)
+- [TeX macros](tex-macros.qd)
+- [Keybindings](keybindings.qd)
+- [Icons](icons.qd)
+- [Emojis](emojis.qd)
+
 ###! Multi-file projects
 - [Including other files](including-other-quarkdown-files.qd)
 - [Subdocuments](subdocuments.qd)

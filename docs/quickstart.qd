@@ -17,7 +17,7 @@ To create a new document, run the project creator from your terminal:
 quarkdown create my-document
 ```
 
-This command creates a new folder named `my-document`. If you want to use the current working directory instead, you can omit the name.
+This command creates a new folder named `my-document`. To create the project in the current directory instead, omit the name.
 
 For this quickstart, we recommend the following options:
 
@@ -34,7 +34,7 @@ For this quickstart, we recommend the following options:
 >
 > See [*Create from template*](cli-project-creator.qd#create-from-template) for more information.
 
-Once the project is created, open `my-document.qd` in your favorite text editor. You can delete the existing content inside the first section if you want to start fresh.
+Once the project is created, open `main.qd` in your favorite text editor. This is the main source file of your document. You can delete the sample content of the first section to start fresh.
 
 ```diff
 ## Quickstart
@@ -87,7 +87,7 @@ cd my-document
 quarkdown c main.qd
 ```
 
-You should see the HTML output inside the `output` directory.
+The output is saved to the `quarkdown-output` directory, in a folder named after your document. To view it, use the live preview described below.
 
 To export to PDF, add the `--pdf` flag:
 
@@ -187,7 +187,7 @@ You can add a caption by appending a title in quotes:
 
 > Reference: [TeX formulae](tex-formulae.qd)
 
-You can include TeX equations using the `$ expression $` syntax. Note that whitespace matters.
+You can include TeX equations using the `$ expression $` syntax. Note that the `$` signs must be separated from the expression by a space: `$E = mc^2$` is not recognized as an equation.
 
 Add the following to the bottom of your document:
 
@@ -525,11 +525,11 @@ There are two main ways to split a large document into multiple source files: in
 
 > Reference: [Including other Quarkdown files](including-other-quarkdown-files.qd)
 
-The `.include` function inserts the content of another Quarkdown file into the current one. This approach is common in LaTeX and other markup languages for splitting a large document into smaller, more manageable files, such as one per chapter or section.
+The `.include` function inserts the content of another Quarkdown file into the current one. As in LaTeX, this is the common way to split a large document into smaller, more manageable files, such as one per chapter.
 
 For our quickstart, we could split setup and content into two separate files:
 
-> my-document.qd
+> main.qd
 
 ```diff
 - .docname {Quickstart}
@@ -611,7 +611,7 @@ The second approach uses subdocuments, which are particularly common for knowled
 
 Subdocuments are independent units of content that share the same setup and configuration. You can reference them from other documents through links.
 
-> my-document.qd
+> main.qd
 
 ```markdown
 - [Introduction](introduction.qd)
@@ -663,7 +663,7 @@ When exporting to HTML, you might want to ship extra files alongside the generat
 To do so, create a `public/` directory next to your main source file and place the files inside it:
 
 .filetree
-    - my-document.qd
+    - main.qd
     - setup.qd
     - content.qd
     - **public**

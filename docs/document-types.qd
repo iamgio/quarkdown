@@ -1,7 +1,18 @@
 .docname {Document types}
 .include {docs}
 
-The [`.doctype`](document-metadata.qd) function defines the type of document based on different use cases. Each document type offers its own set of features and behaviors tailored to specific output formats.
+The [`.doctype`](document-metadata.qd) function sets the type of document. Each type is designed for a different use case, and affects the layout, the behavior of some elements, and the PDF output.
+
+```markdown
+.doctype {paged}
+```
+
+| Type     | Best for                                     |
+|----------|----------------------------------------------|
+| `plain`  | Notes, articles, and websites (the default)  |
+| `paged`  | Books, papers, and reports, usually as PDF   |
+| `slides` | Presentations                                |
+| `docs`   | Technical documentation and wikis            |
 
 ## Plain (`plain`)
 
@@ -27,7 +38,7 @@ When you export to PDF, the output artifact contains a single page that fits the
 
 ## Paged (`paged`)
 
-A paged document follows a traditional layout with content divided into separate pages. Page breaks occur either [explicitly](page-break.qd) through manual insertion or implicitly when content exceeds the available space.
+A paged document follows a traditional layout, with content divided into pages. A new page starts when the content overflows the current one, or where you insert a [page break](page-break.qd).
 
 !(1000)[Paged](document-types/paged.png)
 
@@ -41,7 +52,7 @@ A paged document follows a traditional layout with content divided into separate
 
 ## Slides (`slides`)
 
-A slides document is designed for presentations, with a layout optimized for displaying content one slide at a time. Unless specified by the layout [theme](themes.qd), slides center their content horizontally. Slide breaks occur only through [explicit insertion](page-break.qd).
+A slides document is a presentation, displaying content one slide at a time. Unless the layout [theme](themes.qd) says otherwise, slides center their content horizontally. A new slide starts only where you insert a [page break](page-break.qd); content that does not fit is not moved to a new slide.
 
 !(1000)[Slides](document-types/slides.png)
 
@@ -61,9 +72,10 @@ When you export to PDF:
 
 ## Docs (`docs`)
 
-A docs document is designed for technical documentation, featuring a structured navigation-first layout with sidebars, a header with a search bar, and navigation buttons in the footer. This type is ideal for creating wikis, guides, and reference materials. The wiki you are currently reading is a docs document!
+A docs document is designed for technical documentation, with sidebars for navigation, a header with a search bar, and buttons to the previous and next pages in the footer. It is ideal for wikis, guides, and reference material. The wiki you are currently reading is a docs document.
 
-Docs documents leverage [subdocuments](subdocuments.qd), and include a lightweight, precise and client-side search functionality that allows finding content within the entire documentation set.
+Each page is a [subdocument](subdocuments.qd), and the search bar finds content across all pages.
+Search requires the document to be served over HTTP, such as via [live preview](cli-options.qd#preview-and-watch) or a website: it does not work when opening the HTML file directly from disk.
 
 ### Margin content
 

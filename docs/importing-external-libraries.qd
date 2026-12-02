@@ -1,9 +1,9 @@
 .docname {Importing external libraries}
 .include {docs}
 
-The **`.include`** function, previously seen in [*Including other Quarkdown files*](including-other-quarkdown-files.qd), can also import external **libraries**.
+The **`.include`** function, seen in [*Including other Quarkdown files*](including-other-quarkdown-files.qd), can also load **libraries**: collections of functions written in Quarkdown, which come with your installation.
 
-When you download Quarkdown or build it via `distZip`, the `lib/qd` directory contains utility libraries written in Quarkdown itself.
+They are located in the `lib/qd` directory of the Quarkdown installation:
 
 .filetree
     - quarkdown
@@ -14,10 +14,9 @@ When you download Quarkdown or build it via `distZip`, the `lib/qd` directory co
       - bin
         - quarkdown.jar
 
-You can import `.qd` files into a Quarkdown project via `.include {name}`, without the file extension.
+To load a library, call `.include` with its name, without extension. For example, `.include {paper}` loads `paper.qd`.
+See the *Built-in libraries* section of this wiki for the available ones.
 
-For example, to import `paper.qd`, use `.include {paper}`.
+> Note: Unlike including a file, loading a library does not display its content. A library can still change the document setup: for instance, `docs` sets the document type and layout.
 
-> Note: Unlike `.include {path}`, this approach only loads declared symbols without appending Markdown content from the file.
-
-> Tip: The default library directory is `<install directory>/lib/qd`. You can override this via the command-line option `-l` or `--libs`.
+> Tip: To load libraries from a different directory, such as your own collection, use the `-l` or `--libs` command-line option.

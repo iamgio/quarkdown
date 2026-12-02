@@ -1,19 +1,21 @@
 .docname {Page margin content}
 .include {docs}
 
-The **`.pagemargin`** function displays content on each page in a fixed position along its [margins](page-format.qd#content-area).
+The **`.pagemargin`** function displays content on each page, in a fixed position along its [margins](page-format.qd#content-area). Common uses are headers, footers, and [page numbers](page-counter.qd).
 
-- In `paged` documents, a special area of each page is reserved for margins:
+- In `paged` documents, each page has dedicated margin areas:
 
   !(_*600)[Paged margin areas](page-margin-content/margin-areas.png)
 
   > Credits: [Paged.js](https://pagedjs.org/documentation/7-generated-content-in-margin-boxes/#margin-boxes-of-a-page)
 
-- In `plain` and `slides` documents, content set on margins could potentially overlap page content.
+- In `plain` and `slides` documents, there are no dedicated areas, so margin content may overlap the main content.
 
-- In `plain` documents, where the concept of *page* does not exist, page margins are displayed once per document.
+- In `plain` documents, which have no pages, margin content is displayed once, in a fixed position that is not affected by scrolling.
 
-The function accepts an optional `position` and a body argument `content`:
+- In `docs` documents, margin content fills the header, sidebars, and footer. See [*Document types*](document-types.qd).
+
+The function accepts a `position` and a body argument `content`:
 
 | Parameter  | Description          | Accepts                                                                                                                                                                                                                                                                                                                                                                                        |
 |------------|----------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -26,7 +28,7 @@ The function accepts an optional `position` and a body argument `content`:
 
 ## Scoped margins
 
-When used in `paged` and `slides` documents, page margin content takes effect only from the page where it is declared onward. This allows for different page margin settings in different parts of the document.
+In `paged` and `slides` documents, margin content appears from the page where it is declared onward. This allows for different margin content in different parts of the document.
 
 .exampleoutput {![Scoped page margins](page-margin-content/scoped-margins.png)}
     .pagemargin {topcenter}
@@ -41,7 +43,7 @@ When used in `paged` and `slides` documents, page margin content takes effect on
 
     ## Third page
 
-Overwriting the page margin again changes it from that point onward.
+Declaring margin content again for the same position replaces it from that point onward.
 
 .exampleoutput {![Scoped page margins](page-margin-content/scoped-overwrite.png)}
     ...
@@ -53,9 +55,9 @@ Overwriting the page margin again changes it from that point onward.
 
 ## Mirror positions
 
-Along with fixed positions such as `topright` or `bottomleft`, Quarkdown also supports *mirror positions*, which adapt based on whether the page is left (even number) or right (odd number).
+Along with fixed positions such as `topright` or `bottomleft`, Quarkdown also supports *mirror positions*, which alternate between left pages (even numbers) and right pages (odd numbers), as in printed books.
 
-Mirror positions are marked in italics in the table above and refer to `outside` and `inside` areas:
+Mirror positions are marked in italics in the table above. `outside` refers to the edge away from the binding, and `inside` to the edge near the binding:
 
 .exampleoutput {![Mirror positions](page-margin-content/mirror-positions.png)}
     .pagemargin {topoutside}
@@ -63,7 +65,7 @@ Mirror positions are marked in italics in the table above and refer to `outside`
 
 ## Footer
 
-Most layout themes associate the `bottomcenter` margin with the document footer and style it differently. For instance, different blocks may be displayed in a row. Footers are particularly common in `slides` documents.
+Most layout themes treat the `bottomcenter` margin as the document footer, and style it differently: for instance, multiple blocks may be displayed in a row. Footers are particularly common in `slides` documents.
 
 The **`.footer`** function is a shorthand for `.pagemargin {bottomcenter}`.
 

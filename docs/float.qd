@@ -1,9 +1,9 @@
 .docname {Float}
 .include {docs}
 
-The **`.float {alignment}`** function transforms any content into a floating element that breaks the normal flow and allows subsequent content to wrap around it.
+The **`.float {alignment}`** function moves content to one side, and lets the following content wrap around it, as is common with images within text.
 
-The `alignment` parameter accepts `start` or `end`.
+The `alignment` parameter is the side to move the content to: `start` (left, in left-to-right languages) or `end`.
 
 .examplemirror
     .float {start}
@@ -11,7 +11,7 @@ The `alignment` parameter accepts `start` or `end`.
 
     .loremipsum
 
-In addition to images, you can make any other content float.
+Besides images, any content can float.
 
 .examplemirror
     .float {end}

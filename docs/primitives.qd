@@ -1,7 +1,10 @@
 .docname {Primitive functions}
 .include {docs}
 
-Primitive functions return elements that back standard Markdown syntax. Each one accepts parameters that plain Markdown may not, and can be intercepted via [`.extend`](extending-functions.qd) to customize their behavior and appearance across the entire document, even if created via standard Markdown syntax.
+A primitive function produces the same element as a piece of Markdown syntax: for instance, `.heading` produces the same heading as `#`.
+Primitives are useful in two ways:
+- Called directly, they accept options that the Markdown syntax does not, such as colors.
+- [Extended](extending-functions.qd), they change every element of that kind in the document, including those written with Markdown syntax.
 
 For example, extending `.heading` affects every `#`, `##`, and so on. Extending `.math` affects every `$ ... $` and `$$$ ... $$$`. See [*Element styling*](element-styling.qd) for the full mechanism.
 

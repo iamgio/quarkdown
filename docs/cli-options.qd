@@ -1,22 +1,22 @@
 .docname {CLI - Options}
 .include {docs}
 
-This page lists all the options available for the [compiler](cli-compiler.qd) and REPL.
+This page lists all the options of the [compiler](cli-compiler.qd).
 
 ## Compiler options
 
-Running **`quarkdown c file.qd`** compiles the given file and saves the output to file.
+**`quarkdown c file.qd`** compiles the given file and saves the output to the output directory.
 
 > [!NOTE]
-> If the project is composed of multiple source files, the target file must be the root one, i.e. the one that [includes](including-other-quarkdown-files.qd) the other files.
+> If the project consists of multiple source files, compile the main one: the file that [includes](including-other-quarkdown-files.qd) the others.
 
 ### Preview and watch
 
-- **`-p`** or **`--preview`**: enables automatic content reloading after compiling.
-  If a [webserver](cli-webserver.qd) is not running yet, it is started and the document is opened in the default browser.
-  This is required in order to render paged documents in the browser.
+- **`-p`** or **`--preview`**: opens the document in the browser, and reloads it after each compilation.
+  If the [webserver](cli-webserver.qd) is not running yet, it is started.
+  `paged` documents need it to be displayed correctly in the browser.
 
-- **`-w`** or **`--watch`**: recompiles the source every time a file from the source directory is changed.
+- **`-w`** or **`--watch`**: recompiles the document every time a file in its directory changes.
 
 - `-b <browser>` or `--browser <browser>`: sets the browser to launch the preview with. Defaults to `default`. Accepted values:
   - `default`
@@ -29,7 +29,7 @@ Running **`quarkdown c file.qd`** compiles the given file and saves the output t
   - Any other name, backed by the `BROWSER_<NAME>` environment variable
   - A full path to a browser executable
 
-- `--server-port <port>`: optional customization of the local [webserver](cli-webserver.qd)'s port. Defaults to `8089`.
+- `--server-port <port>`: sets the port of the local [webserver](cli-webserver.qd). Defaults to `8089`.
 
 > [!TIP]
 > Combine `-p -w` to achieve **live preview**.
@@ -40,9 +40,9 @@ Running **`quarkdown c file.qd`** compiles the given file and saves the output t
 
 - `-o <dir>` or `--out <dir>`: sets the directory of the output files. Defaults to `./quarkdown-output`.
 
-- `--out-name <name>`: sets the name of the output resource to be saved inside the output directory.
+- `--out-name <name>`: sets the name of the output file or folder inside the output directory.
   Defaults to the name of the document, set via [`.docname`](document-metadata.qd).
-  Special characters will be replaced with dashes in the actual file name.
+  Special characters are replaced with dashes.
 
 - `-r <renderer>` or `--render <renderer>`: sets the target renderer. Defaults to `html`. Accepted values:
   - `html`
@@ -63,18 +63,18 @@ Running **`quarkdown c file.qd`** compiles the given file and saves the output t
 
 ### Other options
 
-- `--pipe`: outputs the generated content to stdout instead of saving it to file and suppresses other logs,
-  useful for piping to other commands.
+- `--pipe`: prints the generated content to the standard output instead of saving it, and hides other logs.
+  This is useful for piping the output into other commands.
 
 - `--clean`: deletes the content of the output directory before producing new files. **Destructive operation.**
 
-- `--strict`: forces the program to exit if an error occurs. When not in strict mode, errors are shown as boxes in the document.
+- `--strict`: stops compilation at the first error. Without this option, errors are displayed as boxes in the document and compilation continues.
 
 - `--nowrap`: prevents the rendered output from being wrapped in a full document structure.
   If enabled in HTML rendering, only the inner content of the `<body>` tag is produced.
 
-- `--pretty`: produces pretty output code. This is useful for debugging or to read the output code more easily,
-  but it should be disabled in production as the results might be visually affected.
+- `--pretty`: indents the output code to make it easier to read, which is useful for debugging.
+  Avoid it in production, as the extra whitespace can affect the visual result.
 
 - `--timeout <seconds>`: sets the maximum time, in seconds, allowed for the entire execution to complete.
   `0` disables the timeout. Defaults to 30 seconds.
@@ -88,4 +88,7 @@ Running **`quarkdown c file.qd`** compiles the given file and saves the output t
   - `collision-proof`: appends a hash to `file-name` to minimize name collisions
   - `document-name`: uses the document name set via `.docname`, falling back to `file-name` if unset
 
-- `--log-level <level>` (placed before the subcommand, e.g. `quarkdown --log-level debug c file.qd`): sets the minimum log level. Accepted values are `debug`, `info`, `warn`, `error`, and `none`. Defaults to `info`. It can also be set via the `QD_LOG_LEVEL` environment variable, with the option taking precedence. If set to `warn` or higher, the output content is not printed out.
+- `--log-level <level>`: sets the minimum level of the messages printed to the console. Accepted values are `debug`, `info`, `warn`, `error`, and `none`. Defaults to `info`.
+  Unlike other options, it goes before the `c` command: `quarkdown --log-level debug c file.qd`.
+  It can also be set via the `QD_LOG_LEVEL` environment variable, which the option overrides.
+  At `warn` or higher, the output content is not printed.

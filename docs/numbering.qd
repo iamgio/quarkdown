@@ -1,7 +1,7 @@
 .docname {Numbering}
 .include {docs}
 
-The **`.numbering`** function sets the global numbering configuration of the document. The following elements can be numbered:
+The **`.numbering`** function sets how elements of the document are numbered, such as `1.2` for a section, or `Figure 3` for an image. The following elements can be numbered:
 - Headings and [table of contents](table-of-contents.qd) entries
 - [Figures](figure.qd)
 - Tables
@@ -10,7 +10,7 @@ The **`.numbering`** function sets the global numbering configuration of the doc
 - [Footnotes](footnotes.qd)
 - Custom elements (`.numbered`)
 
-The configuration is represented by a [Dictionary](dictionary.qd). The following snippet shows the full configuration schema, where all entries are optional:
+The configuration is a [dictionary](dictionary.qd): a list of `kind: format` items. The following snippet shows all built-in kinds, each of which is optional:
 
 ```yaml
 .numbering
@@ -22,7 +22,7 @@ The configuration is represented by a [Dictionary](dictionary.qd). The following
   - footnotes: <format>
 ```
 
-Each format parameter accepts either `none` or a string where each character represents either a counter or a fixed symbol:
+Each format is either `none`, which disables numbering for that kind, or a sequence of characters, each being either a counter or a fixed symbol:
 - `1` for decimal (`1, 2, 3, ...`)
 - `a` for lowercase latin alphabet (`a, b, c, ...`)
 - `A` for uppercase latin alphabet (`A, B, C, ...`)
@@ -31,9 +31,12 @@ Each format parameter accepts either `none` or a string where each character rep
 - A backslash (`\`) escapes the next character, treating it as a fixed symbol. For example, `\1` produces a literal `1` instead of a decimal counter.
 - Any other character is a fixed symbol.
 
+Each counter in a format refers to a level: in `1.A.a`, `1` counts `#` headings, `A` counts `##` headings, and `a` counts `###` headings.
+For figures, tables, and other elements, the last counter counts the element itself, while the preceding ones refer to the headings it is under: `1.1` reads as *chapter.figure*.
+
 ## Default formats
 
-The default numbering format, if unspecified, is:
+If `.numbering` is not called, the following formats are used, depending on the document type:
 
 - For `paged` documents:
   - `1.1.1` for headings
@@ -48,13 +51,13 @@ The default numbering format, if unspecified, is:
 - For `slides` and `docs` documents:
   - `1` for footnotes
 
-You can turn off any active numbering configuration via the **`.nonumbering`** function.
+To turn off all numbering, including the defaults, call **`.nonumbering`**.
 
 ## Merging configurations
 
-By default, `.numbering` enhances the current numbering configuration by merging the new configuration with the existing one. This means only the specified entries are updated while the rest remain unchanged.
+By default, `.numbering` only changes the formats it specifies, and keeps the others, including the defaults of the document type.
 
-To avoid merging and turn off numbering rules for unspecified entries, set the `merge:{no}` argument:
+To turn off numbering for all kinds that are not specified, pass `merge:{no}`:
 
 ```yaml
 .numbering merge:{no}
@@ -88,7 +91,7 @@ To avoid merging and turn off numbering rules for unspecified entries, set the `
 To prevent a heading from being numbered, you can either:
 
 - Use a [decorative heading](headings.qd#decorative-headings) (`#!`, `##!`, etc.), which also excludes the heading from the [table of contents](table-of-contents.qd).
-- Use the [`.heading`](headings.qd) function with `numbered:{no}` for more granular control, allowing you to independently decide whether the heading appears in the table of contents.
+- Use the [`.heading`](headings.qd) function with `numbered:{no}`, which lets you decide separately whether the heading appears in the table of contents.
 
 ## Figures
 
@@ -157,7 +160,7 @@ To prevent a heading from being numbered, you can either:
 
     $ F = ma $ {#force}
 
-Conventionally, if the equation is not cross-referenced anywhere in the document, but you still want it to be numbered, you can use `_` as the ID.
+To number an equation without referencing it anywhere, use `_` as its ID:
 
 .example 
     ```markdown
@@ -185,9 +188,9 @@ Conventionally, if the equation is not cross-referenced anywhere in the document
 
 ## Footnotes
 
-The numbering format of [footnotes](footnotes.qd) is flat, meaning it only considers the leftmost symbol and ignores the rest.
+[Footnotes](footnotes.qd) are numbered with a single counter across the whole document: only the first symbol of the format is used, and the rest is ignored.
 
-If not specified, footnotes format defaults to `1` (decimal).
+If not specified, footnotes are numbered with `1` (decimal).
 
 .exampleoutput {![Footnote numbering](numbering/footnotes-roman.png)}
     .numbering
@@ -197,11 +200,11 @@ If not specified, footnotes format defaults to `1` (decimal).
 
 ## Custom numbered elements
 
-Along with the built-in numerable elements discussed above, Quarkdown allows any element to be numbered if wrapped in a `.numbered` block.
+Besides the built-in kinds, any content can be numbered by wrapping it in a `.numbered` block, for instance to number theorems or exercises.
 
 The function accepts two arguments:
-1. A key string. The element's number is counted across previous occurrences with the same key.
-2. A [lambda](lambda.qd) block that takes the number as an argument, formatted according to the active numbering format.
+1. A key, which identifies the kind of element. Elements with the same key share the same counter.
+2. A [lambda](lambda.qd) body, which receives the formatted number as its parameter.
 
 ```markdown
 .numbered {greetings}
@@ -209,7 +212,7 @@ The function accepts two arguments:
     **Hello!** This block has the number **.number**
 ```
 
-Executing the previous block renders an empty string in place of `number` because you need to specify the numbering format for `greetings` in the `.numbering` call:
+On its own, the previous block displays an empty number, because the numbering format for `greetings` must be set via `.numbering`:
 
 ```yaml
 .numbering
@@ -244,4 +247,4 @@ Full example:
 
 ## Localization
 
-The localized name of the labeled element appears in captions if [`.doclang`](document-metadata.qd) is set and the locale is supported. For instance, *Figure* and *Table* for the English locale, *Figura* and *Tabella* for Italian.
+If [`.doclang`](document-metadata.qd) is set to a supported language, captions display the name of the element in that language: for instance, *Figure* and *Table* in English, *Figura* and *Tabella* in Italian.

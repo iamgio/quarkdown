@@ -1,7 +1,8 @@
 .docname {Lambda}
 .include {docs}
 
-A **lambda** is a block of code that maps a variable number of parameters into a single output value of any type (see the *Value types* section of this wiki).
+A **lambda** is a piece of content that receives some values, called parameters, and produces a result from them.
+It is the body of functions such as [`.foreach`](loops.qd), [`.function`](declaring-functions.qd), and [`.let`](let.qd).
 
 The syntax is:
 
@@ -10,28 +11,28 @@ param1 param2 param3:
 My code
 ```
 
-The `param1 param2 param3:` portion is the *header* of the lambda, where you define parameter names. You can access their values as if you were dealing with [variables](variables.qd):
+The first line, `param1 param2 param3:`, is the *header* of the lambda, where parameters are named. Within the lambda, their values are accessed like [variables](variables.qd):
 
 ```markdown
 param1 param2 param3:
 The second parameter is .param2
 ```
 
-You can omit the header in these cases:
-- When the lambda expects 0 parameters (such as in [conditional statements](conditional-statements.qd))
-- In any other case, the parameters become *implicit* and can be accessed by position via `.1`, `.2`, `.3`, etc.
+The header can be omitted:
+- when the lambda has no parameters, such as in [conditional statements](conditional-statements.qd);
+- otherwise, the parameters are accessed by position via `.1`, `.2`, `.3`, and so on.
 
 ```markdown
 The second parameter is .2
 ```
 
-Lambdas are constructs that can fork and create new **scopes**.
-- Nested scopes inherit properties from their parent, such as defined variables and functions.
-- Properties defined inside a nested scope cannot be accessed by their parent, meaning variables defined within a lambda block do not exist outside the lambda itself.
+Each lambda has its own **scope**:
+- Variables and functions defined outside the lambda are available inside it.
+- Variables and functions defined inside the lambda are not available outside it.
 
 ## Inline lambda
 
-Lambdas are defined the same way whether they appear in a block or an inline argument (those wrapped in curly braces).
+Lambdas can also be written as inline arguments, within curly braces, with the same syntax on a single line:
 
 ```markdown
 .myfunction {x y: The values are .x and .y}

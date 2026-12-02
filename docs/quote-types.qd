@@ -1,21 +1,21 @@
 .docname {Quote types}
 .include {docs}
 
-If a blockquote begins with `Tip:`, `Note:`, `Warning:`, or `Important:`, Quarkdown assigns that type to the quote. The prefix is stripped off and the element is styled accordingly.
+A blockquote that begins with `Tip:`, `Note:`, `Warning:`, or `Important:` becomes an alert of that type, styled accordingly. The prefix is replaced by a label, which depends on the theme.
 
 .examplemirror
     > Note: Some useful information to keep in mind.
 
-For compatibility purposes, the GitHub-style syntax `[!NOTE]`, `[!TIP]`, `[!WARNING]`, and `[!IMPORTANT]` is also supported.
+For compatibility with GitHub, the `[!NOTE]`, `[!TIP]`, `[!WARNING]`, and `[!IMPORTANT]` syntax is also supported.
 
 .examplemirror
     > [!NOTE]
     > Some useful information to keep in mind.
 
-If the document's locale is set via [`.doclang`](document-metadata.qd) and the locale is supported, a localized prefix is displayed and styled according to the current layout theme.
+If the document language is set via [`.doclang`](document-metadata.qd) and supported, the label is displayed in that language, styled according to the layout theme.
 
 !(550)[Minimal theme](quote-types/minimal-theme.png "Localized prefix in the 'minimal' layout theme")
 
 !(650)[Latex theme](quote-types/latex-theme.png "Localized prefix in the 'latex' layout theme")
 
-> Tip: Quotes and [boxes](box.qd) are different ways to achieve typed alerts.
+> Tip: [Boxes](box.qd) are an alternative way to display alerts, with a title and more customization options.

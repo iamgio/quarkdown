@@ -1,10 +1,9 @@
 .docname {Clip}
 .include {docs}
 
-The **`.clip {shape}`** block function clips its content to a defined shape.
+The **`.clip {shape}`** function clips content to a shape, hiding the parts outside of it. A common use is displaying a profile picture as a circle.
 
-Supported shapes:
-- `circle`
+The only supported shape is `circle`.
 
 .examplemirror
     ![Sky](assets/sky.jpg)

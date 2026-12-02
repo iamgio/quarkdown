@@ -1,9 +1,9 @@
 .docname {Let}
 .include {docs}
 
-The **`.let`** function defines a temporary variable that is accessible only within its scope. It accepts two parameters:
-1. The value, of [any type](typing.qd), to assign to the scoped variable
-2. A [lambda](lambda.qd) block that accepts one parameter (the given value)
+The **`.let`** function gives a temporary name to a value, available only within its body. This is useful to avoid repeating a long expression. It accepts two arguments:
+1. The value, of [any type](typing.qd).
+2. A [lambda](lambda.qd) body, whose parameter is the value.
 
 .examplemirror
     .let {.multiply {4} {2}}
@@ -11,7 +11,7 @@ The **`.let`** function defines a temporary variable that is accessible only wit
         The area of the rectangle is .area.
         If it were a triangle, it would have been .divide {.area} by:{2}.
 
-The function returns the evaluation of the lambda, so you can use it as an expression.
+The result of `.let` is the output of its body, so it can be used anywhere.
 
 .examplemirror
     .center
