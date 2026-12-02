@@ -66,29 +66,17 @@ class QuarkdownTextDocumentService(
     private val documents = ConcurrentHashMap<String, TextDocument>()
 
     /**
-     * Adds or updates a document in the internal URI association map,
+     * Stores a new snapshot of a document in the internal URI association map,
      * and triggers async diagnostics processing.
      * @param uri the URI of the document
      * @param text the text content of the document
-     * @param invalidateCache whether to invalidate any cached data associated with the document
      */
     private fun putDocument(
         uri: String,
         text: CharSequence,
-        invalidateCache: Boolean = false,
     ) {
         // Line endings are normalized to LF to ensure consistency.
-        val text = text.normalizeLineSeparators().toString()
-        val current: TextDocument? = documents[uri]
-
-        val new: TextDocument =
-            current
-                ?.copy(text = text, cache = if (invalidateCache) null else current.cache)
-                ?: TextDocument(
-                    text = text,
-                    setActive = { documents[uri] = this },
-                )
-
+        val new = TextDocument(text.normalizeLineSeparators().toString())
         documents[uri] = new
 
         executor.execute { processDiagnostics(uri, new) }
@@ -133,9 +121,7 @@ class QuarkdownTextDocumentService(
             didChangeTextDocumentParams.contentChanges
                 .firstOrNull()
                 ?.text
-                ?.normalizeLineSeparators()
                 ?: "",
-            invalidateCache = true,
         )
     }
 

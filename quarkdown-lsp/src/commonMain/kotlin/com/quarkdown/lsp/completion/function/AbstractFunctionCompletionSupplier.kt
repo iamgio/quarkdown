@@ -10,6 +10,7 @@ import com.quarkdown.lsp.model.Completion
 import com.quarkdown.lsp.model.CursorPosition
 import com.quarkdown.lsp.tokenizer.FunctionCall
 import com.quarkdown.lsp.tokenizer.getAtSourceIndex
+import com.quarkdown.lsp.util.getChainedCallAtSourceIndex
 import com.quarkdown.lsp.util.toOffset
 
 /**
@@ -63,7 +64,7 @@ abstract class AbstractFunctionCompletionSupplier(
                 ?: return emptyList()
 
         // Looking up the function data from the documentation to extract available parameters to complete.
-        val function: DocumentedFunction? = call.getDocumentation(docs)
+        val function: DocumentedFunction? = getDocumentation(docs, call.getChainedCallAtSourceIndex(index).call.name)
 
         return getCompletionItems(call, function, transformedIndex, index)
     }

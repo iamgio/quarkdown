@@ -5,7 +5,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNotSame
-import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -13,12 +12,6 @@ import kotlin.test.assertTrue
  * Tests for document caching functionality, particularly for function calls.
  */
 class DocumentCacheTest {
-    @Test
-    fun `cache is initially null`() {
-        val doc = TextDocument("text")
-        assertNull(doc.cache)
-    }
-
     @Test
     fun `compute creates cache with function calls`() {
         val text = ".function {arg}"
@@ -73,63 +66,30 @@ class DocumentCacheTest {
     }
 
     @Test
-    fun `cacheOrCompute returns existing cache if available`() {
-        val text = ".function {arg}"
-        // Create a real cache using compute
-        val initialCache = DocumentCache.compute(TextDocument(text))
-
-        val doc = TextDocument(text, initialCache)
-        val retrievedCache = doc.cacheOrCompute
-
-        assertSame(initialCache, retrievedCache)
-    }
-
-    @Test
-    fun `cacheOrCompute computes new cache if none exists`() {
-        val text = ".function {arg}"
-        val doc = TextDocument(text)
-
-        val computedCache = doc.cacheOrCompute
-
-        assertNotNull(computedCache)
-        assertTrue(computedCache.functionCalls.isNotEmpty())
-        assertEquals(1, computedCache.functionCalls.size)
-    }
-
-    @Test
-    fun `updateCache returns new document with updated cache`() {
+    fun `cache is computed once and reused`() {
         val doc = TextDocument(".function {arg}")
-        val newCache = DocumentCache(emptyList())
-
-        val updatedDoc = doc.updateCache(newCache)
-
-        assertSame(newCache, updatedDoc.cache)
+        assertSame(doc.cache, doc.cache)
     }
 
     @Test
-    fun `invalidateCache returns new document with null cache`() {
-        val initialCache = DocumentCache(emptyList())
-        val doc = TextDocument(".function {arg}", initialCache)
-
-        val invalidatedDoc = doc.invalidateCache()
-
-        assertNull(invalidatedDoc.cache)
+    fun `cache reflects the document's own text`() {
+        val doc = TextDocument(".function {arg}")
+        assertEquals(1, doc.cache.functionCalls.size)
     }
 
     @Test
-    fun `setActive overwrites active document`() {
-        val docs = mutableMapOf<String, TextDocument>()
+    fun `snapshots of different text have independent caches`() {
+        val old = TextDocument(".old {arg}")
+        val new = TextDocument(".new {arg} .other")
 
-        val key = "key"
-        docs[key] = TextDocument(".function {arg}", setActive = { docs[key] = this })
-
-        val doc = docs[key]!!
-        val newDoc = doc.updateCache(DocumentCache.compute(doc))
-        assertNotNull(newDoc.cache)
-
-        assertNotSame(docs[key], newDoc)
-
-        newDoc.setActive(newDoc)
-        assertSame(docs[key], newDoc)
+        // Reading the old snapshot's cache after a newer one exists must not affect the newer one.
+        assertTrue(
+            old.cache.functionCalls
+                .single()
+                .tokens
+                .any { it.lexeme == "old" },
+        )
+        assertEquals(2, new.cache.functionCalls.size)
+        assertNotSame(old.cache, new.cache)
     }
 }

@@ -50,8 +50,8 @@ class FunctionParameterValueDiagnosticsSupplierTest {
         assertEquals(1, diagnostics.size)
         val diagnostic = diagnostics.single()
         assertEquals(Severity.WARNING, diagnostic.severity)
-        assertEquals(text.indexOf(value), diagnostic.range.start)
-        assertEquals(text.length - 1, diagnostic.range.endInclusive)
+        assertEquals(text.indexOf(value), diagnostic.range.first)
+        assertEquals(text.length - 1, diagnostic.range.last)
     }
 
     @Test
@@ -77,5 +77,18 @@ class FunctionParameterValueDiagnosticsSupplierTest {
     fun `chained calls should assign parameters correctly`() {
         val text = "hello .$ALIGN_FUNCTION {cen}::$CSV_FUNCTION {}"
         assertEquals(1, getDiagnostics(text).size)
+    }
+
+    @Test
+    fun `warning in chained call, parameter by name`() {
+        val text = "hello .$CSV_FUNCTION {x}::$ALIGN_FUNCTION $ALIGNMENT_PARAMETER:{cen}"
+        assertEquals(1, getDiagnostics(text).size)
+    }
+
+    @Test
+    fun `no diagnostics in chained call for positional argument after the chained parameter`() {
+        // The chain fills alignment, so {cen} is the body, which has no allowed values.
+        val text = "hello .$CSV_FUNCTION {x}::$ALIGN_FUNCTION {cen}"
+        assertTrue(getDiagnostics(text).isEmpty())
     }
 }
