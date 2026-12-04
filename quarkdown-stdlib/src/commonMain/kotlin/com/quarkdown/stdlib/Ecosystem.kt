@@ -53,48 +53,47 @@ internal fun includeResource(
 }
 
 /**
- * Relationship between the main context and the included file's context via [include].
- * See [include] for details about each mode.
+ * What a file included via [include] can share back to the including file.
  */
 enum class ContextSandbox {
-    /** @see SharedContext */
+    /** Everything is shared both ways, including new functions, variables, and metadata. */
     SHARE,
 
-    /** @see ScopeContext */
+    /** Changes to existing variables and metadata are shared, but new functions and variables are not. */
     SCOPE,
 
-    /** @see SubdocumentContext */
+    /** Nothing is shared back, including document metadata. */
     SUBDOCUMENT,
 }
 
 /**
- * This function has three behaviors:
- * - Reads a Quarkdown file and includes its parsed content in the current document,
- *   using the specified [sandbox] strategy to determine what information is shared between the main context and the included file's context.
- * - Loads a library into the current context and includes its parsed content in the current document.
- *   Loadable libraries are fetched from the library folder (`--libs` CLI option).
- *   [sandbox] is ignored in this case.
- * - Resolves a package reference in the `@scope/name:version` form (e.g. `@atoms/cowsay:1.0.0`), installing the package on first use, and includes its entry point.
- *   The included file's working directory is the package root. [sandbox] applies as for files.
+ * Includes another Quarkdown file, a library, or a package in the current document,
+ * as if its content were written in place of this function call.
  *
- * The context of the included file is always inherited from the main file, with an updated working directory that matches the included file's location.
- * [sandbox] defines, instead, what information is shared back to the main file's context, and how. The following modes are listed in ascending order of isolation:
+ * ```
+ * .include {chapters/introduction.qd}
+ * ```
  *
- * - `share` (default): exchanges information bi-directionally. Changes made in the included file's context are reflected in the main file's context, and vice versa,
- *            allowing for full sharing of variables, functions and other declarations.
- *            This is represented by [SharedContext].
+ * [path] can be:
+ * - The path to a Quarkdown file.
+ *   Paths inside the included file, such as images, are resolved from that file's own location.
+ * - The name of a library located in the library folder, set via the `--libs` command-line option.
+ * - A package reference in the `@scope/name:version` form, such as `@atoms/cowsay:1.0.0`.
+ *   The package is downloaded the first time it is used.
+ *   Paths inside the package are resolved from the package's root directory, rather than from the included file's location.
  *
- * - `scope`: like `share`, but the included file's context does not share new declarations (functions and variables) back to the main file's context.
- *            This is the behavior used within lambda blocks, such as [forEach], and is represented by [ScopeContext].
+ * The included file can access everything defined in the current file, such as variables and functions.
+ * [sandbox] defines what the included file can share back, from the least to the most isolated:
+ * - `share`: everything is shared both ways. Functions, variables, and metadata defined in the included file
+ *   are available in the current file afterwards.
+ * - `scope`: changes to existing variables and metadata are shared,
+ *   but new functions and variables defined in the included file are not.
+ * - `subdocument`: nothing is shared back, including document metadata such as the title.
  *
- * - `subdocument`: no information is shared back to the main file's context, only inherited from it. This also applies to the document info (metadata, title, etc.),
- *                  This is the behavior used for subdocuments, and is represented by [SubdocumentContext].
- *
- * @param path either a path (relative or absolute with extension) to the file to include, the name of a loadable library,
- *             or a package reference
- * @param sandbox relationship between the main context and the included file's context
- *
- * @return the content of the file as a node if a file is included, or nothing if a library is loaded
+ * @param path path to the file to include, with extension, name of a library, or package reference.
+ *             Relative paths are resolved from the current file's location
+ * @param sandbox what the included file can share back to the current file. Has no effect on libraries
+ * @return the content of the included file, or nothing if a library is loaded
  * @throws IllegalArgumentException if the file does not exist or the loaded Quarkdown source cannot be evaluated
  * @throws com.quarkdown.core.packages.PackageResolutionException if a package reference is malformed,
  *                                                                 or the package cannot be retrieved or installed
@@ -146,7 +145,7 @@ private fun includeFile(
  * Resolves a package reference through the host's resolver: a local lookup first, then an installation
  * if the package is missing and the pipeline is allowed to install packages.
  * @param context context whose attached pipeline provides the resolver, the project root and the permissions
- * @param reference package reference as written in the document, e.g. `@atoms/cowsay:1.0.0`
+ * @param reference package reference as written in the document, such as `@atoms/cowsay:1.0.0`
  * @return the resolved package, whose entry point is readable
  * @throws PackageResolutionException if there is no project directory or the resolver fails
  * @throws com.quarkdown.core.permissions.MissingPermissionException if installation is needed but not permitted
@@ -172,9 +171,17 @@ internal fun resolvePackage(
 }
 
 /**
- * Performs a bulk include of the given paths via [include] (with the default `share` sandbox).
- * @param paths paths to the files or library names to include
- * @return a collection containing the output of the included files
+ * Includes multiple files, libraries, or packages at once, in order, via [include] with the `share` sandbox.
+ *
+ * ```
+ * .includeall
+ *     - chapters/introduction.qd
+ *     - chapters/methods.qd
+ *     - chapters/conclusion.qd
+ * ```
+ *
+ * @param paths Markdown list of paths, library names, or package references, as accepted by [include]
+ * @return the content of the included files, in order
  * @throws IllegalArgumentException if any of the loaded sources cannot be evaluated
  * @see include for information about file inclusion
  * @wiki including-other-quarkdown-files
@@ -190,17 +197,21 @@ fun includeAll(
         .let(::GeneralCollectionValue)
 
 /**
- * Creates a link to a subdocument located at the given [path].
+ * Creates a link to a subdocument, which is compiled to a separate page of the output.
  *
- * This is an alias to the link syntax, `[Label](path)`, with more freedom:
- * - Function calls are supported, whereas the link syntax only supports static paths.
- * - The link syntax recognizes subdocuments only by their file extension (`.qd` or `.md`).
+ * ```
+ * .subdocument {chapters/intro.qd} label:{Introduction}
+ * ```
  *
- * @param path path to the subdocument
- * @param label optional label for the link.
- *              If not provided, this function will just add the subdocument to the document graph, without displaying a link.
- * @param anchor optional anchor to a specific section within the subdocument
- * @return a [SubdocumentLink] node, which may be hidden if [label] is not provided
+ * This is an alternative to the link syntax, `[Introduction](chapters/intro.qd)`, which:
+ * - accepts a path computed via function calls, while the link syntax only accepts a fixed path;
+ * - treats any file as a subdocument, while the link syntax only recognizes `.qd` and `.md` files.
+ *
+ * @param path path to the subdocument, relative to the current file's location
+ * @param label text of the link. If unset, no link is displayed,
+ *              but the subdocument is still compiled and can be reached from other links
+ * @param anchor ID of a section within the subdocument to link to, without the leading `#`
+ * @return the link, or an invisible element if [label] is unset
  * @wiki subdocuments
  */
 @QFunction

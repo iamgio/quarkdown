@@ -3,10 +3,6 @@
 - [AI agent skill](agent-skill.qd)
 - [CLI options](cli-options.qd)
 
-###! Documentation
-- [Stable ↗](https://quarkdown.com/docs/quarkdown-stdlib/)
-- [Latest build ↗](https://quarkdown.com/docs/latest/quarkdown-stdlib/)
-
 ###! Functions
 - [Syntax of a function call](syntax-of-a-function-call.qd)
   - [Chaining calls](syntax-of-a-function-call.qd#chaining-calls)
@@ -14,22 +10,20 @@
 - [Declaring functions](declaring-functions.qd)
 - [Extending functions](extending-functions.qd)
 - [Dynamic typing](typing.qd)
-- [Localization](localization.qd)
 
 ###! Document setup
 - [Document metadata](document-metadata.qd)
   - [Document types](document-types.qd)
-- [Theme](themes.qd)
-- [Element styling](element-styling.qd)
-  - [Styling properties](element-styling-properties.qd)
+- [Themes](themes.qd)
+- [Localization](localization.qd)
 - [Fonts](font-configuration.qd)
+- [Paragraph style](paragraph-style.qd)
 - [Page format](page-format.qd)
   - [Multi-column layout](multi-column-layout.qd)
 - [Page margin content](page-margin-content.qd)
 - [Page counter](page-counter.qd)
 - [Persistent headings](persistent-headings.qd)
 - [Numbering](numbering.qd)
-- [Paragraph style](paragraph-style.qd)
 - [Caption position](caption-position.qd)
 - [Table of contents](table-of-contents.qd)
 - [Bibliography](bibliography.qd)
@@ -49,65 +43,69 @@
 - [Page breaks](page-break.qd)
   - [Automatic break](page-break.qd#automatic-break)
 - [Text symbols](text-symbols.qd)
-- [Keybindings](keybindings.qd)
-- [Icons](icons.qd)
-- [Emojis](emojis.qd)
+
+###! Styling
+- [Element styling](element-styling.qd)
+  - [Styling properties](element-styling-properties.qd)
 - [Primitive functions](primitives.qd)
   - [Headings](headings.qd)
+- [Regex-based styling](regex-match.qd)
 
 ###! Layout
 - [Stacks: rows, columns, grids](stacks.qd)
 - [Container](container.qd)
 - [Align](align.qd)
 - [Float](float.qd)
-- [Figure](custom-figure.qd)
+- [Custom figure](custom-figure.qd)
 - [Clip](clip.qd)
 - [Box](box.qd)
-- [File tree](file-tree.qd)
 - [Collapsible](collapsible.qd)
+- [File tree](file-tree.qd)
 - [Landscape](landscape-content.qd)
 - [Whitespace](whitespace.qd)
 
 ###! Multi-file projects
-- [Including other Quarkdown files](including-other-quarkdown-files.qd)
-- [Referencing other Quarkdown files](subdocuments.qd)
-  - [Including vs. referencing](inclusion-vs-subdocuments.qd)
-- [Importing external libraries](importing-external-libraries.qd)
-- [Installing and importing packages](packages.qd)
+- [Including other files](including-other-quarkdown-files.qd)
+- [Subdocuments](subdocuments.qd)
+  - [Including vs. subdocuments](inclusion-vs-subdocuments.qd)
+- [Importing libraries](importing-external-libraries.qd)
+- [Packages](packages.qd)
+  - [Publishing packages](publishing-packages.qd)
+
+###! Text & code
+- [Advanced text formatting](text.qd)
+- [Advanced code block](code.qd)
+- [Explicit line breaks](line-breaks.qd)
+- [TeX macros](tex-macros.qd)
+- [Keybindings](keybindings.qd)
+- [Icons](icons.qd)
+- [Emojis](emojis.qd)
 
 ###! Variables & scripting
 - [Variables](variables.qd)
-- [Optionality](none.qd)
-- [Math](math.qd)
 - [Conditional statements](conditional-statements.qd)
 - [Loops](loops.qd)
 - [Let](let.qd)
 - [Destructuring](destructuring.qd)
+- [Math](math.qd)
+- [Optionality (none)](none.qd)
 
 ###! Data & tables
 - [Table manipulation](table-manipulation.qd)
 - [Table generation](table-generation.qd)
-- File data
-  - [File text content](file-text-content.qd)
-  - [File name](file-name.qd)
-  - [Data from JSON](data-from-json.qd)
-  - [Table from CSV](table-from-csv.qd)
+- [Table from CSV](table-from-csv.qd)
+- [Data from JSON](data-from-json.qd)
+- [File text content](file-text-content.qd)
+- [File name](file-name.qd)
 - [Listing files](listing-files.qd)
 
 ###! Charts & diagrams
 - [XY chart](xy-chart.qd)
 - [Mermaid diagrams](mermaid-diagrams.qd)
 
-###! Text & code
-- [Regex-based styling](regex-match.qd)
-- [Advanced text formatting](text.qd)
-- [Advanced code block](code.qd)
-- [Explicit line breaks](line-breaks.qd)
-- [TeX macros](tex-macros.qd)
-
 ###! Slides
 - [Slides configuration](slides-configuration.qd)
-- [Interactive fragment](slides-fragment.qd)
+- [Fragments](slides-fragment.qd)
 - [Speaker notes](slides-speaker-notes.qd)
 
 ###! HTML
@@ -118,11 +116,8 @@
 - [Static assets](html-static-assets.qd)
 
 ###! Value types
-- String
-- Number
 - [Markdown content](markdown-content.qd)
 - [Boolean](boolean.qd)
-- [None](none.qd)
 - [Enumeration entry](enumeration-entry.qd)
 - [Iterable](iterable.qd)
 - [Dictionary](dictionary.qd)
@@ -130,19 +125,13 @@
 - [Lambda](lambda.qd)
 - [Size(s)](sizes.qd)
 - [Color](color.qd)
-- [Dynamic](typing.qd)
 
 ###! Built-in libraries
 - [Docs: documentation projects](docs-library.qd)
 - [Paper: abstract, definitions, theorems](paper-library.qd)
 
-###! Packages
-- [Publishing packages (*atoms*)](publishing-packages.qd)
-
-###! Process
+###! Environment & resources
 - [Environment variables](environment.qd)
-
-###! Resources & logging
 - [Media storage](media-storage.qd)
 - [Logging](logging.qd)
 
@@ -163,3 +152,7 @@
   - [Rendering](pipeline---rendering.qd)
   - [Post-rendering](pipeline---post-rendering.qd)
 - [How does live preview work?](inside-live-preview.qd)
+
+###! Function reference
+- [Stable ↗](https://quarkdown.com/docs/quarkdown-stdlib/)
+- [Latest build ↗](https://quarkdown.com/docs/latest/quarkdown-stdlib/)

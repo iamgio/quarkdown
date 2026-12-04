@@ -37,11 +37,11 @@ import com.quarkdown.stdlib.internal.declareFunctionFromLambda
 import com.quarkdown.stdlib.internal.extendFunction
 
 /**
- * Performs a conditional evaluation of content, including the evaluation of body only if the condition is met.
- * The expression is not evaluated if the condition is false.
+ * Displays content only if a condition is met.
+ * If the condition is not met, the content is not evaluated at all, so any function call within it has no effect.
  *
- * Conditional statements return the evaluation of the body if the condition is met, nothing otherwise,
- * and can be used for different purposes, both for layout and for logic.
+ * Conditions can be used both for layout and for logic.
+ * To display content when a condition is *not* met, use [ifNot].
  *
  * ```
  * # Shopping list
@@ -78,9 +78,10 @@ import com.quarkdown.stdlib.internal.extendFunction
  *         Hi, .name!
  * ```
  *
- * @param condition whether the content should be evaluated. If `none`, it is treated as `false`
- * @param body content to evaluate if [condition] is verified. Accepts 0 parameters.
- * @return the evaluation of [body] if [condition] is `true`, nothing otherwise
+ * @param condition boolean value, such as `yes`, `no`, `true`, `false`, or a function call returning one.
+ *                  [none] counts as `false`
+ * @param body content to display if [condition] is `true`
+ * @return [body] if [condition] is `true`, nothing otherwise
  * @wiki conditional-statements
  */
 @QFunction
@@ -96,11 +97,16 @@ fun `if`(
     }
 
 /**
- * Shorthand for `.if {.condition::not}`.
+ * Displays content only if a condition is *not* met. The opposite of [if].
  *
- * @param condition whether the content should *not* be evaluated. If `none`, it is treated as `false`, so the content will be evaluated
- * @param body content to evaluate if [condition] is *not* verified. Accepts 0 parameters.
- * @return [body] if [condition] is false, nothing otherwise
+ * ```
+ * .ifnot {.isdraft}
+ *     This document is final.
+ * ```
+ *
+ * @param condition boolean value. [none] counts as `false`, so the content is displayed
+ * @param body content to display if [condition] is `false`
+ * @return [body] if [condition] is `false`, nothing otherwise
  * @wiki conditional-statements
  */
 @QFunction
@@ -111,8 +117,9 @@ fun ifNot(
 ): OutputValue<*> = `if`(condition?.not() ?: true, body)
 
 /**
- * Repeats content for each element of an iterable collection.
- * The current element can be accessed via the lambda argument, which may be either explicit or implicit.
+ * Repeats content for each element of a collection.
+ * The current element can be accessed by naming it in the first line of the body, followed by a colon,
+ * or implicitly via `.1`.
  *
  * ```
  * .var {collection}
@@ -132,8 +139,8 @@ fun ifNot(
  *     The current element is **.1**
  * ```
  *
- * In case the iterable is destructurable (e.g. a [dictionary] or [pair]) and the lambda body has more than 1 explicit parameter,
- * the value is destructured into components.
+ * When iterating over a [dictionary], or a collection of [pair]s,
+ * naming two parameters gives access to each key and value separately.
  *
  * ```
  * .var {x}
@@ -147,8 +154,8 @@ fun ifNot(
  *     **.key** has value **.value**
  * ```
  *
- * The output is a collection containing the output of each iteration (mapping), so, if used as a value,
- * this function has a meaning similar to `map` in many languages.
+ * The result is a collection with the output of each iteration.
+ * When used as a value, this function works like `map` in many programming languages.
  *
  * ```
  * .var {collection}
@@ -172,9 +179,9 @@ fun ifNot(
  * .foreach {.collection} {item: .item::lowercase}::first
  * ```
  *
- * @param iterable collection to iterate
- * @param body the output of each iteration. Accepts 1 parameter (the current element).
- * @return a collection that contains the output of each iteration
+ * @param iterable collection, dictionary, or range to iterate over, such as `1..5`
+ * @param body content to output at each iteration. Accepts 1 parameter: the current element
+ * @return a collection with the output of each iteration
  * @wiki loops
  */
 @QFunction
@@ -209,13 +216,19 @@ fun forEach(
  *
  * > Output: 1 **A**, 2 **B**, 3 **C**
  *
- * @param iterable collection to iterate
- * @param separator inline content placed between the output of adjacent iterations. Defaults to `, `
- * @param body the inline output of each iteration. Accepts 1 parameter (the current element).
+ * The last separator can differ from the others, for natural-language lists:
+ *
+ * ```
+ * .letters::join last:{ and } <!-- A, B and C -->
+ * ```
+ *
+ * @param iterable collection to join
+ * @param separator inline content placed between adjacent elements
+ * @param body inline content to output for each element. Accepts 1 parameter: the current element.
  *             If unset, each element is output as is
- * @param last inline content placed between the output of the last two iterations, in place of [separator].
+ * @param last inline content placed between the last two elements, in place of [separator].
  *             If unset, [separator] is used
- * @return the output of all iterations, joined by [separator]
+ * @return the joined content, or nothing if the collection is empty
  * @wiki loops
  */
 @QFunction
@@ -245,9 +258,9 @@ fun join(
 }
 
 /**
- * Repeats content `N` times. This is shorthand for `.foreach {..N}`.
+ * Repeats content a given number of times. This is a shorthand for `.foreach {1..N}`.
  *
- * The current index (starting from 1) can be accessed via the lambda argument.
+ * The current iteration number, starting from 1, can be accessed via the body parameter.
  *
  * ```
  * .repeat {5}
@@ -262,12 +275,11 @@ fun join(
  *     Iteration number .1
  * ```
  *
- * As with [forEach], the output is a mapping from `[1, N]` to another collection of values.
- * See [forEach]'s documentation for further details.
+ * As with [forEach], the result is a collection with the output of each iteration.
  *
- * @param times number of times to repeat the content
- * @param body the output of each iteration. Accepts 1 parameter (the current repetition index, starting from 1).
- * @return a collection that contains the output of each iteration
+ * @param times number of times to repeat the content. If 0 or negative, nothing is displayed
+ * @param body content to output at each iteration. Accepts 1 parameter: the iteration number, starting from 1
+ * @return a collection with the output of each iteration
  * @wiki loops
  */
 @QFunction
@@ -279,7 +291,8 @@ fun repeat(
 /**
  * Defines a custom function that can be called later in the document.
  *
- * The function is saved in the current context, and can be shared via mechanisms such as [include] or subdocuments.
+ * The function is available from its definition onward.
+ * Functions defined in a file loaded via [include] are also available to the including file.
  *
  * ```
  * .function {myfunction}
@@ -292,7 +305,7 @@ fun repeat(
  * .myfunction
  * ```
  *
- * The amount of parameters is determined by the amount of **explicit** lambda parameters.
+ * Parameters are declared by name in the first line of the body, followed by a colon.
  *
  * ```
  * .function {add}
@@ -308,7 +321,7 @@ fun repeat(
  *     **Hello .to** from .from
  * ```
  *
- * When calling the function, argoments can be positional, named, or a mix of both:
+ * When calling the function, arguments can be positional, named, or a mix of both:
  *
  * ```
  * .greet {John} {world}
@@ -318,7 +331,7 @@ fun repeat(
  * .greet from:{John} to:{world}
  * ```
  *
- * A parameter might also be optional. In this case, if the corresponding argument is not provided, it will be `none`:
+ * A parameter followed by `?` is optional. If the corresponding argument is not provided, its value is [none]:
  *
  * ```
  * .function {greet}
@@ -326,8 +339,7 @@ fun repeat(
  *    **Hello .to** from .from
  * ```
  *
- * As with any [none] value, operations defined in the `Optionality` stdlib module help dealing with it,
- * including simulating default values:
+ * Functions such as [otherwise] help handle [none] values, for instance to provide a default value:
  *
  * ```
  * .function {greet}
@@ -335,9 +347,12 @@ fun repeat(
  *    **Hello .to::otherwise {world}** from .from
  * ```
  *
- * @param name name of the function
- * @param body content of the function. Function parameters must be **explicit** lambda parameters
- * @throws IllegalStateException if a function with the same name already exists and function overwriting is forbidden by the current options
+ * Defining a function with the name of an existing one replaces it,
+ * unless overwriting is disabled via the `--forbid-function-overwriting` command-line option.
+ *
+ * @param name name of the function, used to call it
+ * @param body content of the function. Its parameters, if any, must be declared by name in its first line
+ * @throws IllegalStateException if a function with the same name already exists and overwriting is disabled
  * @wiki declaring-functions
  */
 @QFunction
@@ -455,6 +470,8 @@ fun extend(
 /**
  * Defines a new variable or overwrites an existing one.
  *
+ * The value is evaluated once, when the variable is defined: `.var {x} {.sum {1} {2}}` stores `3`.
+ *
  * ```
  * .var {myvar} {0}
  * ```
@@ -477,8 +494,11 @@ fun extend(
  *   .var {myvar} {42}
  *   ```
  *
- * @param name name of the variable
- * @param value value to assign
+ * A variable defined inside a body, such as within [forEach] or [function], is not visible outside of it.
+ * Reassigning a variable defined outside, instead, updates it everywhere.
+ *
+ * @param name name of the variable, used to reference it
+ * @param value value to assign. It can be any value, including Markdown content, collections, and dictionaries
  * @wiki variables
  */
 @QFunction
@@ -546,7 +566,8 @@ fun variable(
 }
 
 /**
- * Defines a temporary variable that lives only inside the lambda body.
+ * Gives a temporary name to a value, available only inside the body.
+ * This is useful to avoid repeating a long expression.
  *
  * ```
  * .let {world}
@@ -561,9 +582,9 @@ fun variable(
  *    Hello, .1
  * ```
  *
- * @param value value to use as a temporary variable
- * @param body content to evaluate with the temporary variable. Accepts 1 parameter ([value] itself)
- * @return the evaluation of [body] with [value] as a parameter
+ * @param value value to name
+ * @param body content to evaluate. Accepts 1 parameter: [value] itself
+ * @return the output of [body]
  * @wiki let
  */
 @QFunction
@@ -573,12 +594,12 @@ fun let(
 ): OutputValue<*> = body.invokeDynamic(value)
 
 /**
- * Creates a null invisible node that forces the expression it lies in to be evaluated as Markdown content.
+ * Outputs an invisible element, which forces the surrounding content to be displayed as Markdown.
  *
- * This is a workaround that can be used at the beginning of lambda blocks (e.g. in a `.function`, `.if` or `.foreach` call)
- * in case the visible output does not match the expected one.
+ * Use it as a workaround at the beginning of a body, such as in [function], [if] or [forEach],
+ * when the output is unexpectedly displayed as a plain value instead of formatted content.
  *
- * @return an invisible node
+ * @return an invisible element
  */
 @QFunction
 fun node(): NodeValue = BlankNode.wrappedAsValue()

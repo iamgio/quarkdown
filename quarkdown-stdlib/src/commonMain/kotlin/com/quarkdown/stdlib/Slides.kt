@@ -19,14 +19,20 @@ import com.quarkdown.processor.annotation.QFunction
 import com.quarkdown.processor.annotation.QModule
 
 /**
- * Sets global properties that affect the behavior of a 'slides' document.
+ * Configures the behavior of a `slides` document.
  *
- * @param center whether slides should be centered vertically
- * @param showControls whether navigation controls should be shown
- * @param showNotes whether speaker notes should be shown when not in speaker view
- * @param transitionStyle global transition style between slides
- * @param transitionSpeed global transition speed between slides
- * @return a new [SlidesConfigurationInitializer] node
+ * ```
+ * .slides transition:{zoom} speed:{fast} controls:{no}
+ * ```
+ *
+ * Settings that are not specified keep their default.
+ *
+ * @param center whether the content of each slide is vertically centered
+ * @param showControls whether navigation arrows are displayed
+ * @param showNotes whether [speakerNote]s are displayed to the audience, outside of the speaker view
+ * @param transitionStyle animation between slides
+ * @param transitionSpeed speed of the animation between slides. Has no effect if [transitionStyle] is unset
+ * @return an invisible element that applies the configuration
  * @wiki slides-configuration
  */
 @QFunction
@@ -47,14 +53,18 @@ fun setSlidesConfiguration(
     ).wrappedAsValue()
 
 /**
- * Creates an element that, when used in a `slides` document,
- * shows its content when the user attempts to go to the next slide.
+ * Reveals content step by step within a slide: the content appears, or changes,
+ * when the presenter advances, before moving to the next slide.
+ * Multiple fragments in the same slide are revealed in order.
  *
- * Multiple fragments in the same slide are shown in order on distinct user interactions.
+ * ```
+ * .fragment
+ *     This appears on the next click.
+ * ```
  *
- * @param behavior visibility type of the fragment and how it reacts to user interactions
- * @param content content to show/hide
- * @return a new [SlidesFragment] node
+ * @param behavior how the content reacts when the presenter advances, such as appearing or disappearing
+ * @param content content to reveal
+ * @return the fragment
  * @wiki slides-fragment
  */
 @QFunction
@@ -65,13 +75,16 @@ fun fragment(
 ) = SlidesFragment(behavior, content.children).wrappedAsValue()
 
 /**
- * Creates a speaker note for a `slides` document.
+ * Adds a note to the current slide, visible only to the presenter.
+ * Notes are displayed in the speaker view, which is opened by pressing `S` during the presentation.
  *
- * Speaker notes are visible only to the presenter and not to the audience during a presentation.
- * In Reveal.js, speaker notes are shown in the speaker view (enabled by pressing `S`).
+ * ```
+ * .speakernote
+ *     Remember to mention the survey results.
+ * ```
  *
- * @param content the content of the note
- * @return a new [SlidesSpeakerNote] node
+ * @param content content of the note
+ * @return the note, which is not displayed on the slide
  * @wiki slides-speaker-notes
  */
 @QFunction

@@ -10,9 +10,9 @@ import com.quarkdown.processor.annotation.QFunction
 import com.quarkdown.processor.annotation.QModule
 
 /**
- * Builds a color, either from scratch or from an existing one.
+ * Builds a color, either from scratch or by adjusting an existing one.
  * Each given component replaces the corresponding one of [base], while the others are kept.
- * Without a base, unspecified components start from opaque black.
+ * Without a base, unspecified components are taken from opaque black.
  *
  * ```
  * .color red:{66} green:{144} blue:{245}
@@ -30,11 +30,13 @@ import com.quarkdown.processor.annotation.QModule
  * ```
  * Derives a translucent variant of a stored color.
  *
- * @param base the color to start from. Opaque black if unset
- * @param red red component, 0-255
- * @param green green component, 0-255
- * @param blue blue component, 0-255
- * @param alpha alpha component, 0-1
+ * @param base color to start from, in any supported format:
+ *             hex (`#4290F5`), `rgb(66, 144, 245)`, `rgba(66, 144, 245, 0.5)`, `hsl(...)`, `hsv(...)`, or a name (`red`).
+ *             Opaque black if unset
+ * @param red red component, from 0 to 255
+ * @param green green component, from 0 to 255
+ * @param blue blue component, from 0 to 255
+ * @param alpha opacity, from 0 (fully transparent) to 1 (fully opaque)
  * @return the resulting color
  * @throws IllegalArgumentException if a component is out of range
  * @wiki color

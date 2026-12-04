@@ -23,10 +23,10 @@ private fun findLibrary(
 ): Library? = context.libraries.find { it.name.equals(name, ignoreCase = true) }
 
 /**
- * Checks whether a library with the given name is registered in [context].
+ * Checks whether a library is loaded, for example via [include].
  *
  * @param name name of the library, case-insensitive
- * @return whether a library with the given name is registered in [context]
+ * @return whether the library is loaded
  */
 @QFunction
 @Name("libexists")
@@ -36,10 +36,15 @@ fun libraryExists(
 ) = BooleanValue(findLibrary(context, name) != null)
 
 /**
- * Checks whether a function with the given name is registered in [context].
+ * Checks whether a function can be called, either from a library or defined via [function].
  *
- * @param name name of the function, case-insensitive
- * @return whether a function with the given name is registered in [context]
+ * ```
+ * .if {.functionexists {mytheme}}
+ *     .mytheme
+ * ```
+ *
+ * @param name name of the function, without the leading `.`
+ * @return whether the function exists
  */
 @QFunction
 @Name("functionexists")
@@ -49,9 +54,10 @@ fun functionExists(
 ) = BooleanValue(context.getFunctionByName(name) != null)
 
 /**
- * Lists the names of all libraries loaded in [context].
+ * Lists the names of the libraries loaded in the current file.
+ * Within a file included with the `scope` sandbox, libraries loaded by the including file are not listed, although their functions can be called.
  *
- * @return an unordered collection of the loaded libraries' names
+ * @return the names of the loaded libraries, in no particular order
  */
 @QFunction
 fun libraries(
@@ -64,10 +70,10 @@ fun libraries(
 )
 
 /**
- * Lists the names of all functions exposed by the library with the given name.
+ * Lists the names of the functions provided by a library.
  *
  * @param libraryName name of the library, case-insensitive
- * @return unordered set of functions exposed by the library, or an empty one if the library is not found
+ * @return the names of the library's functions, in no particular order. Empty if the library is not loaded
  */
 @QFunction
 @Name("libfunctions")

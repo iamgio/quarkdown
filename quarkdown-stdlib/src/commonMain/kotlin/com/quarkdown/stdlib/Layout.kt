@@ -42,22 +42,27 @@ import com.quarkdown.processor.annotation.QModule
 import com.quarkdown.processor.annotation.Spread
 
 /**
- * @param foregroundColor text color. Default if unset
+ * Visual style options shared by functions that produce styleable elements.
+ *
+ * Sizes, such as [margin], accept 1 to 4 values as in CSS: `1cm` applies to all sides,
+ * `1cm 2cm` to vertical and horizontal sides, and `1cm 2cm 3cm 4cm` to top, right, bottom, and left.
+ *
+ * @param foregroundColor text color. If unset, the theme's text color is used
  * @param backgroundColor background color. Transparent if unset
- * @param borderColor border color. Default if unset and [borderWidth] is set
- * @param borderWidth border width. Default if unset and [borderColor] is set
- * @param borderStyle border style. Normal (solid) if unset and [borderColor] or [borderWidth] is set
- * @param alignment alignment of the content. Default if unset
- * @param textAlignment alignment of the text. [alignment] if unset
- * @param margin whitespace outside the content. None if unset
- * @param padding whitespace around the content. None if unset
- * @param cornerRadius corner (and border) radius. None if unset
- * @param fontSize relative font size of the text. Normal if unset
- * @param fontWeight font weight of the text. Normal if unset
- * @param fontStyle font style of the text. Normal if unset
- * @param fontVariant font variant of the text. Normal if unset
- * @param textDecoration text decoration of the text. None if unset
- * @param textCase text case of the text. Normal if unset
+ * @param borderColor border color. If unset and [borderWidth] is set, the theme's border color is used
+ * @param borderWidth border width, accepting 1 to 4 sizes. If unset and [borderColor] is set, a default width is used
+ * @param borderStyle border style. Solid if unset and either [borderColor] or [borderWidth] is set
+ * @param alignment horizontal alignment of the content. If unset, the parent's alignment is used
+ * @param textAlignment alignment of the text. If unset, it follows [alignment]
+ * @param margin space outside the border, accepting 1 to 4 sizes. None if unset
+ * @param padding space between the border and the content, accepting 1 to 4 sizes. None if unset
+ * @param cornerRadius roundness of the corners, accepting 1 to 4 sizes. Square corners if unset
+ * @param fontSize font size, relative to the surrounding text. Unchanged if unset
+ * @param fontWeight font weight, such as `bold`. Unchanged if unset
+ * @param fontStyle font style, such as `italic`. Unchanged if unset
+ * @param fontVariant font variant, such as `smallcaps`. Unchanged if unset
+ * @param textDecoration text decoration, such as `underline` or `strikethrough`. None if unset
+ * @param textCase letter case transformation, such as `uppercase`. Unchanged if unset
  */
 data class StyleOptions(
     @Name("foreground") val foregroundColor: Color? = null,
@@ -109,18 +114,24 @@ data class StyleOptions(
 }
 
 /**
- * A general-purpose container that groups content.
+ * Groups content into a block, which can be sized and styled.
  *
- * Any active layout rules inherited by the parent (e.g. from [align], [row], [column], [grid]) are reset inside this container.
+ * ```
+ * .container background:{lightyellow} padding:{1em} radius:{8px}
+ *     **Note:** this is a highlighted block.
+ * ```
  *
- * @param width width of the container. No constraint if unset
- * @param height height of the container. No constraint if unset
- * @param fullWidth whether the container should take up the full width of the parent. Overridden by [width]. False if unset
- * @param float floating position of the container within the parent. Not floating if unset
- * @param fullColumnSpan whether the container should span across all columns in a multi-column layout. False if unset
- * @param className CSS class name to apply to the container, if supported by the renderer. None if unset
- * @param body content to group
- * @return the new [Container] node
+ * Layout rules inherited from the parent, such as those of [align], [row], [column] and [grid], do not apply inside a container.
+ *
+ * @param width width of the container. If unset, it fits its content
+ * @param height height of the container. If unset, it fits its content
+ * @param fullWidth whether the container takes up the full width of its parent. Ignored if [width] is set
+ * @param float side the container floats on, letting the following content wrap around it. See [float]
+ * @param fullColumnSpan whether the container spans across all columns in a multi-column layout,
+ *                       set via the `columns` parameter of [pageFormat]
+ * @param className CSS class to assign to the container, for custom styling via [css]
+ * @param body content of the container. If unset, the container is empty
+ * @return the container
  * @wiki container
  */
 @QFunction
@@ -145,11 +156,16 @@ fun container(
 ).wrappedAsValue()
 
 /**
- * Aligns content and text within its parent.
+ * Aligns content and text horizontally within its parent.
  *
- * @param alignment content alignment anchor and text alignment
- * @param body content to center
- * @return the new aligned [Container] node
+ * ```
+ * .align {end}
+ *     Signed, the author
+ * ```
+ *
+ * @param alignment horizontal alignment of the content and its text
+ * @param body content to align
+ * @return the aligned content
  * @see container
  * @wiki align
  */
@@ -164,10 +180,15 @@ fun align(
 )
 
 /**
- * Centers content and text within its parent.
+ * Centers content and text horizontally within its parent. This is a shorthand for `.align {center}`.
+ *
+ * ```
+ * .center
+ *     ![Logo](logo.png)
+ * ```
  *
  * @param body content to center
- * @return the new aligned [Container] node
+ * @return the centered content
  * @see align
  * @wiki align
  */
@@ -177,11 +198,19 @@ fun center(
 ) = align(NodeStyle.Alignment.CENTER, body)
 
 /**
- * Turns content into a floating element, allowing subsequent content to wrap around it.
+ * Moves content to one side, letting the following content wrap around it,
+ * as commonly done with images within text.
  *
- * @param alignment floating position
+ * ```
+ * .float {start}
+ *     ![Portrait](portrait.png)
+ *
+ * This paragraph wraps around the image.
+ * ```
+ *
+ * @param alignment side to move the content to
  * @param body content to float
- * @return the new floating [Container] node
+ * @return the floating content
  * @wiki float
  */
 @QFunction
@@ -238,15 +267,29 @@ private fun stack(
 ).wrappedAsValue()
 
 /**
- * Stacks content horizontally.
+ * Stacks content horizontally, from left to right.
  *
- * @param mainAxisAlignment content alignment along the main axis. If unset, it inherits the parent's alignment
- * @param crossAxisAlignment content alignment along the cross axis
- * @param gap blank space between children. If omitted, the default value is used
- * @param width width of the stack. No constraint if unset
- * @param height height of the stack. No constraint if unset
- * @param body content to stack
- * @return the new [Stacked] node
+ * ```
+ * .row alignment:{spacebetween} gap:{1cm}
+ *     ![A](a.png)
+ *
+ *     ![B](b.png)
+ * ```
+ *
+ * ```text
+ * main axis ─────────────▶
+ * ┌─────┐ ┌─────┐ ┌─────┐
+ * │  A  │ │  B  │ │  C  │
+ * └─────┘ └─────┘ └─────┘
+ * ```
+ *
+ * @param mainAxisAlignment how children are distributed horizontally. If unset, the parent's alignment is used
+ * @param crossAxisAlignment how children are aligned vertically
+ * @param gap space between adjacent children. If unset, a default gap is used
+ * @param width width of the stack. If unset, it fits its content
+ * @param height height of the stack. If unset, it fits its content
+ * @param body content to stack. Each block, such as a paragraph or an image, is a separate child
+ * @return the stack
  * @wiki stacks
  */
 @QFunction
@@ -261,15 +304,28 @@ fun row(
 ) = stack(Stacked.Row, mainAxisAlignment, crossAxisAlignment, null, gap, width, height, style, body)
 
 /**
- * Stacks content vertically.
+ * Stacks content vertically, from top to bottom.
+ * This is useful to group elements within a [row] or to control the gap between them.
  *
- * @param mainAxisAlignment content alignment along the main axis. If unset, it inherits the parent's alignment
- * @param crossAxisAlignment content alignment along the cross axis
- * @param gap blank space between children. If omitted, the default value is used
- * @param width width of the stack. No constraint if unset
- * @param height height of the stack. No constraint if unset
- * @param body content to stack
- * @return the new [Stacked] node
+ * ```text
+ * ┌─────┐  │
+ * │  A  │  │
+ * └─────┘  │
+ * ┌─────┐  │ main
+ * │  B  │  │ axis
+ * └─────┘  │
+ * ┌─────┐  │
+ * │  C  │  ▼
+ * └─────┘
+ * ```
+ *
+ * @param mainAxisAlignment how children are distributed vertically. If unset, the parent's alignment is used
+ * @param crossAxisAlignment how children are aligned horizontally
+ * @param gap space between adjacent children. If unset, a default gap is used
+ * @param width width of the stack. If unset, it fits its content
+ * @param height height of the stack. If unset, it fits its content
+ * @param body content to stack. Each block, such as a paragraph or an image, is a separate child
+ * @return the stack
  * @wiki stacks
  */
 @QFunction
@@ -284,20 +340,36 @@ fun column(
 ) = stack(Stacked.Column, mainAxisAlignment, crossAxisAlignment, gap, null, width, height, style, body)
 
 /**
- * Stacks content in a grid layout.
+ * Arranges content in a grid with a fixed number of columns.
+ * Children fill the grid row by row, and a new row starts every [columnCount] children.
  *
- * Each child is placed in a cell, and a row of cells ends when its cell count reaches [columnCount].
+ * ```text
+ * ├────── columns:{3} ──────┤
+ * ┌─────┐   ┌─────┐   ┌─────┐
+ * │  1  │ ↔ │  2  │   │  3  │
+ * └─────┘   └─────┘   └─────┘
+ *    ↕
+ * ┌─────┐   ┌─────┐   ┌─────┐
+ * │  4  │   │  5  │   │  6  │
+ * └─────┘   └─────┘   └─────┘
  *
- * @param columnCount positive number of columns
- * @param mainAxisAlignment content alignment along the main axis
- * @param crossAxisAlignment content alignment along the cross axis
- * @param gap blank space between rows and columns. If omitted, the default value is used
- * @param rowGap blank space between rows (overrides [gap] for rows). If omitted, the default value is used
- * @param columnGap blank space between columns (overrides [gap] for columns). If omitted, the default value is used
- * @param width width of the grid. No constraint if unset
- * @param height height of the grid. No constraint if unset
- * @param body content to stack
- * @return the new [Stacked] node
+ * ┌─────┐   ┌─────┐
+ * │  7  │   │  8  │
+ * └─────┘   └─────┘
+ *
+ * ↔ hgap   ↕ vgap
+ * ```
+ *
+ * @param columnCount number of columns, at least 1
+ * @param mainAxisAlignment horizontal alignment of the grid's columns
+ * @param crossAxisAlignment vertical alignment of each child within its row
+ * @param gap space between rows and between columns. If unset, a default gap is used
+ * @param rowGap space between rows. Overrides [gap]
+ * @param columnGap space between columns. Overrides [gap]
+ * @param width width of the grid. If unset, it fits its content
+ * @param height height of the grid. If unset, it fits its content
+ * @param body content to arrange. Each block, such as a paragraph or an image, is a separate cell
+ * @return the grid
  * @throws IllegalArgumentException if [columnCount] is non-positive
  * @wiki stacks
  */
@@ -334,12 +406,13 @@ fun grid(
 }
 
 /**
- * Transposes content to landscape orientation by rotating it 90 degrees counter-clockwise.
- * This is useful for wide content, such as diagrams, that does not fit in the normal page orientation.
+ * Rotates content 90 degrees counter-clockwise, to display it in landscape orientation within a portrait page.
+ * This is useful for wide content, such as tables and diagrams, that does not fit the page width.
  *
  * This feature is experimental and may render inconsistently.
- * @param body content to transpose
- * @return the new [Landscape] node
+ *
+ * @param body content to rotate
+ * @return the rotated content
  * @wiki landscape-content
  */
 @QFunction
@@ -348,13 +421,20 @@ fun landscape(
 ) = Landscape(body.children).wrappedAsValue()
 
 /**
- * Shorthand for [container] with `fullspan:{true}`.
- * Makes content span across all columns in a multi-column layout.
+ * Makes content span across all columns in a multi-column layout, set via the `columns` parameter of [pageFormat].
+ * This is a shorthand for `.container fullspan:{yes}`.
  *
- * If the document has a single-column layout, the effect is the same as [container].
+ * ```
+ * .pageformat columns:{2}
+ *
+ * .fullspan
+ *     # A title across both columns
+ * ```
+ *
+ * In a single-column layout, it behaves like [container].
  *
  * @param body content to span across all columns
- * @return the new [Container] node with [Container.fullColumnSpan] enabled
+ * @return the spanning content
  * @wiki multi-column-layout
  */
 @QFunction
@@ -364,14 +444,18 @@ fun fullColumnSpan(
 ) = container(fullColumnSpan = true, body = body)
 
 /**
- * An empty rectangle that adds whitespace to the layout.
+ * Adds empty space to the layout.
  *
- * If at least one of the dimensions is set, the rectangle will have a fixed size.
- * If both dimensions are unset, a blank character (`&nbsp;`) is used, which can be useful for spacing and adding line breaks.
+ * ```
+ * Before .whitespace width:{2cm} after
+ * ```
  *
- * @param width width of the square. If unset, it defaults to zero
- * @param height height of the square. If unset, it defaults to zero
- * @return the new [Whitespace] node
+ * If at least one of the dimensions is set, the space is an empty rectangle of that size.
+ * If both are unset, it is a single non-breaking space character, which is useful for spacing and blank lines.
+ *
+ * @param width width of the space. If unset and [height] is set, it is zero
+ * @param height height of the space. If unset and [width] is set, it is zero
+ * @return the empty space
  */
 @QFunction
 fun whitespace(
@@ -380,11 +464,16 @@ fun whitespace(
 ) = Whitespace(width, height).wrappedAsValue()
 
 /**
- * Applies a clipping path to its content.
+ * Clips content to a shape, hiding the parts outside of it. A common use is displaying a picture as a circle.
  *
- * @param clip clip type to apply
+ * ```
+ * .clip {circle}
+ *     ![Profile picture](me.png)
+ * ```
+ *
+ * @param clip shape to clip the content to
  * @param body content to clip
- * @return the new [Clipped] block
+ * @return the clipped content
  * @wiki clip
  */
 @QFunction
@@ -394,17 +483,21 @@ fun clip(
 ) = Clipped(clip, body.children).wrappedAsValue()
 
 /**
- * Inserts content in a styled box.
+ * Displays content in a highlighted box, such as a tip, a warning, or an error.
  *
- * @param title box title. If unset:
- * - If the locale ([docLanguage]) is set and supported, the title is localized according to the box [type]
- * - Otherwise, the box is untitled
- * @param type box type. If unset, it defaults to a callout box
- * @param padding padding around the box. If unset, the box uses the default padding
- * @param backgroundColor background color. If unset, the box uses the default color
- * @param foregroundColor foreground (text) color. If unset, the box uses the default color
- * @param body box content
- * @return the new [Box] node
+ * ```
+ * .box {Did you know?} type:{tip}
+ *     Quarkdown documents can be compiled to slides.
+ * ```
+ *
+ * @param title title of the box. If unset, a localized title matching [type], such as *Warning*, is used,
+ *              if the document language is set via [docLanguage] and supported. Otherwise, the box has no title
+ * @param type kind of box, which determines its colors and default title
+ * @param padding space between the border and the content. If unset, the theme's padding is used
+ * @param backgroundColor background color. If unset, it depends on [type]
+ * @param foregroundColor text color. If unset, it depends on [type]
+ * @param body content of the box
+ * @return the box
  * @wiki box
  */
 @QFunction
@@ -435,12 +528,17 @@ fun box(
 }
 
 /**
- * Creates a _to do_ box, to mark content that needs to be done later, and also logs it to stdout.
+ * Displays a warning box with a *TO DO* title, to mark unfinished work.
+ * Each to-do is also printed as a warning while compiling, so none is forgotten.
  *
- * The title is localized according to the current locale ([docLanguage]), or English as a fallback.
+ * ```
+ * .todo {Add the final results.}
+ * ```
  *
- * @param body content to show in the box
- * @return the new box node
+ * The title is translated to the document language set via [docLanguage], if supported, or English otherwise.
+ *
+ * @param body description of what needs to be done
+ * @return the box
  */
 @QFunction
 @Name("todo")
@@ -459,12 +557,17 @@ fun toDo(
 }
 
 /**
- * Inserts content in a collapsible block, whose content can be hidden or shown by interacting with it.
+ * Displays a block whose content can be shown or hidden by clicking its title.
  *
- * @param title title of the block
- * @param open whether the block is open at the beginning
- * @param body content of the block when expanded
- * @return the new [Collapse] node
+ * ```
+ * .collapse {Show solution}
+ *     The answer is 42.
+ * ```
+ *
+ * @param title text that is always visible, and toggles the content when clicked
+ * @param open whether the content is initially visible
+ * @param body content to show or hide
+ * @return the collapsible block
  * @wiki collapsible
  */
 @QFunction
@@ -475,12 +578,16 @@ fun collapse(
 ) = Collapse(title.children, open, body.children).wrappedAsValue()
 
 /**
- * Inserts content in a collapsible text span, whose content can be expanded or collapsed by interacting with it.
+ * Displays text that switches between a short and a full version when clicked.
  *
- * @param full content to show when the node is expanded
- * @param short content to show when the node is collapsed
- * @param open whether the block is open at the beginning
- * @return the new [InlineCollapse] node
+ * ```
+ * .textcollapse full:{Hypertext Markup Language} short:{HTML}
+ * ```
+ *
+ * @param full text to display when expanded
+ * @param short text to display when collapsed
+ * @param open whether the text is initially expanded
+ * @return the collapsible text
  * @wiki collapsible
  */
 @QFunction
@@ -492,10 +599,10 @@ fun inlineCollapse(
 ) = InlineCollapse(full.children, short.children, open).wrappedAsValue()
 
 /**
- * Node that can be numbered depending on its location in the document
- * and the amount of occurrences according to its [key].
+ * Displays custom content that is numbered automatically, like headings and figures.
+ * Elements that share the same [key] share the same counter.
  *
- * The numbering format can be set via [numbering] by specifying a format for the given [key].
+ * The numbering format of [key] must be set via [numbering]. Without one, the number is an empty string.
  *
  * ```
  * .numbering
@@ -509,10 +616,10 @@ fun inlineCollapse(
  *     Hello! This block has the number .number, which is `1.a`. The next one will be `1.b`.
  * ```
  *
- * @param key name to group (and count) numbered nodes
- * @param referenceId optional ID for cross-referencing via [reference]
- * @param body content, with the formatted location of this element (as a string) as an argument
- * @return the new [Numbered] node
+ * @param key name of the counter. Elements with the same key are numbered together
+ * @param referenceId ID to cross-reference this element via [reference]
+ * @param body content to display. Accepts 1 parameter: the formatted number, such as `1.a`
+ * @return the numbered element
  * @wiki numbering
  */
 @QFunction
@@ -536,7 +643,8 @@ fun numbered(
 }
 
 /**
- * Creates a table out of a collection of columns.
+ * Builds a table by joining multiple tables side by side, each providing one or more columns.
+ * This is useful to generate columns dynamically, such as via [repeat] or [forEach].
  *
  * The following example joins 5 columns via [repeat]:
  *
@@ -548,8 +656,9 @@ fun numbered(
  *         |  Cell .1  |
  * ```
  *
- * @param subTables independent tables (as Markdown sources) that will be parsed and joined together into a single table
- * @return a new [Table] node
+ * @param subTables tables whose columns are joined, in order, into a single table.
+ *                  Their rows are matched by position
+ * @return the joined table
  * @wiki table-generation
  */
 @QFunction

@@ -16,12 +16,11 @@ import com.quarkdown.processor.annotation.QModule
 import com.quarkdown.stdlib.internal.fileTreeFromList
 
 /**
- * Creates a visual file tree from a Markdown list.
- * Each inline item is rendered as a file, and each nested list as a directory.
+ * Displays a file tree, such as a project structure, from a Markdown list.
+ * An item with a nested list is displayed as a directory, and any other item as a file,
+ * except for `...`, which is displayed as an ellipsis representing omitted content.
  *
- * To explicitly mark an item as a directory, add a trailing slash (`/`).
- * This is useful for empty directories that have no nested children.
- * The slash marker is not shown in the rendered output.
+ * To display an item without children as a directory, add a trailing slash (`/`). In HTML output, the slash itself is not displayed.
  *
  * Example:
  * ```
@@ -32,8 +31,9 @@ import com.quarkdown.stdlib.internal.fileTreeFromList
  *     - target/
  *     - README.md
  * ```
- * @param content body content containing a Markdown list that defines the file tree structure
- * @return the generated [FileTree] node
+ * @param content Markdown list of file and directory names
+ * @return the file tree
+ * @throws IllegalArgumentException if [content] does not start with a list
  */
 @QFunction
 @Name("filetree")
@@ -48,22 +48,21 @@ fun fileTree(
 }
 
 /**
- * Displays a keyboard shortcut or key combination.
- * Keys are displayed with platform-appropriate symbols: on macOS,
- * modifier keys use their native symbols (e.g. `⌘` for Command, `⌥` for Option).
+ * Displays a keyboard shortcut, adapted to the reader's operating system:
+ * on macOS, modifier keys use their native symbols, such as `⌘` for Command and `⌥` for Option.
  *
- * Keys are separated by `+`, `,`, or `-` delimiters.
+ * Keys are separated by `+`, `,`, or `-`.
  *
- * Recognized modifier aliases:
- * - Primary modifier (`Ctrl`/`⌘`): `cmd`, `command`, `meta`, `mod`
- * - Ctrl: `ctrl`, `control`
- * - Alt/Option: `alt`, `option`
- * - Shift: `shift`
+ * Recognized modifiers, case-insensitive:
+ * - `cmd`, `command`, `meta`, `mod`: the primary modifier, which is `⌘` on macOS and `Ctrl` elsewhere.
+ * - `ctrl`, `control`: Ctrl, or `⌃` on macOS.
+ * - `alt`, `option`: Alt, or `⌥` on macOS.
+ * - `shift`: Shift.
  *
- * Since `+`, `,`, and `-` are used as delimiters,
- * their literal key equivalents are `plus`, `comma`, and `dash`.
+ * Since `+`, `,`, and `-` are separators, the corresponding keys are written as
+ * `plus`, `comma`, and `dash` (or `minus`). `dot` (or `period`) is also available.
  *
- * Any other key name is displayed as-is, capitalized.
+ * Any other key is displayed as written, with its first letter capitalized.
  *
  * Example:
  * ```markdown
@@ -74,8 +73,8 @@ fun fileTree(
  * Press .keybinding {Ctrl+plus} to zoom in.
  * ```
  *
- * @param input the key combination string, with keys separated by `+`, `,`, or `-`
- * @return a wrapped [Keybinding] node
+ * @param input keys to press, separated by `+`, `,`, or `-`
+ * @return the keyboard shortcut
  * @throws IllegalArgumentException if the input does not contain any key
  */
 @QFunction

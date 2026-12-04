@@ -12,10 +12,17 @@ import com.quarkdown.stdlib.internal.contains
 import com.quarkdown.stdlib.internal.haveEqualContent
 
 /**
- * @param a first number to compare
- * @param b second number to compare
- * @param equals whether the comparison should be 'lower or equals' instead
- * @return whether `a < b` (or `<=` if [equals] is `true`)
+ * Checks whether a number is lower than another.
+ *
+ * ```
+ * .islower {3} than:{5} <!-- true -->
+ * .islower {5} than:{5} orequals:{yes} <!-- true -->
+ * ```
+ *
+ * @param a number to compare
+ * @param b number to compare [a] against
+ * @param equals whether to also accept [a] being equal to [b]
+ * @return whether `a < b`, or `a <= b` if [equals] is `true`
  */
 @QFunction
 @Name("islower")
@@ -33,10 +40,17 @@ fun isLower(
 )
 
 /**
- * @param a first number to compare
- * @param b second number to compare
- * @param equals whether the comparison should be 'greater or equals' instead
- * @return whether `a > b` (or `>=` if [equals] is `true`)
+ * Checks whether a number is greater than another.
+ *
+ * ```
+ * .isgreater {7} than:{5} <!-- true -->
+ * .isgreater {5} than:{5} orequals:{yes} <!-- true -->
+ * ```
+ *
+ * @param a number to compare
+ * @param b number to compare [a] against
+ * @param equals whether to also accept [a] being equal to [b]
+ * @return whether `a > b`, or `a >= b` if [equals] is `true`
  */
 @QFunction
 @Name("isgreater")
@@ -54,10 +68,18 @@ fun isGreater(
 )
 
 /**
- * Compares two values for equality.
+ * Checks whether two values are equal.
+ *
+ * Text is compared by its plain content, ignoring formatting, so `**Hello**` equals `Hello`.
+ * The comparison is case-sensitive.
+ *
+ * ```
+ * .equals {Hello} to:{Hello} <!-- true -->
+ * ```
+ *
  * @param a first value to compare
  * @param b second value to compare
- * @return whether [a] and [b] have equal content
+ * @return whether [a] and [b] are equal
  */
 @QFunction
 @Name("equals")
@@ -96,15 +118,20 @@ fun contains(
 
 /**
  * Negates a boolean value.
+ *
+ * ```
+ * .x::iseven::not <!-- true if x is odd -->
+ * ```
+ *
  * @param value boolean value to negate
- * @return the negation of [value]
+ * @return `true` if [value] is `false`, and vice versa
  */
 @QFunction
 @LikelyChained
 fun not(value: Boolean) = BooleanValue(!value)
 
 /**
- * Logical conjunction of two boolean values.
+ * Checks whether two boolean values are both `true` (logical AND).
  *
  * ```
  * .x::islower than:{10}::and {.x::isgreater than:{0}} <!-- true if 0 < x < 10 -->
@@ -122,7 +149,7 @@ fun and(
 ) = BooleanValue(a && b)
 
 /**
- * Logical disjunction of two boolean values.
+ * Checks whether at least one of two boolean values is `true` (logical OR).
  *
  * ```
  * .x::islower than:{0}::or {.x::isgreater than:{10}} <!-- true if x < 0 or x > 10 -->

@@ -14,16 +14,16 @@ import com.quarkdown.processor.annotation.QFunction
 import com.quarkdown.processor.annotation.QModule
 
 /**
- * Creates a block of raw Markdown content that is emitted verbatim only when the rendering target is Markdown.
- * Non-Markdown targets, such as HTML and plain text, discard the content.
+ * Inserts raw Markdown that is included as-is only in Markdown output.
+ * Other output formats, such as HTML and plain text, ignore it.
  *
  * ```markdown
  * .markdown
  *     > This blockquote only appears in Markdown output.
  * ```
  *
- * @param content raw Markdown content to inject
- * @return a new [Markdown] node
+ * @param content Markdown code to insert
+ * @return the Markdown content
  * @permission [Permission.NativeContent] to inject native Markdown content
  * @throws com.quarkdown.core.permissions.MissingPermissionException if [Permission.NativeContent] is not granted
  * @wiki markdown-content

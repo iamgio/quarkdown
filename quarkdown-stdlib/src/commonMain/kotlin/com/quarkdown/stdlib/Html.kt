@@ -27,19 +27,17 @@ import com.quarkdown.processor.annotation.QModule
 import com.quarkdown.stdlib.internal.applyImportantToCSS
 
 /**
- * Configures HTML generation options.
+ * Configures options specific to HTML output, typically for publishing the document as a website.
  *
  * ```markdown
  * .htmloptions baseurl:{https://example.com} title:{My Page}
  * ```
  *
- * Successive calls to this function merge with the previous options.
+ * Options that are not specified keep their value from previous calls.
  *
- * @param baseUrl the base URL to use for resolving relative paths in the generated HTML, e.g. `https://example.com`.
- *                Trailing slashes are automatically ignored.
- *                If specified, a canonical link is set in the HTML's `<head>` and the sitemap is generated.
- * @param title overrides the document name used in the HTML `<title>` tag.
- *              If unspecified, the document name (set via `.docname`) is used.
+ * @param baseUrl URL where the website is published, such as `https://example.com`. A trailing slash is ignored.
+ *                If set, search engines are informed of each page's canonical URL, and a sitemap is generated
+ * @param title title displayed in the browser tab. If unset, the document name set via [docName] is used
  * @wiki html-options
  */
 @QFunction
@@ -57,8 +55,8 @@ fun htmlOptions(
 }
 
 /**
- * Creates an HTML element, which is rendered as-is without any additional processing or escaping,
- * as long as the rendering target supports HTML.
+ * Inserts raw HTML, displayed as-is without any processing or escaping.
+ * It has no effect on output formats that do not support HTML, such as plain text.
  *
  * ```html
  * .html
@@ -71,8 +69,8 @@ fun htmlOptions(
  * **Hello** .html {<em>world</em>}!
  * ```
  *
- * @param content raw HTML content to inject
- * @return a new [Html] node
+ * @param content HTML code to insert
+ * @return the HTML content
  * @permission [Permission.NativeContent] to inject native HTML content
  * @throws com.quarkdown.core.permissions.MissingPermissionException if [Permission.NativeContent] is not granted
  * @wiki html
@@ -90,12 +88,11 @@ fun html(
 }
 
 /**
- * Creates a `<style>` HTML element with the provided CSS content.
- * The content is wrapped in a `<style>` tag and rendered as-is,
- * without any additional processing or escaping, as long as the rendering target supports HTML.
+ * Applies custom CSS styles to the document.
+ * It has no effect on output formats that do not support HTML, such as plain text.
  *
- * Each CSS property value automatically has `!important` applied to it,
- * unless it already has it.
+ * Each property is automatically marked as `!important`, so that it takes priority over the theme's styles.
+ * Styles apply to the whole document, regardless of where this function is called.
  *
  * ```css
  * .css
@@ -104,8 +101,8 @@ fun html(
  *   }
  * ```
  *
- * @param content raw CSS content to inject
- * @return a new [Html] node representing the style element
+ * @param content CSS code to apply
+ * @return an invisible element that applies the styles
  * @permission [Permission.NativeContent] to inject native CSS content
  * @throws com.quarkdown.core.permissions.MissingPermissionException if [Permission.NativeContent] is not granted
  * @see [cssProperties] for a more structured way to override CSS properties.
@@ -124,10 +121,8 @@ private const val CSS_ROOT_SELECTOR = ":root"
 private const val CSS_PROPERTY_PREFIX = "--qd-"
 
 /**
- * Overrides the value of Quarkdown CSS properties.
- *
- * Each entry corresponds to a Quarkdown CSS property name and its value.
- * The names will be prefixed with `--qd-` to match the Quarkdown CSS variable naming convention.
+ * Overrides Quarkdown's style properties, such as colors and sizes used by the theme.
+ * This is a simpler, safer alternative to [css] for common customizations.
  *
  * ```yaml
  * .cssproperties
@@ -135,14 +130,12 @@ private const val CSS_PROPERTY_PREFIX = "--qd-"
  *   - main-font-size: 20px
  * ```
  *
- * For a complete list of properties, see the [global theme](https://github.com/iamgio/quarkdown/blob/main/quarkdown-html/src/main/scss/global.scss).
- * Unknown properties will be ignored.
+ * For the complete list of properties, see the `--qd-` variables in the
+ * [global theme](https://github.com/iamgio/quarkdown/blob/main/quarkdown-html/src/main/scss/global.scss),
+ * and omit the `--qd-` prefix. Unknown properties are ignored.
  *
- * The content is wrapped in a `<style>` tag and rendered as-is,
- * without any additional processing or escaping, as long as the rendering target supports HTML.
- *
- * @param properties a dictionary of CSS property names and their values
- * @return a new [Html] node representing the style element
+ * @param properties Markdown list of `name: value` items, where each value is a CSS value
+ * @return an invisible element that applies the properties
  * @permission [Permission.NativeContent] to inject native CSS properties
  * @throws com.quarkdown.core.permissions.MissingPermissionException if [Permission.NativeContent] is not granted
  * @wiki css
@@ -165,28 +158,24 @@ fun cssProperties(
 )
 
 /**
- * Generates an [llms.txt](https://llmstxt.org) index for the site.
+ * Generates an [llms.txt](https://llmstxt.org) file for the website, an index of its pages
+ * that helps AI assistants and other automated tools find and read its content.
  *
- * On every page, two directives are emitted:
- * - A visually hidden HTML paragraph (`<p class="sr-only">`) so agents crawling the HTML can find `llms.txt`.
- * - A Markdown blockquote, emitted only when the target is Markdown, carrying the same pointer.
+ * The page where this function is called also gets a pointer to `llms.txt`, which is invisible to readers.
+ * To add it to every page, call this function in a file shared by all pages, such as `_setup.qd` in `docs` projects.
  *
- * Placing this call in a shared setup file (such as `_setup.qd` in `docs` projects) makes both the
- * index generation and the per-page directive appear across the whole site.
- *
- * Requires [HtmlOptions.baseUrl] to be set via `.htmloptions`, since `llms.txt` must use absolute URLs.
+ * It requires the website URL to be set via [htmlOptions], since `llms.txt` uses absolute URLs.
  *
  * ```markdown
  * .llmstxt markdownavailable:{yes}
  *     My site's short description, used as the summary in llms.txt.
  * ```
  *
- * @param content short summary of the site, used as the blockquote at the top of `llms.txt`
- * @param isMarkdownMirrorAvailable whether the site also serves a Markdown counterpart for each page.
- *                            When `true`, the HTML directive also links to this page's raw Markdown counterpart,
- *                            computed automatically from the current subdocument.
- * @return a compound node containing both the HTML directive and the Markdown directive
- * @throws IllegalStateException if [HtmlOptions.baseUrl] is not set via `.htmloptions`
+ * @param content short summary of the website, displayed at the top of `llms.txt`
+ * @param isMarkdownMirrorAvailable whether a Markdown version of each page is also published, alongside its HTML version.
+ *                                  If `true`, each page also points to its Markdown version
+ * @return the invisible pointer to `llms.txt`
+ * @throws IllegalStateException if the website URL is not set via [htmlOptions]
  * @wiki seo-aeo-optimization
  */
 @QFunction

@@ -110,9 +110,11 @@ private fun reconstructTable(
 }
 
 /**
- * Sorts a table based on the values of a column.
+ * Sorts the rows of a table by the values of one of its columns. The header row stays at the top.
  *
- * The sorting is done alphanumerically, hence, for example, `$120` > `$30`, as opposed to the usual lexicographical order.
+ * Sequences of digits within values are compared numerically, so `$30` comes before `$120`,
+ * unlike plain alphabetical sorting. Each sequence of digits is compared separately, not as part of a decimal number:
+ * `$1.2` comes before `$1.10`, since `2` is lower than `10`.
  *
  * Example:
  * ```
@@ -133,10 +135,11 @@ private fun reconstructTable(
  * | Lisa | 32  | LA   |
  * ```
  *
- * @param column index of the column (starting from 1)
- * @param order sorting order (`ascending` or `descending`)
- * @param content table to sort
- * @return the sorted [Table] node
+ * @param columnIndex position of the column to sort by, starting at 1
+ * @param order whether to sort in ascending or descending order
+ * @param content table to sort. It can also be a function call that produces a table, such as [csv]
+ * @return the sorted table
+ * @throws IllegalArgumentException if [content] contains no table, or [columnIndex] is out of bounds
  * @wiki table-manipulation
  */
 @QFunction
@@ -161,7 +164,7 @@ fun tableSort(
 }
 
 /**
- * Filters the rows of a table based on a boolean expression on a specific column.
+ * Keeps only the rows of a table whose value in a given column satisfies a condition.
  *
  * Example:
  * ```
@@ -181,11 +184,11 @@ fun tableSort(
  * | Lisa | 32  | LA   |
  * ```
  *
- * @param column index of the column (starting from 1)
- * @param filter a lambda function that returns a boolean value. When `true`, the rows is to be kept.
- * The lambda accepts a single argument, which is the cell value of the column.
- * @param content table to filter
- * @return the filtered [Table] node
+ * @param columnIndex position of the column to check, starting at 1
+ * @param filter lambda that accepts the cell value of a row and returns whether to keep the row
+ * @param content table to filter. It can also be a function call that produces a table, such as [csv]
+ * @return the filtered table
+ * @throws IllegalArgumentException if [content] contains no table, or [columnIndex] is out of bounds
  * @wiki table-manipulation
  */
 @QFunction
@@ -207,7 +210,8 @@ fun tableFilter(
 }
 
 /**
- * Performs a computation on a specific column of a table, appending the result to a new cell in the bottom.
+ * Computes a value from the cells of a column, such as a total or an average,
+ * and displays it in a new row at the bottom of the table.
  *
  * Example:
  * ```
@@ -229,11 +233,12 @@ fun tableFilter(
  * |      | 25  |      |
  * ```
  *
- * @param column index of the column (starting from 1)
- * @param compute a lambda function that returns any value, which is the output of the computation.
- * The lambda accepts a single argument, which is the ordered collection of cell values of the column.
- * @param content table to compute on
- * @return the computed [Table] node, of size `columns * (rows + 1)`
+ * @param columnIndex position of the column to compute on, starting at 1
+ * @param compute lambda that accepts the collection of cell values of the column, from top to bottom,
+ *                and returns the value to display
+ * @param content table to compute on. It can also be a function call that produces a table, such as [csv]
+ * @return the table with an additional row, which is empty except for the computed value
+ * @throws IllegalArgumentException if [content] contains no table, or [columnIndex] is out of bounds
  * @wiki table-manipulation
  */
 @QFunction
@@ -263,7 +268,7 @@ fun tableCompute(
 }
 
 /**
- * Retrieves a specific column from a table as a collection of values.
+ * Retrieves the cell values of a table column, excluding the header, as a collection.
  *
  * Example:
  * ```
@@ -282,9 +287,10 @@ fun tableCompute(
  * - 19
  * ```
  *
- * @param column index of the column (starting from 1)
- * @param content table to extract the column from
- * @return the extracted cells
+ * @param columnIndex position of the column, starting at 1
+ * @param content table to extract the column from. It can also be a function call that produces a table, such as [csv]
+ * @return the cell values, from top to bottom, as plain text
+ * @throws IllegalArgumentException if [content] contains no table, or [columnIndex] is out of bounds
  * @wiki table-manipulation
  */
 @QFunction
@@ -298,7 +304,7 @@ fun tableColumn(
 }
 
 /**
- * Retrieves all columns from a table as a collection of collections.
+ * Retrieves the cell values of all columns of a table, excluding the header, as a collection of columns.
  *
  * Example:
  * ```
@@ -325,8 +331,9 @@ fun tableColumn(
  *   - CHI
  * ```
  *
- * @param content table to extract the columns from
- * @return the extracted cells, grouped by column
+ * @param content table to extract the columns from. It can also be a function call that produces a table, such as [csv]
+ * @return a collection of columns, from left to right, each being a collection of its cell values as plain text
+ * @throws IllegalArgumentException if [content] contains no table
  * @wiki table-manipulation
  */
 @QFunction
@@ -345,7 +352,7 @@ fun tableColumns(
  * Adapts a row value to an iterable of cell values.
  *
  * Iterable rows are kept as-is, while any other value is converted via [ValueFactory.iterable].
- * A row written as a nested Markdown list (e.g. `- - A` followed by an indented `- B`) is
+ * A row written as a nested Markdown list, such as `- - A` followed by an indented `- B`, is
  * converted to a single-element collection which wraps the actual cells, hence that extra
  * level is unwrapped.
  *
@@ -371,8 +378,7 @@ private fun toRowIterable(
 }
 
 /**
- * Generates a table from a list of rows, where each row is a list of cell values.
- * Optionally, headers can be provided for the columns.
+ * Builds a table from a list of rows, each being a list of cell values.
  *
  * Example:
  * ```
@@ -402,13 +408,11 @@ private fun toRowIterable(
  * | Mike | 19  | CHI  |
  * ```
  *
- * @param context the current context, injected automatically
- * @param headers optional list of headers for the columns. If not provided, no headers are used.
- * @param rows list of rows, where each row is an iterable of cell values.
- * Rows can have varying lengths; missing cells will be filled with empty content.
- * Each row is dynamically adapted to an iterable, hence rows produced by functions
- * such as `.repeat`, or stored in variables, are accepted as well.
- * @return the generated [Table] node
+ * @param headers header of each column, from left to right. If unset, the header row is empty
+ * @param rows list of rows, each being a list of cell values, which can contain Markdown formatting.
+ *             Rows can also be generated, for instance via [repeat], or stored in variables.
+ *             Rows can have different lengths: missing cells are left empty
+ * @return the table
  * @wiki table-generation
  */
 @QFunction

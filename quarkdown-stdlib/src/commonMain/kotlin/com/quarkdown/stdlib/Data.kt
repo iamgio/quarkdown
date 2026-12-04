@@ -63,13 +63,24 @@ internal fun file(
 }
 
 /**
- * @param path path of the file (with extension)
- * @param lineRange range of lines to extract from the file.
- *                  If not specified or infinite, the whole file is read
- * @return a string value of the text extracted from the file
+ * Reads the text content of a file.
+ *
+ * ```
+ * .read {snippet.txt}
+ *
+ * .read {snippet.txt} lines:{3..8}
+ * ```
+ *
+ * The result is plain text: to display it as code, pass it to [code],
+ * and to evaluate it as Quarkdown, use [include] instead.
+ *
+ * @param path path of the file, with extension. Relative paths are resolved from the current file's location
+ * @param lineRange lines to read, as a range of line numbers starting at 1, both included, such as `3..8`.
+ *                  An open range, such as `3..`, reads until the end of the file. If unset, the whole file is read
+ * @return the text content of the file
  * @permission [Permission.ProjectRead] to read files located in the project directory
  * @permission [Permission.GlobalRead] to read files located outside the project directory
- * @throws IllegalArgumentException if [lineRange] is out of bounds
+ * @throws IllegalArgumentException if the file does not exist, or if [lineRange] exceeds the file's lines
  * @wiki file-text-content
  */
 @QFunction
@@ -101,11 +112,13 @@ fun read(
 }
 
 /**
- * Retrieves the relative path to the root of the file system.
- * The root of the file system is determined by the working directory of either the project or the current subdocument, depending on the specified [granularity].
+ * Retrieves the relative path from the current file to the root of the project.
+ * This is useful in files loaded via [include] from other directories,
+ * to reference resources regardless of where the including file is located.
  *
- * If set to [RootGranularity.PROJECT], the root is the parent directory of the target file being processed by the `quarkdown compile` command.
- * If set to [RootGranularity.SUBDOCUMENT], the root is the parent directory of the current subdocument file.
+ * The root depends on [granularity]:
+ * - `project`: the directory of the main file, the one passed to `quarkdown compile`.
+ * - `subdocument`: the directory of the current subdocument.
  *
  * For example, consider the following file tree:
  * ```
@@ -138,8 +151,8 @@ fun read(
  * - With [RootGranularity.SUBDOCUMENT], the `.pathtoroot` calls in `example.qd` return `../subdocuments`,
  *   so that `My-Project/subdocuments/file.txt` is accessed by `My-Project/utils/example.qd` through the relative path `../subdocuments/file.txt`.
  *
- * @param granularity the granularity for determining the root of the file system
- * @return a string value of the relative path to the root of the file system
+ * @param granularity whether the root is the project's or the current subdocument's directory
+ * @return the relative path to the root, without a trailing slash, or `.` if the current file is in the root
  * @throws IllegalStateException if the relative path cannot be determined
  */
 @QFunction
@@ -189,16 +202,22 @@ enum class FileSorting(
 
 /**
  * Lists the files located in a directory.
- * @param path directory path
- * @param listDirectories whether to include directories in the listing
- * @param recursive whether to recursively list files in nested subdirectories
- * @param pattern optional regular expression to filter entries by name.
- *                When non-`null`, only entries whose file name (always the bare name, regardless of [fullPath]) matches the pattern are returned.
- * @param fullPath whether to return the absolute path of each file, rather than just the file name
- * @param sortBy criterion to sort the files by
- * @param order order to sort the files in
- * @return a collection of string values, each representing an entry (file or directory) located in the directory.
- *         The collection is unordered when [sortBy] is [FileSorting.NONE], and ordered otherwise.
+ *
+ * ```
+ * .foreach {.listfiles {chapters} pattern:{.*\.qd} sortby:{name}}
+ *     .include {.1}
+ * ```
+ *
+ * @param path path of the directory. Relative paths are resolved from the current file's location
+ * @param listDirectories whether to include subdirectories in the result, in addition to files
+ * @param recursive whether to also list the content of subdirectories, at any depth
+ * @param pattern regular expression that file names must fully match to be listed, such as `.*\.png`.
+ *                It is always matched against the file name only, even when [fullPath] is enabled
+ * @param fullPath whether to return the absolute path of each file, rather than its name only
+ * @param sortBy criterion to sort the files by. Names are sorted case-insensitively, with numbers in numeric order (`2` before `10`).
+ *               If unset, the order is unspecified and may vary between systems
+ * @param order whether to sort in ascending or descending order. Has no effect if [sortBy] is unset
+ * @return a collection of file paths or names, depending on [fullPath]
  * @throws IllegalArgumentException if the directory does not exist, is not a directory,
  *                                  or if [pattern] is not a valid regular expression
  * @permission [Permission.ProjectRead] to list files located in the project directory
@@ -254,10 +273,15 @@ private fun listFiles(
     }
 
 /**
- * Retrieves the name of a file located in [path].
- * @param path path of the file (with extension)
- * @param includeExtension whether to include the file extension in the name
- * @return the name of the file located in [path]
+ * Retrieves the name of a file, without its directory.
+ *
+ * ```
+ * .filename {docs/report.pdf} extension:{no} <!-- report -->
+ * ```
+ *
+ * @param path path of the file, with extension. Relative paths are resolved from the current file's location
+ * @param includeExtension whether to keep the extension, such as `.pdf`, in the name
+ * @return the name of the file
  * @throws IllegalArgumentException if the file does not exist
  * @permission [Permission.ProjectRead] to access files located in the project directory
  * @permission [Permission.GlobalRead] to access files located outside the project directory
@@ -290,8 +314,8 @@ enum class CsvParsingMode(
 }
 
 /**
- * Loads a JSON file and returns its content as a dictionary if it's representing a JSON object,
- * or as an iterable collection if it's representing a JSON array.
+ * Loads data from a JSON file.
+ * A JSON object becomes a [dictionary], and a JSON array becomes a collection, which can be nested.
  *
  * From a JSON array:
  *
@@ -313,8 +337,8 @@ enum class CsvParsingMode(
  *     .1::get {name} is .1::get {age} years old
  * ```
  *
- * @param path path of the JSON file (with extension) to load
- * @return a dictionary or iterable representing the content of the JSON file located in [path]
+ * @param path path of the JSON file, with extension. Relative paths are resolved from the current file's location
+ * @return the content of the file, as a dictionary or collection
  * @throws IllegalArgumentException if the file does not exist or is not a valid JSON file
  * @permission [Permission.ProjectRead] to read JSON files located in the project directory
  * @permission [Permission.GlobalRead] to read JSON files located outside the project directory
@@ -331,12 +355,19 @@ fun json(
 }
 
 /**
- * Loads a CSV file and returns its content as a display-ready table.
- * @param path path of the CSV file (with extension) to show
- * @param mode mode to handle the content of each cell and header (plain or Markdown)
- * @param caption optional caption of the table. If set, the table will be numbered according to the current [numbering] format
- * @param referenceId optional ID for cross-referencing via [reference]
- * @return a table whose content is loaded from the file located in [path]
+ * Displays a table loaded from a CSV file. The first row of the file is the header.
+ *
+ * ```
+ * .csv {sales.csv} caption:{Sales in 2026}
+ * ```
+ *
+ * The resulting table is a regular table, so it can be manipulated via functions such as [tableSort].
+ *
+ * @param path path of the CSV file, with extension. Relative paths are resolved from the current file's location
+ * @param mode how cell content is read: `plain` displays it as is, `markdown` renders Markdown formatting such as `**bold**`
+ * @param caption caption of the table. If set, the table is numbered according to the current [numbering] format
+ * @param referenceId ID to cross-reference the table via [reference]
+ * @return the table
  * @permission [Permission.ProjectRead] to read CSV files located in the project directory
  * @permission [Permission.GlobalRead] to read CSV files located outside the project directory
  * @wiki table-from-csv
