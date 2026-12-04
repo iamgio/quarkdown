@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    testImplementation("org.apache.pdfbox:pdfbox:3.0.6")
+    testImplementation("org.apache.pdfbox:pdfbox:3.0.8")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     implementation(project(":quarkdown-core"))
     implementation(project(":quarkdown-html"))

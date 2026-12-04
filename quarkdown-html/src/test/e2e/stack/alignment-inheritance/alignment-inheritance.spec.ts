@@ -18,7 +18,8 @@ testMatrix("row without explicit alignment inherits the global alignment", ["pla
 
 testMatrix("explicit alignment overrides the inherited one", ["plain", "slides"], async (page) => {
     const row = page.locator(".stack.stack-row").nth(1);
-    await expect(row).toHaveCSS("justify-content", "flex-end");
+    // Chromium 159+ computes flex-end as its flow-end alias.
+    await expect(row).toHaveCSS("justify-content", /^(flex|flow)-end$/);
 
     const stackBox = (await row.boundingBox())!;
     const childBox = (await row.locator("p").boundingBox())!;

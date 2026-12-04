@@ -12,7 +12,7 @@ kotlin {
             implementation("org.eclipse.lsp4j:org.eclipse.lsp4j:1.0.0")
         }
         jvmTest.dependencies {
-            implementation("io.mockk:mockk:1.14.11")
+            implementation("io.mockk:mockk:1.14.13")
         }
     }
 }

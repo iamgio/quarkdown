@@ -11,5 +11,5 @@ dependencies {
     implementation(libs.ktor.server.sse)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.cio)
-    implementation("org.slf4j:slf4j-simple:2.0.19")
+    implementation("org.slf4j:slf4j-simple:2.0.20")
 }
