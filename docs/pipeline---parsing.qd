@@ -23,7 +23,7 @@ This is **bold** and _italic_ text.
 Output AST:
 
 - `AstRoot`
-  - `Heading(depth=1)`
+  - `Heading(depth=2)`
     - `Text("Title")`
   - `Paragraph`
     - `Text("This is ")`

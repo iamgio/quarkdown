@@ -1,7 +1,7 @@
 .docname {Code caption}
 .include {docs}
 
-Quarkdown introduces code captions, which you can set by adding a caption directly in the code block declaration. Place the caption after the language identifier, wrapped in double quotes, single quotes, or parentheses. This syntax is the same as the image *title* attribute and [table captions](table-caption.qd).
+To add a caption to a code block, write it on the opening fence, after the language, wrapped in double quotes, single quotes, or parentheses, like the caption of [figures](figure.qd) and [tables](table-caption.qd).
 
 .examplemirror
     ```python "Fibonacci function"
@@ -27,4 +27,4 @@ Equivalently, via the [`.code`](code.qd) function:
 
 ## Numbering
 
-You can also **number** code blocks, to display a sequential number alongside the caption. See [Numbering](numbering.qd) for more information.
+Code blocks can also be **numbered**, displaying a number alongside the caption. See [*Numbering*](numbering.qd).

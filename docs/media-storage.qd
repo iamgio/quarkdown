@@ -1,13 +1,13 @@
 .docname {Media storage}
 .include {docs}
 
-**Media storage** is a feature that ensures all required files are present in the output directory when you export a Quarkdown project.
+**Media storage** copies the images and fonts your document uses into the output directory, so that the output works on its own.
 
 Here is what it does:
 
-1. Keeps track of external files (*media*) referenced in a Quarkdown document through **image** and **reference image** nodes
-2. Copies each media file to the `media` directory inside the output directory
-3. Updates the image nodes to point their source path to the newly created file
+1. Collects the files (*media*) used by the document: images and [font](font-configuration.qd) files.
+2. Copies each one to the `media` directory inside the output directory.
+3. Updates the paths in the output to point to the copies.
 
 > Source:
 > ```markdown
@@ -18,24 +18,21 @@ Here is what it does:
 > <img src="media/my-img@HASH.png" alt="Image" />
 > ```
 
-Media storage is enabled by default. You can turn it off via the `--no-media-storage` flag.
+Other local files, such as a PDF linked via `[Download](report.pdf)`, are not copied: to publish them along with the output, use [static assets](html-static-assets.qd).
+
+Media storage is enabled by default. You can turn it off via the `--no-media-storage` option.
 
 ## Why
 
-Take HTML as an example: images from remote URLs load effortlessly, while *local* ones (e.g., `../my-img.png`) require the image file to be present on the server at the exact same location.
+Take HTML as an example: images from the web load from anywhere, while local images, such as `../my-img.png`, are looked up relative to the HTML file.
 
-Imagine writing a Quarkdown document, typing `![Image](my-img.png)`, with `my-img.png` located in the same directory as your Quarkdown source. You would expect it to work, but as soon as you compile the project and open your HTML artifact, you notice the browser cannot find the file simply because it is not there.
+Imagine writing `![Image](my-img.png)`, with `my-img.png` next to your source file. Without media storage, the browser would look for it next to the HTML output, where it does not exist, and the image would be missing.
 
-Thanks to the media storage system, all media files are carried around with your output.
+Thanks to media storage, eligible local images and fonts are copied along with your output, so you can move or publish it without breaking them.
 
 ## Options
 
-The storage can handle **both local and remote files**. The rules that determine which types are allowed in the storage are set by the active renderer.
-
-- When rendering to HTML, storage is enabled for local files only.
-- On the other hand, LaTeX (which is not yet supported but might be in the future) also requires remote media to be downloaded locally.
-
-Overriding these rules is supported, although currently unavailable via CLI.
+Which files are copied depends on the output format. In HTML output, only local files are copied, while images from the web are loaded by the browser as usual.
 
 ## Opting out
 
@@ -43,7 +40,7 @@ Some images should not be copied to the media directory, for example [HTML stati
 
 - Paths starting with the [`@` passthrough prefix](html-static-assets.qd#referencing-static-assets) are excluded from media storage automatically, since they are meant to reference files that are already present in the output.
 
-- The [`.image`](primitives.qd#images) primitive function accepts a `mediastorage` parameter that lets you disable media storage for individual images:
+- The [`.image`](primitives.qd) function accepts a `mediastorage` parameter that turns media storage off for individual images:
 
   ```markdown
   .image {logo.png} label:{Logo} mediastorage:{no}

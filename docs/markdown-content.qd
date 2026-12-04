@@ -1,14 +1,13 @@
 .docname {Markdown content}
 .include {docs}
 
-Many functions accept rich Quarkdown content as their argument.
+Many functions accept Markdown content as an argument, such as the body of a [box](box.qd) or its title. There are two kinds of content: *block* and *inline*.
 
 ## Block content
 
-Body parameters usually accept *block content*, which refers to one or more *block* elements that Quarkdown supports. This includes paragraphs, headings, code blocks, quotes, [block function calls](syntax-of-a-function-call.qd#block-vs-inline-function-calls), and more.
-Inner *inline* elements are processed as well.
+Body arguments usually accept *block content*: one or more blocks, such as paragraphs, headings, code blocks, quotes, lists, and [block function calls](syntax-of-a-function-call.qd#block-vs-inline-function-calls).
 
-In other words, everything you can express with Quarkdown *outside* a function call will also work here.
+In other words, anything you can write in a document can also be written here.
 
 ```markdown
 .center
@@ -28,7 +27,7 @@ In other words, everything you can express with Quarkdown *outside* a function c
 
 ## Inline content
 
-*Inline content* strictly accepts inline data and ignores any block syntax. This includes plain text, strong (bold), emphasis (italics), code spans, links, images, [inline math](tex-formulae.qd), [inline function calls](syntax-of-a-function-call.qd#block-vs-inline-function-calls), and more.
+*Inline content* is text with formatting, without blocks: bold, italics, code spans, links, images, [inline math](tex-formulae.qd), [inline function calls](syntax-of-a-function-call.qd#block-vs-inline-function-calls), and more.
 
 ```markdown
 .box {My _box_ title}
@@ -36,7 +35,7 @@ In other words, everything you can express with Quarkdown *outside* a function c
 ```
 > See more: [`.box`](box.qd)
 
-Block syntax has no effect where inline content is required. In the following example, *# My box* is parsed as plain text, since headings are block elements.
+Block syntax has no effect in inline content. In the following example, `# My box` is displayed as text, since headings are blocks:
 
 ```markdown
 .box {# My box}

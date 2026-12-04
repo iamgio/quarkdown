@@ -1,7 +1,7 @@
 .docname {Emojis}
 .include {docs}
 
-Quarkdown documents support emojis through direct insertion or shortcode functions.
+You can add emojis to your document either by typing them directly, or by their name via the `.emoji` function.
 
 ## Direct insertion
 
@@ -13,18 +13,20 @@ You can insert emoji characters directly into your source code:
 
 ## Shortcode function
 
-You can use the `.emoji` .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Emoji/emoji.html} function with a shortcode:
+The `.emoji` .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Emoji/emoji.html} function inserts an emoji by its shortcode, without surrounding colons:
 
 .examplemirror
     Quarkdown's logo is not a planet .emoji {ringed-planet}  
     I love Quarkdown! .emoji {heart-eyes}
 
 > [!NOTE]
-> During compilation, the first call to `.emoji` in a document loads the entire emoji set, which may slightly increase compilation time. Subsequent calls are faster.
+> The first call to `.emoji` loads the entire emoji set, which may slightly increase compilation time. Subsequent calls are faster.
 
-For a complete list of supported shortcodes, refer to the [Emoji Cheat Sheet](https://quarkdown.com/tools/emoji/).
+For a complete list of shortcodes, see the [Emoji Cheat Sheet](https://quarkdown.com/tools/emoji/). If a shortcode does not exist, it is displayed as text, surrounded by colons.
 
-### Variants
+### Skin tones
+
+Skin tones are appended to the shortcode after `~`. Emojis with two people accept two tones, separated by a comma.
 
 | Type | Result | Code |
 |---|:---:|---|

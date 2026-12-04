@@ -1,22 +1,22 @@
 .docname {Table from CSV}
 .include {docs}
 
-The **`.csv {path} {mode?} {caption?}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Data/csv.html} function loads a table from a CSV file. The first row of the CSV file always serves as the header row.
+The **`.csv {path}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Data/csv.html} function displays a table loaded from a CSV file. The first row of the file is the header row.
 
 > [!NOTE]
-> The `path` parameter can be either a path relative to the main source file's location or an absolute path. Use a slash (`/`) as the path separator, regardless of the operating system.
+> The `path` parameter can be either absolute or relative to the location of the current file. Use a slash (`/`) as the path separator, regardless of the operating system.
 
 Tables loaded from CSV can also be manipulated. See [*Table manipulation*](table-manipulation.qd) for more information.
 
 .examplemirror
     .csv {assets/people.csv}
 
-You can also provide a caption.
+You can also provide a caption, and an ID for [cross-referencing](cross-references.qd) via `ref`.
 
 .examplemirror
     .csv {assets/people.csv} caption:{People data.}
 
-The `mode` parameter controls how the CSV file is parsed. It defaults to `plain`, which treats all cell content as plain text. If set to `markdown`, Quarkdown parses cell content as inline Quarkdown source code, allowing formatting, rich content, and inline function calls within the CSV.
+The `mode` parameter sets how cell content is read. By default, `plain` displays it as-is. With `markdown`, cells can contain formatting and function calls:
 
 ```markdown
 Name,  Favorite drink, Age *(as of 2026)*

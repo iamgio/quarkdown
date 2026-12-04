@@ -2,7 +2,7 @@
 .include {docs}
 .include {paper}
 
-The built-in .repolink {`paper`} {blob/main/quarkdown-libs/src/main/resources/paper} library is written in Quarkdown and adds support for typical elements of scientific papers in a LaTeX fashion.
+The built-in .repolink {`paper`} {blob/main/quarkdown-libs/src/main/resources/paper.qd?} library adds typical elements of scientific papers, in the style of LaTeX.
 
 The library features the following components:
 - Abstract
@@ -12,7 +12,7 @@ The library features the following components:
   - Theorems
   - Proofs
 
-> Note: The supported languages align with those supported by Quarkdown's core. See [*Built-in localization*](localization.qd#built-in-localization) for further information.
+> Note: Titles such as *Definition* are displayed in the [document language](localization.qd#built-in-localization), if supported.
 
 The first step is to [import](importing-external-libraries.qd) the library:
 
@@ -22,7 +22,7 @@ The first step is to [import](importing-external-libraries.qd) the library:
 
 ## Abstract
 
-**`.abstract`** generates the layout for a titled *abstract* block. Its content goes in the block argument.
+**`.abstract`** displays an *abstract*, the summary at the beginning of a paper, with its title. Its content goes in the body argument.
 
 .exampleoutput {![Abstract](paper-library/abstract.png)}
     .abstract
@@ -31,7 +31,7 @@ The first step is to [import](importing-external-libraries.qd) the library:
 
     This is not part of the abstract, instead.
 
-The alignment of the title defaults to center and can be changed via `.abstractalignment {start|center|end}`.
+The title is centered by default. To align it differently, call `.abstractalignment` with `start`, `center`, or `end`.
 
 .exampleoutput {![Abstract with start-aligned title](paper-library/abstract-start-aligned.png)}
     .abstractalignment {start}
@@ -48,7 +48,7 @@ You can create any of the following blocks:
 - Theorem via **`.theorem`**
 - Proof via **`.proof`**
 
-All the mentioned functions take one block argument that defines the content.
+Each function takes the content of the block as its body argument.
 
 .exampleoutput {![Definition](paper-library/definition.png)}
     .definition
@@ -64,7 +64,7 @@ The default title suffix is `.` (dot) and can be customized via `.paperblocksuff
 
 ### Numbering
 
-Defining a [numbering format](numbering.qd) causes the blocks of that type to be numbered. The format names are plural: `definitions`, `lemmas`, `theorems`, `proofs`.
+Blocks are numbered if a [numbering format](numbering.qd) is set for their kind, named in the plural: `definitions`, `lemmas`, `theorems`, `proofs`.
 
 .exampleoutput {!(600)[Numbered blocks](paper-library/numbered-blocks.png)}
     .numbering

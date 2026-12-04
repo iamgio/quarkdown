@@ -1,7 +1,8 @@
 .docname {None}
 .include {docs}
 
-*None* is a special value that represents nothing or emptiness (similar to `null` in many programming languages). Functions can return it, and it also serves as a placeholder for [optional parameters](declaring-functions.qd#optional-parameters).
+*None* is a special value that represents the absence of a value, similar to `null` in many programming languages.
+Some functions return it when they have no result, such as `.first` on an empty list, and it is the value of [optional parameters](declaring-functions.qd#optional-parameters) that were not passed.
 
 ## Operations
 
@@ -15,9 +16,11 @@
 
 ## Passing None to functions
 
-Native functions from the stdlib, written in Kotlin, often accept nullable parameters. When such a parameter is passed `None`, the function treats it as if it were `null`, which often means that the parameter is considered absent.
+Passing `none` to an optional parameter that accepts it, such as an optional color, is the same as not passing that argument at all.
+A required parameter still needs an argument, even if it accepts `none`: in that case, `none` can be the argument.
+Some optional parameters do not accept `none`, and raise an error instead: check the function's documentation.
 
-This is particularly useful when a value is stored in a variable that might or might not be `None`, and you want to forward it to a function without checking first.
+This is useful when a value might or might not be `none`, such as an optional parameter of your own function, and you want to pass it on without checking first:
 
 .examplemirror
     .function {highlight} 

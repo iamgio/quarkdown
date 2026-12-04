@@ -3,7 +3,7 @@
 
 The built-in .repolink {`docs`} {blob/main/quarkdown-libs/src/main/resources/docs.qd} library is written in Quarkdown and provides the standard structure for a [`docs` document](document-types.qd#docs-docs), with sidebars, navigation, and a table of contents.
 
-This library is the recommended way to set up a documentation project, and it is what this wiki uses. It wraps the raw `.doctype {docs}` setup into a simple, customizable include.
+It is the recommended way to set up a documentation project, and it is what this wiki uses. It takes care of the whole layout, so each page only needs its content.
 
 > Note: When creating a project via [`quarkdown create`](cli-project-creator.qd), the generated project is already set up to use the `docs` library.
 
@@ -17,7 +17,7 @@ The first step is to [import](importing-external-libraries.qd) the library:
 
 ## Project structure
 
-A project that uses the `docs` library is expected to have a similar structure:
+A project that uses the `docs` library has the following structure:
 
 .filetree
     - **_setup.qd**
@@ -28,9 +28,9 @@ A project that uses the `docs` library is expected to have a similar structure:
     - ...
 
 - **`_setup.qd`**, containing shared configuration such as [themes](themes.qd), [fonts](font-configuration.qd), custom [functions](declaring-functions.qd) and [variables](variables.qd). This file is included automatically by the library.
-- **`_nav.qd`** containing the navigation links that populate the page list sidebar. This file is included automatically by the library.
-- **`main.qd`**, the home page of the documentation, and entry point of the compilation.
-- Each other `.qd` file is a [subdocument](subdocuments.qd), and should include the library at the top:
+- **`_nav.qd`**, containing the links of the page list sidebar. This file is included automatically by the library.
+- **`main.qd`**, the home page of the documentation, which is the file to compile.
+- Each page, or [subdocument](subdocuments.qd), must include the library at the top. Files that are [included](including-other-quarkdown-files.qd) into a page, rather than being pages themselves, do not need it:
 
   ```markdown
   .docname {My page}
@@ -101,4 +101,4 @@ You can swap or change these positions by overriding two variables in your `_set
 
 ## Orphan pages
 
-Note that, by design, Quarkdown does not compile orphan source files. In order to be compiled as a [subdocument](subdocuments.qd), a source file must be referenced by another file, be it in `_nav.qd` or in the content of another page.
+Besides `main.qd`, Quarkdown only compiles the pages that are linked from somewhere. A page that no other file links to, either in `_nav.qd` or in another page, is not part of the output.

@@ -1,20 +1,26 @@
 .docname {Range}
 .include {docs}
 
-The syntax for defining a range is **`a..b`**, where `a` and `b` are non-negative integers, for example `2..10`.
+A range is a sequence of consecutive integers, written as **`a..b`**, such as `2..10`. Both ends are included.
+It is used, for instance, to iterate a number of times via [`.foreach`](loops.qd), or to select lines of a file via [`.read`](file-text-content.qd).
 
-You can omit either `a` or `b`, in which case the range becomes *open*.
-
-Depending on the number of delimiters provided, a range can be classified as:
+Either end can be omitted, making the range *open* on that side:
 
 - Closed range: `a..b`
 - Open on the left end: `..b`
 - Open on the right end: `a..`
 - Open on both ends: `..`
 
-The behavior of open ranges is not universally defined. Each function that accepts a range defines its own behavior. See [`.read`](file-text-content.qd) as an example, whose strategy is common for slicing operations across the standard library.
+What an open range means depends on the function it is passed to. Most commonly, as in [`.read`](file-text-content.qd), an open end means *from the beginning* or *until the end*.
 
-The `..` operator is syntactic sugar for the **`.range {from} {to}`** function, with the difference that the operator accepts only literal values. When the ends of the range need to be evaluated dynamically, such as through a mathematical operation, `.range` is the appropriate choice.
+The `..` syntax only accepts non-negative integers written directly, such as `2..10`. When an end is negative or computed, such as by a calculation or a variable, use the **`.range from:{a} to:{b}`** function instead:
+
+```markdown
+.foreach {.range from:{1} to:{.count}}
+    ...
+```
+
+The following examples read different lines of the same file:
 
 .examplemirror
     .code

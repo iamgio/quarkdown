@@ -1,16 +1,16 @@
 .docname {TeX macros}
 .include {docs}
 
-When writing [TeX formulae](tex-formulae.qd), you may want to use custom macros.
+A macro is a custom TeX command, which saves you from repeating long expressions in [TeX formulae](tex-formulae.qd).
 
-The **`.texmacro {name} {content}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Document/texmacro.html} function defines a new macro that can be used in equations.
+The **`.texmacro {name} {content}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Document/texmacro.html} function defines a macro, which can then be used in any equation of the document. The name includes the leading backslash.
 
 .examplemirror
     .texmacro {\gradient} {\nabla}
 
     $ \gradient f $
 
-As with every Quarkdown function, you can use the last argument as a [*block argument*](syntax-of-a-function-call.qd#block-vs-inline-function-calls).
+The content can also be written as a [body argument](syntax-of-a-function-call.qd#the-body-argument):
 
 .example
     ```text
@@ -20,7 +20,7 @@ As with every Quarkdown function, you can use the last argument as a [*block arg
 
 ## Parameters
 
-Macros can feature a variable number of parameters, which are referenced inside the macro content as `#1`, `#2`, and so on.
+Macros can accept arguments, which are referenced in the content as `#1`, `#2`, and so on.
 
 .examplemirror
     .texmacro {\sumlim}
@@ -30,7 +30,7 @@ Macros can feature a variable number of parameters, which are referenced inside 
 
 ## Composing
 
-You can define multiple macros and combine them, as you would do in LaTeX:
+As in LaTeX, macros can be combined:
 
 .examplemirror
     .texmacro {\hello}
@@ -41,7 +41,7 @@ You can define multiple macros and combine them, as you would do in LaTeX:
 
     $ \highlight{\hello} $
 
-You can also compose them on top of other macros:
+A macro can also use other macros in its content:
 
 .examplemirror
     .texmacro {\hello}

@@ -1,11 +1,11 @@
 .docname {Environment}
 .include {docs}
 
-Quarkdown can read environment variables from the host system at compile time, allowing documents to adapt their content based on the environment they are compiled in.
+Quarkdown can read the environment variables of the system that compiles the document, so that the document can adapt to it. For instance, a variable set by your build pipeline can include a version number in the document.
 
 ## Reading an environment variable
 
-**`.env {name}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Process/env.html} returns the value of the environment variable with the given name, or `none` if it is not set.
+**`.env {name}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Process/env.html} returns the value of the environment variable with the given name, or [`none`](none.qd) if it is not set.
 
 .examplemirror
     This page was compiled with .env {SHELL} as the default shell.
@@ -16,7 +16,7 @@ Quarkdown can read environment variables from the host system at compile time, a
 
 ## Permissions
 
-Reading environment variables requires the `process` [permission](cli-compiler.qd#permissions).
+Reading environment variables requires the `process` [permission](cli-compiler.qd#permissions), which is not granted by default, since variables may contain sensitive information:
 
 ```shell
 quarkdown c main.qd --allow process

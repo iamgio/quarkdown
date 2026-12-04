@@ -1,7 +1,8 @@
 .docname {Figure}
 .include {docs}
 
-Quarkdown introduces the concept of **figure**, which is missing in base Markdown. A figure wraps an image and centers it horizontally. When a paragraph contains only a single image (in other words, the image is isolated from other content), Quarkdown automatically converts it into a figure.
+A **figure** is an image displayed as a standalone block, centered horizontally, with an optional caption. Base Markdown has no such concept.
+When an image is on its own, separated from other content by blank lines, Quarkdown automatically turns it into a figure. An image within text stays inline.
 
 .examplemirror
     Lorem ipsum dolor sit amet, consectetur adipiscing elit.
@@ -14,7 +15,7 @@ Quarkdown introduces the concept of **figure**, which is missing in base Markdow
 
 ## Caption
 
-If the image contains a *title* attribute (wrapped in double quotes, single quotes, or parentheses), Quarkdown displays it as a caption.
+If the image has a *title*, written after the URL and wrapped in double quotes, single quotes, or parentheses, it is displayed as the caption of the figure.
 
 .examplemirror
     ![Icon](assets/icon.svg "The Quarkdown icon.")

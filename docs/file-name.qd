@@ -1,10 +1,10 @@
 .docname {File name}
 .include {docs}
 
-The **`.filename {path} {extension?}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Data/filename.html} function returns the file name from a given file path. The optional `extension` boolean parameter controls whether the file extension is included in the result.
+The **`.filename {path}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Data/filename.html} function returns the name of a file, without its directory. Set `extension:{no}` to also remove the extension. The file must exist.
 
 > [!NOTE]
-> The `path` parameter can be either a path relative to the main source file's location or an absolute path. Use a slash (`/`) as the path separator, regardless of the operating system.
+> The `path` parameter can be either absolute or relative to the location of the current file. Use a slash (`/`) as the path separator, regardless of the operating system.
 
 .examplemirror
     .filename {assets/point.ts} extension:{no}

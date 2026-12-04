@@ -3,13 +3,13 @@
 
 Quarkdown supports **string localization** out of the box.
 
-The first step is to set the document language via [**`.doclang {locale}`**](document-metadata.qd). Call this function among the other document metadata functions (such as `.docname`, `.docauthor`, etc.).
+The first step is to set the document language via [**`.doclang {locale}`**](document-metadata.qd), typically next to the other document metadata functions, such as `.docname`.
 
-The `locale` value can be either a case-insensitive English full name (e.g., `English`, `Italian`, `French (Canada)`) or an IETF BCP 47 language tag (e.g., `en`, `it`, `fr-CA`).
+The `locale` value can be either an English name, such as `English`, `Italian`, or `French (Canada)`, or a language tag, such as `en`, `it`, or `fr-CA`. Both are case-insensitive.
 
 ## Built-in localization
 
-Quarkdown's built-in libraries expose localization tables that localize elements such as [quote types](quote-types.qd), [numbering](numbering.qd) captions, and [table of contents](table-of-contents.qd) title.
+Quarkdown translates the text of its own elements, such as [quote types](quote-types.qd), [numbering](numbering.qd) captions, and the [table of contents](table-of-contents.qd) title, to the document language.
 
 > Note: The currently supported locales are **Chinese, English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Ukrainian**.
 >
@@ -27,9 +27,10 @@ Quarkdown's built-in libraries expose localization tables that localize elements
 
 This works well for your own English document, but what if you are making a library for everyone to use? You would need to support multiple languages. This is where *localization tables* come in.
 
-The `.localization {name}` function defines a new **localization table** associated with a unique name. Its body parameter accepts a particular Markdown list that, in Quarkdown, is called a [*dictionary*](dictionary.qd).
+The `.localization {name}` function defines a **localization table** with a unique name. Its body is a [dictionary](dictionary.qd): a Markdown list with an item for each language you support, each containing `key: text` items.
+Languages are written as in `.doclang`, either as names or tags.
 
-This localization dictionary exposes key-value pairs for each locale that you intend to support. The locale names follow the same rules as those from `.doclang`, meaning they can be full names or tags. As long as `.doclang` is set, you can access the localized string via `.localize {table:key}`, in this case `.localize {mylib:theorem}`.
+As long as `.doclang` is set, `.localize {table:key}` retrieves the text in the document language. In this case, `.localize {mylib:theorem}`.
 
 .exampleoutput {**Theorem.** This is my theorem} prelude:{The previous function would now look like this:}
     .localization name:{mylib}
@@ -47,9 +48,9 @@ This localization dictionary exposes key-value pairs for each locale that you in
 
 If your locale is not yet supported by Quarkdown and you are unable to contribute to the project, you can still extend the built-in localization tables for your document.
 
-When calling `.localization {name}`, an additional **`merge:{yes}`** argument causes the localization table with the given name to be extended with the new user-provided one. Any conflicting entries will be replaced by the new ones.
+Passing **`merge:{yes}`** to `.localization` adds your entries to an existing table with the same name, replacing any duplicate keys.
 
-For instance, [typed boxes](box.qd) feature a localized title by default, such as *Warning* for a warning-typed box. If the document locale is not supported, the title will be missing. To extend the built-in localization with box titles in Canadian French, use the following approach:
+For instance, [boxes](box.qd) have a localized title by default, such as *Warning* for a warning box. If the document language is not supported, the title is missing. To add box titles in Canadian French to the built-in `std` table:
 
 ```yaml
 .localization {std} merge:{yes}
@@ -59,13 +60,13 @@ For instance, [typed boxes](box.qd) feature a localized title by default, such a
       ...
 ```
 
-After that, assuming Canadian French is set in `.doclang`, the new entries will be available to the `.box` function.
+After that, if `.doclang` is set to Canadian French, boxes display the new titles.
 
-Built-in table names and entries are listed in this page's [*Built-in localization*](#built-in-localization).
+The keys of the built-in tables are listed in their source files, linked in [*Built-in localization*](#built-in-localization).
 
 ## CJK locales
 
 When the document language is set to a CJK locale (Chinese, Japanese, Korean):
 
-- Default paragraph spacing and indentation are affected.
-- Soft line breaks within paragraphs render with no space between lines.
+- Paragraphs are indented by default, with no extra space between them.
+- Line breaks within a paragraph do not add a space, as is customary in these languages.

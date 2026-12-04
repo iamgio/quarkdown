@@ -1,17 +1,17 @@
 .docname {Quotation source}
 .include {docs}
 
-Quarkdown allows a blockquote to have a citation source.
+A blockquote can display its source, such as the author of a quotation.
 
-In general, if the quote ends with a single-item unordered list, that list item is set as the citation source. You can specify the source using any of the supported unordered list bullets: `-`, `*`, `+`, although using `-` is recommended.
+If the quote ends with a list of a single item, that item is displayed as the source. Any list bullet works, `-`, `*`, or `+`, but `-` is recommended.
 
 .examplemirror
     > To be, or not to be, that is the question.
     > - William Shakespeare
 
-The layout and aesthetics are handled by the current layout theme.
+The style of the source depends on the layout theme.
 
-The source may contain inline content, including function calls.
+The source can contain formatting and function calls.
 
 .examplemirror
     > Failure's not an option. It's just a step.

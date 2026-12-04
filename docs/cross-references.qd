@@ -1,14 +1,15 @@
 .docname {Cross references}
 .include {docs}
 
-In typesetting, cross-references are references to other parts of the document, such as figures, tables, sections, and equations.
+A cross-reference points to another part of the document, such as a section, figure, table, or equation, and is displayed as its label and number, such as *Figure 1.2*.
+Unlike a hardcoded *Figure 1.2*, it stays correct as the document changes.
 
-In Quarkdown, you create a cross-reference using the **`.ref {id}`** function, where `id` is the cross-reference ID of the target element. The function can appear either before or after the target element.
+To create one, first assign an ID to the target element, usually via the `{#id}` syntax. Where to write it depends on the element, as the following sections show.
+Then, reference it via the **`.ref {id}`** function, anywhere in the document, before or after the element.
+If no element has the given ID, `[???]` is displayed.
 
-> Note: Cross-referencing works best when elements are numbered, and you have set a supported document language.
-> See [Numbering](numbering.qd) and [Localization](localization.qd) for details.
-
-You typically set the ID using the `{#id}` syntax. The exact location depends on the element type, as the following sections explain.
+> Note: The target element must be [numbered](numbering.qd) to display a number,
+> and its label, such as *Figure*, is displayed in the [document language](localization.qd), if supported.
 
 ### Sections
 
@@ -17,7 +18,7 @@ You typically set the ID using the `{#id}` syntax. The exact location depends on
 
     ## Getting started {#getting-started}
 
-> Tip: In HTML rendering, the reference ID of headings also becomes the HTML `id` attribute, which makes them suitable for linking.
+> Tip: In HTML output, the ID of a heading is also its anchor, so you can link to it via `[text](#getting-started)`.
 
 
 ### Figures

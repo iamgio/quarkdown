@@ -1,9 +1,11 @@
 .docname {Book cover}
 .include {docs}
 
-A common pattern for [paged documents](document-types.qd) is a full-bleed cover page, where an image spans the entire first page. This is achieved by combining:
-- [`.pageformat`](page-format.qd) to remove margins on the first page;
+Books and reports often start with a cover page, where an image fills the entire first page. In [`paged` documents](document-types.qd), this is achieved by combining:
+- [`.pageformat`](page-format.qd) with `pages:{..1}` to remove the margins of the first page only;
 - [`.container`](container.qd) to hold a full-width image.
+
+The following heading then starts on the second page.
 
 .exampleoutput {!(500)[Book cover](book-cover/result.png)}
     .doctype {paged}
