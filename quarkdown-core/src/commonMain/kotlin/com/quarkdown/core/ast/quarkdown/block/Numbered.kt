@@ -3,11 +3,11 @@ package com.quarkdown.core.ast.quarkdown.block
 import com.quarkdown.core.ast.NestableNode
 import com.quarkdown.core.ast.Node
 import com.quarkdown.core.ast.attributes.error.ErrorCapableNode
+import com.quarkdown.core.ast.attributes.error.NodeError
 import com.quarkdown.core.ast.attributes.location.LocationTrackableNode
 import com.quarkdown.core.ast.attributes.location.SectionLocation
 import com.quarkdown.core.ast.quarkdown.reference.CrossReferenceableNode
 import com.quarkdown.core.document.numbering.DocumentNumbering
-import com.quarkdown.core.pipeline.error.PipelineErrorHandler
 import com.quarkdown.core.visitor.node.NodeVisitor
 
 /**
@@ -43,7 +43,7 @@ class Numbered(
     CrossReferenceableNode {
     override var children: List<Node> = emptyList()
 
-    override var error: Pair<Throwable, PipelineErrorHandler>? = null
+    override var error: NodeError? = null
 
     override fun <T> acceptOnSuccess(visitor: NodeVisitor<T>): T = visitor.visit(this)
 }

@@ -6,6 +6,7 @@ import com.quarkdown.core.ast.NestableNode
 import com.quarkdown.core.ast.Node
 import com.quarkdown.core.ast.base.block.Code
 import com.quarkdown.core.ast.base.block.Paragraph
+import com.quarkdown.core.ast.base.inline.CriticalContent
 import com.quarkdown.core.ast.dsl.buildBlocks
 import com.quarkdown.core.ast.dsl.buildInline
 import com.quarkdown.core.document.size.Size
@@ -100,12 +101,15 @@ class Box(
          * @param message error message to display
          * @param title additional error title
          * @param sourceText optional source code snippet to display
+         * @param stackTrace where the snippet was written, such as `/docs/main.qd:3:1`, followed by the function calls
+         *                   it was expanded from, innermost first
          * @return a box containing the error message
          */
         fun error(
             message: InlineContent,
             title: String? = null,
             sourceText: CharSequence?,
+            stackTrace: List<String> = emptyList(),
         ): Box {
             val content =
                 buildBlocks {
@@ -116,6 +120,16 @@ class Box(
                             language = null,
                             highlight = false,
                             showLineNumbers = false,
+                        )
+                    }
+                    if (stackTrace.isNotEmpty()) {
+                        +Paragraph(
+                            buildInline {
+                                stackTrace.forEachIndexed { index, position ->
+                                    if (index > 0) lineBreak()
+                                    +CriticalContent("at $position")
+                                }
+                            },
                         )
                     }
                 }

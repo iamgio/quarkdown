@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+#### [Error positions](https://quarkdown.com/wiki/logging)
+
+Error boxes and stderr now show the stacktrace of the failing function call and their coordinates, as `path:line:column`.
+
 ### Fixed
 
 #### [LSP] Completions and warnings in chained function calls
