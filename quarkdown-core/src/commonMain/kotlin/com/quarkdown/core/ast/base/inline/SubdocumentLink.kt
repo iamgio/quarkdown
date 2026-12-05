@@ -1,12 +1,12 @@
 package com.quarkdown.core.ast.base.inline
 
 import com.quarkdown.amber.annotations.Diverge
+import com.quarkdown.core.ast.attributes.error.NodeError
 import com.quarkdown.core.ast.base.LinkNode
 import com.quarkdown.core.ast.base.TextNode
 import com.quarkdown.core.context.Context
 import com.quarkdown.core.context.MutableContext
 import com.quarkdown.core.document.sub.Subdocument
-import com.quarkdown.core.pipeline.error.PipelineErrorHandler
 import com.quarkdown.core.property.Property
 import com.quarkdown.core.visitor.node.NodeVisitor
 
@@ -26,7 +26,7 @@ class SubdocumentLink(
     override val fileSystem by link::fileSystem
     override val text by link::text
 
-    override var error: Pair<Throwable, PipelineErrorHandler>? = null
+    override var error: NodeError? = null
 
     override fun <T> acceptOnSuccess(visitor: NodeVisitor<T>) = visitor.visit(this)
 

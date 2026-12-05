@@ -3,6 +3,7 @@ package com.quarkdown.core.ast.base.inline
 import com.quarkdown.amber.annotations.Diverge
 import com.quarkdown.core.ast.InlineContent
 import com.quarkdown.core.ast.Node
+import com.quarkdown.core.ast.attributes.error.NodeError
 import com.quarkdown.core.ast.attributes.primitive.PrimitiveFunctionBackedNode
 import com.quarkdown.core.ast.attributes.reference.ReferenceNode
 import com.quarkdown.core.ast.attributes.style.NodeStyle
@@ -12,7 +13,6 @@ import com.quarkdown.core.ast.base.TextNode
 import com.quarkdown.core.ast.base.block.LinkDefinition
 import com.quarkdown.core.filesystem.FileSystem
 import com.quarkdown.core.function.dsl.functionCallArguments
-import com.quarkdown.core.pipeline.error.PipelineErrorHandler
 import com.quarkdown.core.util.stripAnchor
 import com.quarkdown.core.visitor.node.NodeVisitor
 
@@ -37,7 +37,7 @@ class Link(
     override val text: InlineContent
         get() = label
 
-    override var error: Pair<Throwable, PipelineErrorHandler>? = null
+    override var error: NodeError? = null
 
     override val isBackingCallBlock: Boolean
         get() = false

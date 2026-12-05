@@ -222,6 +222,6 @@ class SubdocumentRegistrationTest {
             1,
             noPermissionsContext.sharedSubdocumentsData.graph.vertices.size,
         )
-        assertIs<MissingPermissionException>(link.error?.first)
+        assertIs<MissingPermissionException>(link.error?.throwable)
     }
 }

@@ -61,4 +61,29 @@ class SourceLocationTest {
         )
         assertEquals(TokenCoordinates(1, 0), SourceLocation(crlf, 3, 5, expandedFrom = null).resolve().start)
     }
+
+    @Test
+    fun `stack trace of a location in a file`() {
+        val input = SourceInput.of(Source.File("/docs/main.qd", "ab\ncd"))
+        assertEquals(listOf("/docs/main.qd:2:2"), SourceLocation(input, 4, 5, expandedFrom = null).stackTrace())
+    }
+
+    @Test
+    fun `stack trace lists the function calls a location was expanded from`() {
+        val input = SourceInput.of(Source.File("/docs/main.qd", "ab\ncd"))
+        val call = SourceLocation(input, 0, 2, expandedFrom = null)
+        assertEquals(
+            listOf("/docs/main.qd:2:1", "/docs/main.qd:1:1"),
+            SourceLocation(input, 3, 5, expandedFrom = call).stackTrace(),
+        )
+    }
+
+    @Test
+    fun `stack trace skips text that is not in a file`() {
+        val file = SourceInput.of(Source.File("/docs/main.qd", "ab\ncd"))
+        val call = SourceLocation(file, 3, 5, expandedFrom = null)
+        val generated = SourceLocation(SourceInput.of("xyz"), 0, 1, expandedFrom = call)
+        assertEquals(listOf("/docs/main.qd:2:1"), generated.stackTrace())
+        assertEquals(emptyList(), SourceLocation(SourceInput.of("xyz"), 0, 1, expandedFrom = null).stackTrace())
+    }
 }
