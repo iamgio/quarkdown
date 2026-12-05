@@ -100,12 +100,15 @@ class Box(
          * @param message error message to display
          * @param title additional error title
          * @param sourceText optional source code snippet to display
+         * @param stackTrace where the snippet was written, such as `/docs/main.qd:3:1`, followed by the function calls
+         *                   it was expanded from, innermost first
          * @return a box containing the error message
          */
         fun error(
             message: InlineContent,
             title: String? = null,
             sourceText: CharSequence?,
+            stackTrace: List<String> = emptyList(),
         ): Box {
             val content =
                 buildBlocks {
@@ -116,6 +119,16 @@ class Box(
                             language = null,
                             highlight = false,
                             showLineNumbers = false,
+                        )
+                    }
+                    if (stackTrace.isNotEmpty()) {
+                        +Paragraph(
+                            buildInline {
+                                stackTrace.forEachIndexed { index, position ->
+                                    if (index > 0) lineBreak()
+                                    text("at $position")
+                                }
+                            },
                         )
                     }
                 }

@@ -34,6 +34,28 @@ data class SourceLocation(
         get() = input.text(start, endExclusive)
 
     /**
+     * Where the node was written, for people to read, as a stack trace: the position of the node,
+     * followed by the positions of the function calls whose expansion led to it, innermost first.
+     * Each position is `path:line:column`, with lines and columns starting from 1.
+     * Only places within files are listed: text that is not in a file, such as the result of an evaluated
+     * expression, has no position people can look up, so it is skipped in favor of the call that produced it.
+     * @return the positions, empty if neither this location nor any call it was expanded from lies in a file
+     */
+    fun stackTrace(): List<String> =
+        positionsInFiles()
+            .map { (file, coordinates) -> "${file.path}:${coordinates.line + 1}:${coordinates.column + 1}" }
+            .toList()
+
+    /**
+     * @return the file and the coordinates of the start of this location and of each call it was expanded from,
+     *         innermost first, skipping those that do not lie in a file
+     */
+    private fun positionsInFiles(): Sequence<Pair<Source.File, TokenCoordinates>> =
+        generateSequence(this) { it.expandedFrom }.mapNotNull { location ->
+            (location.source as? Source.File)?.let { it to it.coordinatesAt(location.start) }
+        }
+
+    /**
      * @return this location in a consumable form, with file, coordinates and text
      */
     fun resolve(): ResolvedSourceLocation =

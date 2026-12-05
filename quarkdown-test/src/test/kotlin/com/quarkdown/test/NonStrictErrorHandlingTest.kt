@@ -1,10 +1,13 @@
 package com.quarkdown.test
 
+import com.quarkdown.core.document.sub.Subdocument
 import com.quarkdown.core.pipeline.error.BasePipelineErrorHandler
 import com.quarkdown.test.util.execute
+import com.quarkdown.test.util.getSubdocumentResource
 import org.junit.jupiter.api.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -157,6 +160,79 @@ class NonStrictErrorHandlingTest {
     fun `source of a failing call in a chain`() {
         execute("x\n\n.column alignment:{x}::uppercase", errorHandler = BasePipelineErrorHandler()) {
             assertContains(it, "<pre><code class=\"no-highlight nohljsln\">.column alignment:{x}::uppercase</code></pre>")
+        }
+    }
+
+    @Test
+    fun `error box shows where the failing call was written`() {
+        execute("a\n\n.sum {a} {3}\n", sourcePath = "/docs/main.qd", errorHandler = BasePipelineErrorHandler()) {
+            assertContains(it, "<h4>Error: sum</h4>")
+            assertContains(it, "<pre><code class=\"no-highlight nohljsln\">.sum {a} {3}</code></pre><p>at /docs/main.qd:3:1</p>")
+        }
+    }
+
+    @Test
+    fun `error box of an unresolved function shows where it was written`() {
+        execute("a\n\n.nonexistent\n", sourcePath = "/docs/main.qd", errorHandler = BasePipelineErrorHandler()) {
+            assertContains(it, "at /docs/main.qd:3:1")
+        }
+    }
+
+    @Test
+    fun `error box of a call in a quote shows its position in the file`() {
+        execute("> a\n> .sum {a} {3}\n", sourcePath = "/docs/main.qd", errorHandler = BasePipelineErrorHandler()) {
+            assertContains(it, "at /docs/main.qd:2:3")
+        }
+    }
+
+    @Test
+    fun `error box of a call in a custom function lists the call it came from`() {
+        execute(
+            ".function {f}\n    .sum {a} {3}\n\n.f\n",
+            sourcePath = "/docs/main.qd",
+            errorHandler = BasePipelineErrorHandler(),
+        ) {
+            assertContains(it, "at /docs/main.qd:2:5<br />at /docs/main.qd:4:1")
+        }
+    }
+
+    @Test
+    fun `error box of a call in an included file shows its position in that file`() {
+        execute(".include {location/failing.qd}\n", sourcePath = "/docs/main.qd", errorHandler = BasePipelineErrorHandler()) {
+            assertContains(it, "<h4>Error: sum</h4>")
+            assertContains(it, Regex("at [^<]*location/failing\\.qd:3:1<br />at /docs/main\\.qd:1:1"))
+        }
+    }
+
+    @Test
+    fun `error box of a call in a file included as a subdocument shows its position in that file`() {
+        execute(
+            ".include {location/failing.qd} sandbox:{subdocument}\n",
+            sourcePath = "/docs/main.qd",
+            errorHandler = BasePipelineErrorHandler(),
+        ) {
+            assertContains(it, Regex("at [^<]*location/failing\\.qd:3:1<br />at /docs/main\\.qd:1:1"))
+        }
+    }
+
+    @Test
+    fun `error box in a linked subdocument shows its position in the subdocument`() {
+        val subdocument = Subdocument.Resource(name = "failing", path = "/docs/failing.qd", content = "Text\n\n.sum {a} {3}\n")
+        execute(
+            "",
+            sourcePath = "/docs/main.qd",
+            errorHandler = BasePipelineErrorHandler(),
+            subdocumentGraph = { it.addVertex(subdocument).addEdge(Subdocument.Root, subdocument) },
+            outputResourceHook = { group ->
+                assertContains(getSubdocumentResource(group, subdocument, this).content, "at /docs/failing.qd:3:1")
+            },
+        ) {}
+    }
+
+    @Test
+    fun `error box shows no position for a document that is not a file`() {
+        execute(".sum {a} {3}", errorHandler = BasePipelineErrorHandler()) {
+            assertFalse(it.contains("<p>at "))
         }
     }
 }

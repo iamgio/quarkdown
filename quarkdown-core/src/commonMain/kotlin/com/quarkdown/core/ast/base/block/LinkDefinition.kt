@@ -2,10 +2,10 @@ package com.quarkdown.core.ast.base.block
 
 import com.quarkdown.amber.annotations.Diverge
 import com.quarkdown.core.ast.InlineContent
+import com.quarkdown.core.ast.attributes.error.NodeError
 import com.quarkdown.core.ast.base.LinkNode
 import com.quarkdown.core.ast.base.TextNode
 import com.quarkdown.core.filesystem.FileSystem
-import com.quarkdown.core.pipeline.error.PipelineErrorHandler
 import com.quarkdown.core.visitor.node.NodeVisitor
 
 /**
@@ -22,7 +22,7 @@ class LinkDefinition(
     override val fileSystem: FileSystem? = null,
 ) : LinkNode,
     TextNode {
-    override var error: Pair<Throwable, PipelineErrorHandler>? = null
+    override var error: NodeError? = null
 
     override fun <T> acceptOnSuccess(visitor: NodeVisitor<T>) = visitor.visit(this)
 

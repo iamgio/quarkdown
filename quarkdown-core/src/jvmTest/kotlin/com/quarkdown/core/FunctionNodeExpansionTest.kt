@@ -96,9 +96,9 @@ class FunctionNodeExpansionTest {
 
         assertEquals(0, node.children.size)
         assertNotNull(node.error)
-        assertContains(node.error!!.first.message!!, "expansionSum(")
+        assertContains(node.error!!.throwable.message!!, "expansionSum(")
 
-        with(node.error!!.first.asNode(node.error!!.second)) {
+        with(node.error!!.throwable.asNode(node.error!!.handler)) {
             assertIs<Box>(this) // Error box
             assertEquals(Box.Type.ERROR, this.type)
             assertTrue("expansionSum(" in (this.children.first() as TextNode).text.toPlainText()) // Error message
