@@ -15,8 +15,8 @@ kotlin {
             implementation("co.touchlab:kermit:2.2.0")
             implementation("com.mohamedrejeb.ksoup:ksoup-entities:0.6.0")
             implementation(libs.kotlinx.serialization.json)
-            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
-            implementation("com.github.ajalt.colormath:colormath:3.7.0")
+            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0")
+            implementation("com.github.ajalt.colormath:colormath:3.7.1")
             implementation("com.quarkdown.bibliographer:bibliographer:0.5.1")
             implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.5.2")
         }

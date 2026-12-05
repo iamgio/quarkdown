@@ -13,7 +13,7 @@ plugins {
     id("quarkdown.multiplatform") apply false
     id("org.jetbrains.dokka") version "2.2.0"
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
-    id("io.github.ben-manes.versions") version "0.61.0"
+    id("io.github.ben-manes.versions") version "0.67.0"
     id("se.patrikerdes.use-latest-versions") version "0.2.19"
     application
 }
@@ -58,7 +58,7 @@ application {
 }
 
 ktlint {
-    version.set("1.7.1")
+    version.set("1.8.0")
 }
 
 // Dokka
@@ -509,7 +509,7 @@ tasks.named<CreateStartScripts>("startScripts") {
 }
 
 tasks.wrapper {
-    gradleVersion = "9.7.1"
+    gradleVersion = "9.9.3"
     distributionType = Wrapper.DistributionType.ALL
 }
 
@@ -539,6 +539,7 @@ allprojects {
             listOf(
                 "org.jetbrains.kotlin",
                 "org.jetbrains.dokka",
+                "org.jetbrains.kotlinx:kotlinx-io-core",
             )
     }
 }

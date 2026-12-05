@@ -4,7 +4,7 @@ plugins {
 }
 
 dependencies {
-    testImplementation("org.apache.pdfbox:pdfbox:3.0.6")
+    testImplementation("org.apache.pdfbox:pdfbox:3.0.8")
     implementation(project(":quarkdown-core"))
     implementation(project(":quarkdown-template"))
     implementation(project(":quarkdown-html"))
@@ -17,7 +17,7 @@ dependencies {
     implementation(project(":quarkdown-lsp"))
     implementation(project(":quarkdown-install-layout-navigator"))
     implementation(project(":quarkdown-package-manager"))
-    implementation("com.github.ajalt.clikt:clikt:5.1.0")
+    implementation("com.github.ajalt.clikt:clikt:5.2.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     implementation("io.methvin:directory-watcher:0.19.1")
 }

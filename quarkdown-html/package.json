@@ -18,9 +18,9 @@
     "@fontsource/lato": "^5.3.0",
     "@fontsource/noto-sans-mono": "^5.3.0",
     "@fontsource/source-sans-pro": "^5.3.0",
-    "@playwright/test": "^1.64.1",
+    "@playwright/test": "^1.65.2",
     "@types/katex": "^0.16.3",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.11",
     "bootstrap-icons": "^1.13.2",
     "esbuild": "^0.28.2",
     "happy-dom": "^21.0.4",
@@ -33,7 +33,7 @@
     "pagedjs": "^0.4.3",
     "reveal.js": "^6.0.2",
     "romans": "^3.1.0",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "esbuild": true,

@@ -1,10 +1,10 @@
 plugins {
     id("quarkdown.jvm")
-    id("gg.jte.gradle") version "3.2.4"
+    id("gg.jte.gradle") version "3.2.5"
 }
 
 dependencies {
-    implementation("gg.jte:jte:3.2.4")
+    implementation("gg.jte:jte:3.2.5")
 }
 
 // Production templates: precompile into class files and bundle them into this module's jar so

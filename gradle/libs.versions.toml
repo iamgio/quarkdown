@@ -1,9 +1,9 @@
 [versions]
 kotlin = "2.4.20"
-ksp = "2.3.12"
+ksp = "2.3.15"
 amber = "3.0.1"
-kotlinx-serialization = "1.11.0"
-ktor = "3.5.2"
+kotlinx-serialization = "1.13.0"
+ktor = "3.6.2"
 ktoml = "0.7.1"
 kotlin-semver = "3.1.0"
 
