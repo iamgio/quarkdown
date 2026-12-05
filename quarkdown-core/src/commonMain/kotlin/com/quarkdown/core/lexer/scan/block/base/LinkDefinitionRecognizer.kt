@@ -15,6 +15,7 @@ import com.quarkdown.core.lexer.scan.takeAngleDestination
 import com.quarkdown.core.lexer.scan.takeDelimitedTitle
 import com.quarkdown.core.lexer.scan.takePlainDestination
 import com.quarkdown.core.lexer.tokens.LinkDefinitionToken
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Recognizes a referenceable link definition.
@@ -29,7 +30,7 @@ object LinkDefinitionRecognizer : BlockRecognizer {
     override fun open(cursor: LineCursor): BlockMatch? {
         val line = cursor.current
         if (line.indent > MAX_BLOCK_INDENT || line.charAt(line.contentStart) != LABEL_BEGIN) return null
-        val scanner = Scanner(line.sourceOf(), index = line.contentStart)
+        val scanner = Scanner(line.input, index = line.contentStart)
         if (!scanner.take(LABEL_BEGIN)) return null
         val label = scanner.takeDefinitionLabel() ?: return null
         if (!scanner.take(DEFINITION_MARKER)) return null
@@ -73,7 +74,7 @@ private fun Scanner.takeDefinitionUrl(): String? =
  * A title needs at least one space, tab or line break before it.
  * @return the raw title including its delimiters, or `null` when there is none
  */
-private fun Scanner.takeDefinitionTitle(): String? =
+private fun Scanner.takeDefinitionTitle(): SourceInput? =
     attempt {
         if (takeSpacesAndOneBreak() == 0) return@attempt null
         takeDelimitedTitle()

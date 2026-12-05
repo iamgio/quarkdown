@@ -1,19 +1,29 @@
 package com.quarkdown.core.lexer.scan
 
+import com.quarkdown.core.source.SourceInput
+
 /**
- * A single line of a scanned source, with its indentation precomputed.
- * Lines are produced once per source by [Lines.of] and never re-sliced.
- * @param source the whole source the line belongs to
- * @param start index of the line's first character within [source]
- * @param end index just past the line's last character, line terminator excluded
- * @param nextStart index of the next line's first character, or [end] at the end of input
+ * A single line of a scanned input, with its indentation precomputed.
+ * Lines are produced once per input by [Lines.of] and never re-sliced.
+ *
+ * Positions are absolute positions in the input's source. A line is contiguous in the source:
+ * whatever precedes [start] on the same source line (such as a block quote marker) is not part of it.
+ * @param input the input the line belongs to
+ * @param start position of the line's first character
+ * @param end position just past the line's last character, line terminator excluded
+ * @param nextStart position of the next line's first character, or past the end of input for the last line
  */
 class Line(
-    private val source: CharSequence,
+    val input: SourceInput,
     val start: Int,
     val end: Int,
     val nextStart: Int,
 ) {
+    /**
+     * The whole text of the source, for reads within this line, which is contiguous in it.
+     */
+    private val source: String = input.source.text
+
     /**
      * Columns of leading whitespace, tabs expanded to [TAB_WIDTH] stops.
      */
@@ -103,19 +113,14 @@ class Line(
     }
 
     /**
-     * @param start index of the slice's first character
-     * @param end index just past the slice's last character
-     * @return the source slice, which may extend beyond this line
+     * @param start position of the slice's first character
+     * @param end position just past the slice's last character
+     * @return the readable text between the two positions, which may extend beyond this line
      */
     fun sourceSlice(
         start: Int,
         end: Int,
-    ): String = source.substring(start, end)
-
-    /**
-     * @return the whole source this line belongs to, for helpers that parse with absolute indices
-     */
-    fun sourceOf(): CharSequence = source
+    ): String = input.text(start, end)
 }
 
 /**
@@ -123,20 +128,25 @@ class Line(
  */
 object Lines {
     /**
-     * Splits a source into lines. The source is expected to have normalized line separators, so only
-     * `\n` terminates a line. A source ending with a newline produces no trailing empty line, and an
-     * empty source produces no lines.
-     * @param source text to split
-     * @return the lines of [source], in order
+     * Splits an input into lines. Only `\n` terminates a line. The input's virtual `\n` terminates its last line,
+     * so an input ending with a newline produces one final empty line, and an empty input produces one empty line.
+     *
+     * Block-lexed inputs may only have gaps at line starts (such as block quote markers):
+     * a line is always contiguous in the source.
+     * @param input input to split
+     * @return the lines of [input], in order
+     * @throws IllegalArgumentException if a line of [input] is not contiguous in its source
      */
-    fun of(source: CharSequence): List<Line> {
-        val lines = ArrayList<Line>(source.length / 32 + 1)
-        var start = 0
-        while (start < source.length) {
-            val terminator = source.indexOf('\n', start)
-            val end = if (terminator < 0) source.length else terminator
-            val nextStart = if (terminator < 0) source.length else terminator + 1
-            lines += Line(source, start, end, nextStart)
+    fun of(input: SourceInput): List<Line> {
+        val lines = ArrayList<Line>((input.end - input.start) / 32 + 1)
+        var start = input.start
+        while (start <= input.end) {
+            val terminator = input.indexOf('\n', start)
+            require(terminator == start || input.rangeAtOrBefore(start) == input.rangeAtOrBefore(terminator - 1)) {
+                "A line of a block-lexed input must be contiguous in its source"
+            }
+            val nextStart = input.next(terminator)
+            lines += Line(input, start, terminator, nextStart)
             start = nextStart
         }
         return lines

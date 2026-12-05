@@ -5,16 +5,17 @@ import com.quarkdown.core.lexer.scan.inline.InlineMatch
 import com.quarkdown.core.lexer.scan.inline.InlineRecognizer
 import com.quarkdown.core.lexer.scan.inline.inlineMatch
 import com.quarkdown.core.lexer.tokens.CommentToken
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Recognizes a comment anywhere in a line. It shares its scanner with the block comment recognizer.
  */
 object InlineCommentRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        val end = commentEndAt(source, index) ?: return null
-        return inlineMatch(source, index, end, ::CommentToken)
+        val end = commentEndAt(input, index) ?: return null
+        return inlineMatch(input, index, end, ::CommentToken)
     }
 }

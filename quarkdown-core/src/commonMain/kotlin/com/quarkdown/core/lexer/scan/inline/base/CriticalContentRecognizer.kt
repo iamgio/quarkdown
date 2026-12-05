@@ -4,6 +4,7 @@ import com.quarkdown.core.lexer.scan.inline.InlineMatch
 import com.quarkdown.core.lexer.scan.inline.InlineRecognizer
 import com.quarkdown.core.lexer.scan.inline.inlineMatch
 import com.quarkdown.core.lexer.tokens.CriticalContentToken
+import com.quarkdown.core.source.SourceInput
 
 private const val CRITICAL_CHARS = "&<>\"'"
 
@@ -13,11 +14,11 @@ private const val CRITICAL_CHARS = "&<>\"'"
  */
 object CriticalContentRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        val char = source.getOrNull(index) ?: return null
+        val char = input.charAt(index) ?: return null
         if (char !in CRITICAL_CHARS) return null
-        return inlineMatch(source, index, index + 1, ::CriticalContentToken)
+        return inlineMatch(input, index, input.next(index), ::CriticalContentToken)
     }
 }

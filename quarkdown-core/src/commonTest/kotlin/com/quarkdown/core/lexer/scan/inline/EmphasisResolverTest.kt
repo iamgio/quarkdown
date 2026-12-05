@@ -8,6 +8,7 @@ import com.quarkdown.core.lexer.tokens.PlainTextToken
 import com.quarkdown.core.lexer.tokens.StrikethroughToken
 import com.quarkdown.core.lexer.tokens.StrongEmphasisToken
 import com.quarkdown.core.lexer.tokens.StrongToken
+import com.quarkdown.core.source.SourceInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -16,7 +17,7 @@ class EmphasisResolverTest {
      * @return the nesting the lexer produced, as `em[...]`, `strong[...]`, `se[...]`, `del[...]` and `t`
      */
     private fun shape(source: String): String =
-        InlineScanLexer(source, listOf(DelimiterRunRecognizer, CriticalContentRecognizer), ::PlainTextToken)
+        InlineScanLexer(SourceInput.of(source), listOf(DelimiterRunRecognizer, CriticalContentRecognizer), ::PlainTextToken)
             .tokenize()
             .joinToString("") { it.shape() }
 

@@ -5,44 +5,41 @@ import com.quarkdown.core.lexer.Token
 import com.quarkdown.core.lexer.scan.Line
 import com.quarkdown.core.lexer.scan.LineCursor
 import com.quarkdown.core.lexer.scan.Lines
-import com.quarkdown.core.util.normalizeLineSeparators
+import com.quarkdown.core.source.SourceInput
 
 /**
  * A [Lexer] that scans block-level tokens line by line, trying each recognizer in order at every line start.
  *
- * The scanned text is the source followed by one newline, and scanning stops once a block has ended at or
- * past the source's own length. That trailing newline is what lets a construct whose terminator expects one
- * still close at the end of input, and it is why a source that already ends in a newline yields one final
+ * The input is read in place: lines are absolute in its source, and the gaps of the input (such as the markers
+ * of the block quote the input is the content of) are never read. Scanning stops once a block has ended at or
+ * past the input's end. The virtual newline the input ends with is what lets a construct whose terminator expects
+ * one still close at the end of input, and it is why an input that already ends in a newline yields one final
  * token for the empty line after it.
  *
- * @param source the content to be tokenized
+ * @param input the content to be tokenized
  * @param recognizers the recognizers to try, in descending order of priority
  */
 class BlockScanLexer(
-    source: CharSequence,
+    override val input: SourceInput,
     private val recognizers: List<BlockRecognizer>,
 ) : Lexer {
-    override val source: CharSequence = source.normalizeLineSeparators()
-
-    private val padded: CharSequence = "${this.source}\n"
-
-    private val paddedLines: List<Line> = Lines.of(padded)
+    private val lines: List<Line> = Lines.of(input)
 
     private val midLineRecognizers: List<BlockRecognizer> = recognizers.filterNot { it.isLineAnchored }
 
     override fun tokenize(): Sequence<Token> =
         sequence {
-            var position = 0
+            var position = input.start
             var lineIndex = 0
-            while (position < source.length && lineIndex < paddedLines.size) {
-                val resumesMidLine = position > paddedLines[lineIndex].start
+            while (position < input.end && lineIndex < lines.size) {
+                val resumesMidLine = position > lines[lineIndex].start
                 var probe = lineIndex
                 var match: BlockMatch? = null
-                while (probe < paddedLines.size) {
+                while (probe < lines.size) {
                     val midLine = resumesMidLine && probe == lineIndex
-                    val lines = if (midLine) resumedLines(lineIndex, position) else paddedLines
+                    val candidateLines = if (midLine) resumedLines(lineIndex, position) else lines
                     val candidates = if (midLine) midLineRecognizers else recognizers
-                    val cursor = LineCursor(lines, probe)
+                    val cursor = LineCursor(candidateLines, probe)
                     match = candidates.firstNotNullOfOrNull { it.open(cursor) }
                     if (match != null) break
                     probe++
@@ -52,7 +49,7 @@ class BlockScanLexer(
                 if (found.scanEnd <= position) break
                 position = found.scanEnd
                 val lastLineIndex = probe + found.lineCount - 1
-                lineIndex = if (position < paddedLines[lastLineIndex].end) lastLineIndex else lastLineIndex + 1
+                lineIndex = if (position < lines[lastLineIndex].end) lastLineIndex else lastLineIndex + 1
             }
         }
 
@@ -66,8 +63,8 @@ class BlockScanLexer(
         lineIndex: Int,
         position: Int,
     ): List<Line> {
-        val line = paddedLines[lineIndex]
-        return ResumedLines(paddedLines, lineIndex, Line(padded, position, line.end, line.nextStart))
+        val line = lines[lineIndex]
+        return ResumedLines(lines, lineIndex, Line(input, position, line.end, line.nextStart))
     }
 }
 

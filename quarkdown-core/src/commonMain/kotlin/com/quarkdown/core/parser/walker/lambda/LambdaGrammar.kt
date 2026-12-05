@@ -11,15 +11,26 @@ import com.github.h0tk3y.betterParse.lexer.regexToken
 import com.github.h0tk3y.betterParse.lexer.token
 import com.quarkdown.core.function.value.data.LambdaParameter
 import com.quarkdown.core.lexer.scan.Matchers.unescapedMatch
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Parsed result of a lambda expression.
  * @param parameters named parameters of the lambda, empty if no header is present
- * @param body the body content of the lambda
+ * @param body the body content of the lambda, read in place from the parsed input
  */
 data class ParsedLambda(
     val parameters: List<LambdaParameter>,
-    val body: String,
+    val body: SourceInput,
+)
+
+/**
+ * What [LambdaGrammar] recognizes: the syntax of the header, and where the body is.
+ * @param parameters named parameters of the lambda
+ * @param body offsets of the body within the parsed text, before trimming, or `null` if the lambda has no body
+ */
+internal class LambdaHeader(
+    val parameters: List<LambdaParameter>,
+    val body: IntRange?,
 )
 
 /**
@@ -40,7 +51,7 @@ data class ParsedLambda(
  *
  * @see ParsedLambda
  */
-class LambdaGrammar : Grammar<ParsedLambda>() {
+internal class LambdaGrammar : Grammar<LambdaHeader>() {
     private companion object {
         /**
          * Suffix character that marks a lambda parameter as optional.
@@ -115,6 +126,6 @@ class LambdaGrammar : Grammar<ParsedLambda>() {
                 -optional(whitespace) and parameterParser,
             ) and -delimiter and optional(body)
         ) map { (params, body) ->
-            ParsedLambda(params, body?.text?.trimStart().orEmpty())
+            LambdaHeader(params, body?.let { it.offset until it.offset + it.length })
         }
 }

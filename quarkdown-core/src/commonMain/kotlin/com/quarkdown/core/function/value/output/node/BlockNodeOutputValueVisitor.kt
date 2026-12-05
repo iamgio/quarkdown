@@ -16,6 +16,7 @@ import com.quarkdown.core.function.value.NumberValue
 import com.quarkdown.core.function.value.ObjectValue
 import com.quarkdown.core.function.value.StringValue
 import com.quarkdown.core.function.value.factory.ValueFactory
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Producer of block nodes from function output values.
@@ -56,7 +57,7 @@ class BlockNodeOutputValueVisitor(
 
     // Raw Markdown code is parsed as blocks.
     override fun parseRaw(
-        raw: String,
+        raw: SourceInput,
         context: Context?,
     ) = ValueFactory.blockMarkdown(raw, context ?: this.context).asNodeValue()
 }

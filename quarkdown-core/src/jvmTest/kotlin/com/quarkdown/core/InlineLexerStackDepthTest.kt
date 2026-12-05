@@ -1,5 +1,6 @@
 package com.quarkdown.core
 
+import com.quarkdown.core.flavor.newInlineLexer
 import com.quarkdown.core.flavor.quarkdown.QuarkdownFlavor
 import com.quarkdown.core.lexer.Token
 import kotlin.test.Test

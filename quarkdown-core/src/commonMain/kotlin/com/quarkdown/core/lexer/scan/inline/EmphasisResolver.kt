@@ -6,6 +6,7 @@ import com.quarkdown.core.lexer.tokens.EmphasisToken
 import com.quarkdown.core.lexer.tokens.StrikethroughToken
 import com.quarkdown.core.lexer.tokens.StrongEmphasisToken
 import com.quarkdown.core.lexer.tokens.StrongToken
+import com.quarkdown.core.source.SourceInput
 
 private const val STRONG_LENGTH = 2
 
@@ -32,11 +33,11 @@ private val DelimiterRun.openersBottomKey: Int
 /**
  * Resolves the pieces of an inline scan's first pass into tokens, pairing delimiter runs into nested
  * emphasis tokens per CommonMark 0.31.2 "Process emphasis" and turning everything left over into plain text.
- * @param source the padded source the pieces index into
+ * @param input the input the pieces index into, by absolute position
  * @param fill constructor of the plain text token, or `null` to drop unclaimed spans
  */
 internal class EmphasisResolver(
-    private val source: CharSequence,
+    private val input: SourceInput,
     private val fill: ((TokenData) -> Token)?,
 ) {
     private var head: PieceNode? = null
@@ -122,7 +123,7 @@ internal class EmphasisResolver(
         opener.length -= use
         closer.start += use
         closer.length -= use
-        val data = TokenData(source.substring(openDelimiterStart, closeDelimiterEnd), openDelimiterStart until closeDelimiterEnd)
+        val data = TokenData(input.text(openDelimiterStart, closeDelimiterEnd), openDelimiterStart until closeDelimiterEnd, input)
         val token = emphasisToken(data, use, opener.char, contentStart, contentEnd, children)
         val inserted = PieceNode(InlinePiece.Finished(token))
         inserted.previous = openerNode
@@ -163,8 +164,8 @@ internal class EmphasisResolver(
         val collapses =
             onlyChild is StrongToken &&
                 onlyChild.data.position.first == contentStart &&
-                onlyChild.data.position.last == contentEnd - 1 &&
-                source[contentStart] == char
+                onlyChild.data.position.last == input.previous(contentEnd) &&
+                input[contentStart] == char
         return if (collapses) {
             StrongEmphasisToken(data, onlyChild.children)
         } else {
@@ -232,7 +233,7 @@ internal class EmphasisResolver(
 
             fun flushRaw() {
                 if (rawStart < 0) return
-                fill?.invoke(TokenData(source.substring(rawStart, rawEnd), rawStart until rawEnd))?.let { add(it) }
+                fill?.invoke(TokenData(input.text(rawStart, rawEnd), rawStart until rawEnd, input))?.let { add(it) }
                 rawStart = -1
             }
 

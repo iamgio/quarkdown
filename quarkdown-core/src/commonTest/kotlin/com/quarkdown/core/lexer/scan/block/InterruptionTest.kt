@@ -1,13 +1,13 @@
 package com.quarkdown.core.lexer.scan.block
 
 import com.quarkdown.core.lexer.scan.LineCursor
-import com.quarkdown.core.lexer.scan.Lines
+import com.quarkdown.core.lexer.scan.testLines
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class InterruptionTest {
-    private fun cursor(source: String) = LineCursor(Lines.of("$source\n"), 0)
+    private fun cursor(source: String) = LineCursor(testLines("$source\n"), 0)
 
     @Test
     fun `paragraph interruptions accept only the first ordered bullet`() {

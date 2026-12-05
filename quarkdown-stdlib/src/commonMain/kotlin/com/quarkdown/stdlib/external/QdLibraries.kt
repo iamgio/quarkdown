@@ -1,6 +1,7 @@
 package com.quarkdown.stdlib.external
 
 import com.quarkdown.core.filesystem.FsEntry
+import com.quarkdown.core.source.Source
 
 private const val EXTENSION_FILTER = "qd"
 
@@ -23,7 +24,7 @@ object QdLibraries {
             .children()
             .asSequence()
             .filter { it.extension == EXTENSION_FILTER }
-            .map { QdLibraryExporter(it.nameWithoutExtension) { it.readText() } }
+            .map { QdLibraryExporter(it.nameWithoutExtension) { Source.File(it.fullPath, it.readText()) } }
             .toSet()
     }
 }

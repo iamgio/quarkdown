@@ -1,7 +1,7 @@
 package com.quarkdown.core.lexer.scan.block.quarkdown
 
 import com.quarkdown.core.lexer.scan.LineCursor
-import com.quarkdown.core.lexer.scan.Lines
+import com.quarkdown.core.lexer.scan.testLines
 import com.quarkdown.core.lexer.tokens.MultilineMathToken
 import com.quarkdown.core.lexer.tokens.OnelineMathToken
 import kotlin.test.Test
@@ -11,11 +11,11 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class MathRecognizerTest {
-    private fun line(text: String) = Lines.of("$text\n").first()
+    private fun line(text: String) = testLines("$text\n").first()
 
-    private fun oneline(source: String) = OnelineMathRecognizer.open(LineCursor(Lines.of(source), 0))?.token as OnelineMathToken?
+    private fun oneline(source: String) = OnelineMathRecognizer.open(LineCursor(testLines(source), 0))?.token as OnelineMathToken?
 
-    private fun multiline(source: String) = MultilineMathRecognizer.open(LineCursor(Lines.of(source), 0))?.token as MultilineMathToken?
+    private fun multiline(source: String) = MultilineMathRecognizer.open(LineCursor(testLines(source), 0))?.token as MultilineMathToken?
 
     @Test
     fun `reads one-line math and its custom id`() {

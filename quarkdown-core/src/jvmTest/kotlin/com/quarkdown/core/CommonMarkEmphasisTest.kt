@@ -7,6 +7,7 @@ import com.quarkdown.core.ast.base.inline.Strikethrough
 import com.quarkdown.core.ast.base.inline.Strong
 import com.quarkdown.core.ast.base.inline.StrongEmphasis
 import com.quarkdown.core.context.MutableContext
+import com.quarkdown.core.flavor.newInlineLexer
 import com.quarkdown.core.flavor.quarkdown.QuarkdownFlavor
 import kotlin.test.Test
 import kotlin.test.assertEquals

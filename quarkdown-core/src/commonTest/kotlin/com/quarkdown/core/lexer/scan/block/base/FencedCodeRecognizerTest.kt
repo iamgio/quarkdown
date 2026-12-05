@@ -1,7 +1,7 @@
 package com.quarkdown.core.lexer.scan.block.base
 
 import com.quarkdown.core.lexer.scan.LineCursor
-import com.quarkdown.core.lexer.scan.Lines
+import com.quarkdown.core.lexer.scan.testLines
 import com.quarkdown.core.lexer.tokens.FencesCodeToken
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,19 +10,19 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FencedCodeRecognizerTest {
-    private fun line(text: String) = Lines.of("$text\n").first()
+    private fun line(text: String) = testLines("$text\n").first()
 
-    private fun fence(source: String) = FencedCodeRecognizer.open(LineCursor(Lines.of(source), 0))?.token as FencesCodeToken?
+    private fun fence(source: String) = FencedCodeRecognizer.open(LineCursor(testLines(source), 0))?.token as FencesCodeToken?
 
     @Test
     fun `reads the header parts right to left`() {
         val full = fence("```lang \"cap\" {#i}\nc\n```\n")!!
         assertEquals("lang", full.language)
-        assertEquals("\"cap\"", full.caption)
+        assertEquals("\"cap\"", full.caption?.text)
         assertEquals("i", full.customId)
         assertEquals("\nc\n", full.content)
         assertNull(fence("``` \"cap\"\nc\n```\n")!!.language)
-        assertEquals("\"cap\"", fence("``` \"cap\"\nc\n```\n")!!.caption)
+        assertEquals("\"cap\"", fence("``` \"cap\"\nc\n```\n")!!.caption?.text)
         assertNull(fence("```\nc\n```\n")!!.language)
     }
 

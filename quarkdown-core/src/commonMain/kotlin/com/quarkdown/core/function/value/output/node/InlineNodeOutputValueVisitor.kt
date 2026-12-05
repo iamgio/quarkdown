@@ -19,6 +19,8 @@ import com.quarkdown.core.function.value.NumberValue
 import com.quarkdown.core.function.value.ObjectValue
 import com.quarkdown.core.function.value.StringValue
 import com.quarkdown.core.function.value.factory.ValueFactory
+import com.quarkdown.core.source.SourceInput
+import com.quarkdown.core.source.trimBlankLines
 import com.quarkdown.core.util.trimBlankLines
 
 /**
@@ -70,7 +72,7 @@ class InlineNodeOutputValueVisitor(
         }
 
     override fun parseRaw(
-        raw: String,
+        raw: SourceInput,
         context: Context?,
     ) = ValueFactory.inlineMarkdown(raw.trimBlankLines(), context ?: this.context).asNodeValue()
 }

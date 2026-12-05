@@ -3,12 +3,13 @@ package com.quarkdown.core.lexer.scan.block
 import com.quarkdown.core.lexer.scan.block.base.BlockTextRecognizer
 import com.quarkdown.core.lexer.scan.block.base.NewlineRecognizer
 import com.quarkdown.core.lexer.tokens.NewlineToken
+import com.quarkdown.core.source.SourceInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class BlockScanLexerTest {
     private fun dump(source: String) =
-        BlockScanLexer(source, listOf(NewlineRecognizer, BlockTextRecognizer))
+        BlockScanLexer(SourceInput.of(source), listOf(NewlineRecognizer, BlockTextRecognizer))
             .tokenize()
             .joinToString(" ") {
                 val kind = if (it is NewlineToken) "N" else "T"

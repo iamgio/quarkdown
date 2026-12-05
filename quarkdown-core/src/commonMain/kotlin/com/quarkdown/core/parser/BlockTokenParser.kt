@@ -25,9 +25,10 @@ import com.quarkdown.core.ast.quarkdown.block.ImageFigure
 import com.quarkdown.core.ast.quarkdown.block.Math
 import com.quarkdown.core.ast.quarkdown.block.PageBreak
 import com.quarkdown.core.context.MutableContext
-import com.quarkdown.core.lexer.Lexer
+import com.quarkdown.core.context.parse
+import com.quarkdown.core.flavor.newBlockLexer
+import com.quarkdown.core.flavor.newInlineLexer
 import com.quarkdown.core.lexer.Token
-import com.quarkdown.core.lexer.acceptAll
 import com.quarkdown.core.lexer.scan.Scanner
 import com.quarkdown.core.lexer.scan.takeCustomId
 import com.quarkdown.core.lexer.scan.takeDelimitedTitle
@@ -51,7 +52,19 @@ import com.quarkdown.core.lexer.tokens.ParagraphToken
 import com.quarkdown.core.lexer.tokens.SetextHeadingToken
 import com.quarkdown.core.lexer.tokens.TableToken
 import com.quarkdown.core.lexer.tokens.UnorderedListToken
-import com.quarkdown.core.util.removeOptionalPrefix
+import com.quarkdown.core.source.SourceInput
+import com.quarkdown.core.source.dropIndent
+import com.quarkdown.core.source.indicesOf
+import com.quarkdown.core.source.lines
+import com.quarkdown.core.source.removePrefix
+import com.quarkdown.core.source.removeSuffix
+import com.quarkdown.core.source.slice
+import com.quarkdown.core.source.split
+import com.quarkdown.core.source.trim
+import com.quarkdown.core.source.trimDelimiters
+import com.quarkdown.core.source.trimEnd
+import com.quarkdown.core.source.trimStart
+import com.quarkdown.core.source.without
 import com.quarkdown.core.util.trimDelimiters
 import com.quarkdown.core.visitor.token.BlockTokenVisitor
 
@@ -61,6 +74,16 @@ import com.quarkdown.core.visitor.token.BlockTokenVisitor
 private const val TABLE_ALIGNMENT_CHAR = ':'
 
 /**
+ * Separates the cells of a table row.
+ */
+private const val TABLE_SEPARATOR = '|'
+
+/**
+ * Escapes a [TABLE_SEPARATOR] within a cell.
+ */
+private const val ESCAPE_CHAR = '\\'
+
+/**
  * A parser for block tokens.
  * @param context additional data to fill during the parsing process
  */
@@ -68,22 +91,19 @@ class BlockTokenParser(
     private val context: MutableContext,
 ) : BlockTokenVisitor<Node> {
     /**
-     * @return the parsed content of the tokenization from [this] lexer
+     * @return [this] input tokenized in place and parsed into processed inline content,
+     *         based on this flavor's specifics
      */
-    private fun Lexer.tokenizeAndParse(): List<Node> =
-        this
-            .tokenize()
-            .acceptAll(context.flavor.parserFactory.newParser(context))
-            .toList()
-
-    /**
-     * @return [this] raw string tokenized and parsed into processed inline content,
-     *                based on this flavor's specifics
-     */
-    private fun String.toInline(): InlineContent =
+    private fun SourceInput.toInline(): InlineContent =
         context.flavor.lexerFactory
             .newInlineLexer(this)
-            .tokenizeAndParse()
+            .tokenize()
+            .let(context::parse)
+
+    /**
+     * @return [this] raw string, which does not come from the source being parsed, as processed inline content
+     */
+    private fun String.toInline(): InlineContent = SourceInput.of(this).toInline()
 
     override fun visit(token: NewlineToken): Node = Newline
 
@@ -175,8 +195,9 @@ class BlockTokenParser(
      */
     private fun extractListItems(token: Token) =
         context.flavor.lexerFactory
-            .newListLexer(source = token.data.text)
-            .tokenizeAndParse()
+            .newListLexer(token.data.sourceInput())
+            .tokenize()
+            .let(context::parse)
             .dropLastWhile { it is Newline } // Remove trailing blank lines
 
     /**
@@ -214,49 +235,20 @@ class BlockTokenParser(
         ).also(::updateListItemsOwnership)
     }
 
-    /**
-     * Like [String.trimIndent], but each line requires at least [minIndent] whitespaces trimmed.
-     */
-    private fun trimMinIndent(
-        lines: Sequence<String>,
-        minIndent: Int,
-    ): String {
-        // Gets the amount of indentation to trim from the content.
-        var indent = minIndent
-        for (char in lines.first()) {
-            if (char.isWhitespace()) {
-                indent++
-            } else {
-                break
-            }
-        }
-
-        // Removes indentation from each line.
-        val trimmedContent =
-            lines.joinToString(separator = "\n") {
-                it.replaceFirst("^ {1,$indent}".toRegex(), "")
-            }
-
-        return trimmedContent
-    }
-
     override fun visit(token: ListItemToken): Node {
         val marker = token.marker // Bullet/number
         val task = token.task // Optional GFM task
 
-        val content =
-            token.data.text
-                .removePrefix(marker)
-                .removePrefix(task)
+        val item = token.data.sourceInput()
+        val withoutMarker = item.removePrefix(marker) ?: item
+        val content = withoutMarker.removePrefix(task) ?: withoutMarker
 
-        if (content.isBlank()) {
-            return ListItem(children = emptyList(), rawContent = content)
+        if (content.text.isBlank()) {
+            return ListItem(children = emptyList(), rawContent = content.text)
         }
 
-        val lines = content.lineSequence()
-
         // Trims the content, removing common indentation.
-        val trimmedContent = trimMinIndent(lines, minIndent = marker.length).trimEnd()
+        val trimmedContent = content.dropIndent(minIndent = marker.length).trimEnd()
 
         // Additional features of this list item.
         val variants =
@@ -271,10 +263,11 @@ class BlockTokenParser(
         // Parsed content.
         val children =
             context.flavor.lexerFactory
-                .newBlockLexer(source = trimmedContent)
-                .tokenizeAndParse()
+                .newBlockLexer(trimmedContent)
+                .tokenize()
+                .let(context::parse)
 
-        return ListItem(variants, children, rawContent = trimmedContent)
+        return ListItem(variants, children, rawContent = trimmedContent.text)
     }
 
     /**
@@ -283,47 +276,52 @@ class BlockTokenParser(
      * @param customId raw cross-reference identifier, if any
      */
     private class TableMetadata(
-        val caption: String?,
+        val caption: SourceInput?,
         val customId: String?,
     )
 
     /**
      * Quarkdown extension: a table may have metadata on its last row, a caption wrapped by a delimiter the
      * same way as a link or image title, and a custom ID for cross-referencing. The row holds nothing else.
-     * @param row raw row to inspect
+     * @param row row to inspect
      * @return the metadata, or `null` when the row is an ordinary cell row
      */
-    private fun tableMetadataOf(row: String): TableMetadata? =
-        Scanner(row).run {
+    private fun tableMetadataOf(row: SourceInput): TableMetadata? =
+        Scanner(row, limit = row.end).run {
             takeSpacesAndTabs()
-            val caption = takeDelimitedTitle()
+            val captionStart = index
+            val caption = takeDelimitedTitle()?.let { row.slice(captionStart, index) }
             takeSpacesAndTabs()
             val customId = takeCustomId()
             takeSpacesAndTabs()
             if (isAtEnd && (caption != null || customId != null)) TableMetadata(caption, customId) else null
         }
 
+    /**
+     * Splits a table row into its cells, in place: the outer pipes are dropped, the row is split at every pipe
+     * that is not escaped, and the backslash of each escaped pipe is not read (#241).
+     * @param row the row to split
+     * @return the cells of [row], trimmed
+     */
+    private fun splitTableRow(row: SourceInput): Sequence<SourceInput> {
+        val separator = TABLE_SEPARATOR.toString()
+        val content = row.trim().let { it.removePrefix(separator) ?: it }.let { it.removeSuffix(separator) ?: it }
+        val (escaped, separators) = content.indicesOf(TABLE_SEPARATOR).partition { content.charAt(it, -1) == ESCAPE_CHAR }
+        val escapes = escaped.map { content.previous(it).let { escape -> escape..escape } }
+        return content
+            .without(escapes)
+            .split(separators.map { it..it })
+            .asSequence()
+            .map { it.trim() }
+    }
+
     override fun visit(token: TableToken): Node {
         val columns = mutableListOf<Table.MutableColumn>()
-        val separator = "|"
-
-        /**
-         * Extracts the cells from a table row as raw strings.
-         */
-        fun splitRow(row: String): Sequence<String> =
-            row
-                .trim()
-                .removePrefix(separator)
-                .removeSuffix(separator)
-                .split(Regex("(?<!\\\\)" + Regex.escape(separator)))
-                .asSequence()
-                .map { it.replace("\\$separator", separator) } // Unescaping separators (#241)
-                .map { it.trim() }
 
         /**
          * Extracts the cells from a table row as processed [Table.Cell]s.
          */
-        fun parseRow(row: String): Sequence<Table.Cell> = splitRow(row).map { Table.Cell(it.toInline()) }
+        fun parseRow(row: SourceInput): Sequence<Table.Cell> = splitTableRow(row).map { Table.Cell(it.toInline()) }
 
         // Header row.
         parseRow(token.header).forEach {
@@ -331,7 +329,7 @@ class BlockTokenParser(
         }
 
         // Delimiter row (defines alignment).
-        splitRow(token.alignment).forEachIndexed { index, delimiter ->
+        splitTableRow(SourceInput.of(token.alignment)).map { it.text }.forEachIndexed { index, delimiter ->
             columns.getOrNull(index)?.alignment =
                 when {
                     // :---:
@@ -351,13 +349,15 @@ class BlockTokenParser(
 
         // The found caption and custom ID (reference ID) of the table, if any.
         var metadataFound = false
-        var caption: String? = null
+        var caption: SourceInput? = null
         var customId: String? = null
 
         // Other rows.
         token.rows
-            .lineSequence()
-            .filterNot { it.isBlank() }
+            .lines()
+            .asSequence()
+            .map { it.trimEnd() }
+            .filterNot { it.text.isBlank() }
             .onEach { row ->
                 // Extract the metadata if this is the metadata row.
                 tableMetadataOf(row)?.let { metadata ->
@@ -393,7 +393,8 @@ class BlockTokenParser(
 
     override fun visit(token: ParagraphToken): Node {
         val text =
-            token.data.text
+            token.data
+                .sourceInput()
                 .trim()
                 .toInline()
 
@@ -408,7 +409,7 @@ class BlockTokenParser(
     }
 
     override fun visit(token: BlockQuoteToken): Node {
-        var text = token.content.trim()
+        var text: SourceInput = token.content.trim()
 
         // Blockquote type, if any. e.g. Tip, note, warning.
         val type: BlockQuote.Type? =
@@ -417,17 +418,18 @@ class BlockTokenParser(
                     "${type.name}: ", // e.g. Tip:, Note:, Warning:
                     "[!${type.name}]", // e.g. [!TIP], [!NOTE], [!WARNING]
                 ).any { prefix ->
-                    val (newText, found) = text.removeOptionalPrefix(prefix, ignoreCase = true)
-                    if (found) text = newText.trimStart()
-                    found
+                    val withoutPrefix = text.removePrefix(prefix, ignoreCase = true)
+                    if (withoutPrefix != null) text = withoutPrefix.trimStart()
+                    withoutPrefix != null
                 }
             }
 
         // Content nodes.
         var children =
             context.flavor.lexerFactory
-                .newBlockLexer(source = text)
-                .tokenizeAndParse()
+                .newBlockLexer(text)
+                .tokenize()
+                .let(context::parse)
 
         // If the last child is a single-item unordered list, then it's not part of the blockquote,
         // but rather its content is the attribution of the citation.
@@ -457,19 +459,15 @@ class BlockTokenParser(
     override fun visit(token: PageBreakToken): Node = PageBreak()
 
     override fun visit(token: FunctionCallToken): Node {
-        val result = token.walkerResult
-        val call = result.value
-
-        // The range of the function call in the source code.
-        // Note: the end index is provided by the walker, not the lexer.
-        val sourceRangeStart = token.data.position.first
-        val sourceRangeEnd = sourceRangeStart + result.endIndex
-        val sourceRange = sourceRangeStart..sourceRangeEnd
-        val sourceText = result.sourceText
+        val call = token.walkerResult.value
 
         // The syntax-only information held by the walked function call is converted to a context-aware function call node.
         // Function chaining is also handled here, delegated to the refiner.
-        val callNode = FunctionCallRefiner(context, call, token.isBlock, sourceText, sourceRange).toNode()
+        // The intermediate calls of a chain are not nodes of the tree, yet they are written where the whole chain is.
+        val callNode =
+            FunctionCallRefiner(context, call, token.isBlock) { chained ->
+                context.attributes.sourceLocations.record(token, chained)
+            }.toNode()
 
         // Enqueuing the function call, in order to expand it in the next stage of the pipeline.
         context.register(callNode)

@@ -14,9 +14,12 @@ import com.github.h0tk3y.betterParse.lexer.token
 import com.quarkdown.core.function.call.FunctionCall
 import com.quarkdown.core.lexer.scan.Matchers.unescapedMatch
 import com.quarkdown.core.parser.BlockTokenParser
+import com.quarkdown.core.parser.walker.WalkerPositions
 import com.quarkdown.core.parser.walker.funcall.FunctionCallGrammar.Companion.ARGUMENT_BEGIN
 import com.quarkdown.core.parser.walker.funcall.FunctionCallGrammar.Companion.ARGUMENT_END
 import com.quarkdown.core.parser.walker.funcall.FunctionCallGrammar.Companion.IDENTIFIER_PATTERN
+import com.quarkdown.core.source.trimEnd
+import com.quarkdown.core.source.trimIndent
 
 /**
  * Grammar that defines and parses a function call.
@@ -34,9 +37,11 @@ import com.quarkdown.core.parser.walker.funcall.FunctionCallGrammar.Companion.ID
  * In order to achieve context-awareness, this grammar is stateful and mutable, as it needs to know whether it is currently parsing the outer 'rigid' syntax or an argument.
  *
  * @param allowsBody whether the function call allows an indented body argument
+ * @param positions converts the offsets of the walked text to positions and argument values to inputs
  */
-class FunctionCallGrammar(
+class FunctionCallGrammar internal constructor(
     private val allowsBody: Boolean,
+    private val positions: WalkerPositions,
 ) : Grammar<WalkedFunctionCall>() {
     /**
      * Whether the parser has begun parsing the actual function call.
@@ -287,10 +292,12 @@ class FunctionCallGrammar(
                 argumentEnd
         ) map { (name, begin, value, end) ->
             val delimiters = ArgumentDelimiters.ofBegin(begin.text)
+            val contentStart = begin.offset + begin.length
+            val content = positions.toInput(contentStart until (value?.let { it.offset + it.length } ?: contentStart))
             WalkedFunctionArgument(
                 name = name?.text,
-                value = delimiters.valueOf(value?.text ?: ""),
-                range = begin.offset until end.offset + end.length,
+                value = delimiters.valueOf(content),
+                range = positions.toPosition(begin.offset) until positions.toEndPosition(end.offset + end.length),
             )
         }
 
@@ -301,10 +308,11 @@ class FunctionCallGrammar(
     private val bodyArgumentParser =
         bodyArgContent map { value ->
             value.text.takeUnless { it.isBlank() }?.let {
+                val range = value.offset until value.offset + value.length
                 WalkedFunctionArgument(
                     name = null,
-                    value = it.trimIndent().trimEnd(),
-                    range = value.offset until value.offset + value.length,
+                    value = positions.toInput(range).trimIndent().trimEnd(),
+                    range = positions.toPosition(range.first) until positions.toEndPosition(range.last + 1),
                 )
             }
         }

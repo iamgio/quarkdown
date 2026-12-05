@@ -37,7 +37,7 @@ class AstRewriter(
     private val expander = FunctionCallNodeExpander(context, errorHandler)
 
     override fun traverse(root: AstRoot): AstRoot {
-        val rewritten = rewriteSubtree(root) as AstRoot
+        val rewritten = rewrite(root) as AstRoot
         expander.expandAll()
         return rewritten
     }
@@ -52,7 +52,7 @@ class AstRewriter(
         var changed = false
         val newChildren =
             parent.children.map { child ->
-                rewriteChild(child).also {
+                rewrite(child).also {
                     if (it !== child) changed = true
                 }
             }
@@ -63,6 +63,13 @@ class AstRewriter(
             parent
         }
     }
+
+    /**
+     * Rewrites [node]. A node that is replaced passes its source location on to its replacement,
+     * which stands for the same portion of the source.
+     */
+    private fun rewrite(node: Node): Node =
+        rewriteChild(node).also { if (it !== node) context.attributes.sourceLocations.inherit(from = node, to = it) }
 
     /**
      * Rewrites a single [child], deciding which of the four cases applies:

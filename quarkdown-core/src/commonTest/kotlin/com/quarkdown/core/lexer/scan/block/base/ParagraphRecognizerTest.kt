@@ -3,13 +3,14 @@ package com.quarkdown.core.lexer.scan.block.base
 import com.quarkdown.core.lexer.scan.block.BaseInterruptions
 import com.quarkdown.core.lexer.scan.block.BlockScanLexer
 import com.quarkdown.core.lexer.tokens.ParagraphToken
+import com.quarkdown.core.source.SourceInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ParagraphRecognizerTest {
     private fun paragraphs(source: String) =
         BlockScanLexer(
-            source,
+            SourceInput.of(source),
             listOf(NewlineRecognizer, ParagraphRecognizer(BaseInterruptions.paragraph), BlockTextRecognizer),
         ).tokenize().filterIsInstance<ParagraphToken>().map { it.data.text }.toList()
 

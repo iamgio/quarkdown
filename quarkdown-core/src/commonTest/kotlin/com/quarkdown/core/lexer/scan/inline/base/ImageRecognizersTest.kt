@@ -1,17 +1,18 @@
 package com.quarkdown.core.lexer.scan.inline.base
 
 import com.quarkdown.core.lexer.tokens.ImageToken
+import com.quarkdown.core.source.SourceInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class ImageRecognizersTest {
-    private fun image(source: String) = ImageRecognizer.recognize("$source\n", 0)?.token as ImageToken?
+    private fun image(source: String) = ImageRecognizer.recognize(SourceInput.of("$source\n"), 0)?.token as ImageToken?
 
     @Test
     fun `reads the delegated link and the optional size`() {
         val plain = image("![i](u)")!!
-        assertEquals("i", plain.label)
+        assertEquals("i", plain.label.text)
         assertEquals("u", plain.url)
         assertNull(plain.width)
         val sized = image("!(2x3)[i](u)")!!
@@ -42,9 +43,9 @@ class ImageRecognizersTest {
         assertEquals(
             "<!-- c -->",
             InlineCommentRecognizer
-                .recognize("<!-- c -->\n", 0)!!
+                .recognize(SourceInput.of("<!-- c -->\n"), 0)!!
                 .token.data.text,
         )
-        assertNull(InlineCommentRecognizer.recognize("<!- c ->\n", 0))
+        assertNull(InlineCommentRecognizer.recognize(SourceInput.of("<!- c ->\n"), 0))
     }
 }

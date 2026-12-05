@@ -5,6 +5,7 @@ import com.quarkdown.core.lexer.scan.LABEL_END
 import com.quarkdown.core.lexer.scan.Scanner
 import com.quarkdown.core.lexer.scan.holdsBlankLine
 import com.quarkdown.core.lexer.scan.takeEscape
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Consumes a definition's label: a non-empty run where a backslash escapes the next character and an
@@ -12,12 +13,12 @@ import com.quarkdown.core.lexer.scan.takeEscape
  * since a definition ends where a paragraph does.
  * @return the raw label, the closing bracket consumed, or `null` when the brackets close nothing usable
  */
-internal fun Scanner.takeDefinitionLabel(): String? =
+internal fun Scanner.takeDefinitionLabel(): SourceInput? =
     attempt {
         val mark = mark()
         repeatWhile { takeEscape() || takeIf { it != LABEL_BEGIN && it != LABEL_END } }
-        val label = sliceFrom(mark)
-        if (!take(LABEL_END) || label.isBlank() || label.holdsBlankLine()) return@attempt null
+        val label = inputFrom(mark)
+        if (!take(LABEL_END) || label.text.isBlank() || label.text.holdsBlankLine()) return@attempt null
         label
     }
 

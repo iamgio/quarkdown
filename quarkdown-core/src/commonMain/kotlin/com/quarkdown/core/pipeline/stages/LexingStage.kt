@@ -5,6 +5,7 @@ import com.quarkdown.core.lexer.Token
 import com.quarkdown.core.pipeline.PipelineHooks
 import com.quarkdown.core.pipeline.stage.PipelineStage
 import com.quarkdown.core.pipeline.stage.SharedPipelineData
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Pipeline stage responsible for lexical analysis (tokenization) of the input text.
@@ -15,10 +16,10 @@ import com.quarkdown.core.pipeline.stage.SharedPipelineData
  *
  * The tokens produced by this stage are used by the [ParsingStage] to build an abstract syntax tree.
  *
- * @param source the raw input text to be tokenized
+ * @param source the input to be tokenized, read in place
  */
 class LexingStage(
-    private val source: CharSequence,
+    private val source: SourceInput,
 ) : PipelineStage<Set<Library>, Sequence<Token>> {
     override val hook = PipelineHooks::afterLexing
 

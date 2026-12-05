@@ -1,14 +1,14 @@
 package com.quarkdown.core.lexer.scan.block.base
 
 import com.quarkdown.core.lexer.scan.LineCursor
-import com.quarkdown.core.lexer.scan.Lines
+import com.quarkdown.core.lexer.scan.testLines
 import com.quarkdown.core.lexer.tokens.BlockCodeToken
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class IndentedCodeRecognizerTest {
-    private fun code(source: String) = IndentedCodeRecognizer.open(LineCursor(Lines.of(source), 0))?.token as BlockCodeToken?
+    private fun code(source: String) = IndentedCodeRecognizer.open(LineCursor(testLines(source), 0))?.token as BlockCodeToken?
 
     @Test
     fun `keeps a blank line when more code follows`() {

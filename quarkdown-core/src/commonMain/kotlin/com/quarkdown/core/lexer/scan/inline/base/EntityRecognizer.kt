@@ -5,6 +5,7 @@ import com.quarkdown.core.lexer.scan.inline.InlineMatch
 import com.quarkdown.core.lexer.scan.inline.InlineRecognizer
 import com.quarkdown.core.lexer.scan.inline.inlineMatch
 import com.quarkdown.core.lexer.tokens.EntityToken
+import com.quarkdown.core.source.SourceInput
 
 private const val ENTITY_BEGIN = '&'
 
@@ -20,11 +21,11 @@ private const val HEXADECIMAL_MARKER = "x"
  */
 object EntityRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        if (source.getOrNull(index) != ENTITY_BEGIN) return null
-        val scanner = Scanner(source, index = index)
+        if (input.charAt(index) != ENTITY_BEGIN) return null
+        val scanner = Scanner(input, index = index)
         scanner.take(ENTITY_BEGIN)
         val bodyStart = scanner.mark()
         var numeric: String? = null
@@ -32,13 +33,13 @@ object EntityRecognizer : InlineRecognizer {
             val isHexadecimal = scanner.take(HEXADECIMAL_MARKER, ignoreCase = true)
             val numberStart = scanner.mark()
             if (scanner.takeWhile { it.isDigitOf(isHexadecimal) } == 0) return null
-            numeric = source.substring(numberStart, scanner.index)
+            numeric = input.text(numberStart, scanner.index)
         } else if (scanner.takeWhile { it.isLetterOrDigit() || it == '_' } == 0) {
             return null
         }
         val body = scanner.sliceFrom(bodyStart)
         scanner.take(ENTITY_END)
-        return inlineMatch(source, index, scanner.index) { EntityToken(it, body = body, numeric = numeric) }
+        return inlineMatch(input, index, scanner.index) { EntityToken(it, body = body, numeric = numeric) }
     }
 }
 

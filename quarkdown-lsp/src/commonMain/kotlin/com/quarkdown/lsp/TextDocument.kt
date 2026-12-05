@@ -3,34 +3,18 @@ package com.quarkdown.lsp
 import com.quarkdown.lsp.cache.DocumentCache
 
 /**
- * An immutable representation of a text document that the user is working on.
+ * An immutable snapshot of a text document that the user is working on.
+ *
+ * Each content change produces a new instance, so that data derived from a snapshot
+ * (such as its [cache]) always matches its [text], even when read concurrently
+ * by background tasks after a newer snapshot has replaced it.
  * @param text the content of the document
- * @param cache precomputed cache for various attributes of the document, or `null` if missing
- * @param setActive function to overwrite the active document with this instance for the same source URI
  */
-data class TextDocument(
+class TextDocument(
     val text: String,
-    val cache: DocumentCache? = null,
-    val setActive: TextDocument.() -> Unit = {},
 ) {
     /**
-     * The pre-computed cache for the document if it exists; otherwise, computes and updates it
-     * invoking [setActive].
+     * Precomputed attributes of this snapshot, computed on first access and reused afterwards.
      */
-    val cacheOrCompute: DocumentCache
-        get() {
-            val cache = this.cache ?: DocumentCache.compute(this)
-            this.updateCache(cache).setActive()
-            return cache
-        }
-
-    /**
-     * @return a copy of this document with the provided new cache.
-     */
-    fun updateCache(newCache: DocumentCache): TextDocument = this.copy(cache = newCache)
-
-    /**
-     * @return a copy of this document with the cache invalidated (set to `null`).
-     */
-    fun invalidateCache(): TextDocument = this.copy(cache = null)
+    val cache: DocumentCache by lazy { DocumentCache.compute(this) }
 }

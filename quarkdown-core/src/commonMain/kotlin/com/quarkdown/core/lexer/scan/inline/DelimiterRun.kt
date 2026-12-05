@@ -1,6 +1,7 @@
 package com.quarkdown.core.lexer.scan.inline
 
 import com.quarkdown.core.lexer.scan.CharCategories
+import com.quarkdown.core.source.SourceInput
 
 internal const val STRIKETHROUGH_DELIMITER = '~'
 
@@ -49,30 +50,31 @@ class DelimiterRun(
  */
 object DelimiterRuns {
     /**
-     * @param source text to inspect
-     * @param index index the run must start at
+     * A run is contiguous in the source: it never extends over a gap of the input.
+     * @param input input to inspect
+     * @param index position the run must start at
      * @param char the run's character
      * @return the length of the run of [char] starting at [index], possibly zero
      */
     fun runLengthOf(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
         char: Char,
     ): Int {
         var cursor = index
-        while (cursor < source.length && source[cursor] == char) cursor++
+        while (input.isReadable(cursor) && input[cursor] == char) cursor++
         return cursor - index
     }
 
     /**
-     * @param source text to inspect
-     * @param index index to test
-     * @return whether the index is the start of the source or follows a line terminator
+     * @param input input to inspect
+     * @param index position to test
+     * @return whether the position is the start of the input or follows a line terminator
      */
     fun isLineStart(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
-    ): Boolean = index == 0 || source.getOrNull(index - 1) == '\n'
+    ): Boolean = input.previous(index).let { it < 0 || input[it] == '\n' }
 
     /**
      * Classifies the delimiter run starting at an index.
@@ -81,22 +83,22 @@ object DelimiterRuns {
      * consumes it whole as text: re-entering the scan inside a run would classify its remainder against the
      * wrong neighbours, and `a__b`'s second underscore would look like an opener.
      *
-     * @param source text to inspect
-     * @param index index the run must start at
+     * @param input input to inspect
+     * @param index position the run must start at
      * @param char the run's character
      * @return the classified run, or `null` when [char] is not the character at [index]
      */
     fun classify(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
         char: Char,
     ): DelimiterRun? {
-        if (source.getOrNull(index) != char) return null
-        val length = runLengthOf(source, index, char)
+        if (input.charAt(index) != char) return null
+        val length = runLengthOf(input, index, char)
         // Quarkdown's strikethrough accepts runs of exactly two tildes; any other run is literal text.
         val pairable = char != STRIKETHROUGH_DELIMITER || length == STRIKETHROUGH_LENGTH
-        val before = source.getOrNull(index - 1)
-        val after = source.getOrNull(index + length)
+        val before = input.previous(index).takeIf { it >= 0 }?.let(input::charAt)
+        val after = input.charAt(input.next(index + length - 1))
         val leftFlanking =
             !after.isWhitespaceOrEdge() &&
                 (!after.isPunctuation() || before.isWhitespaceOrEdge() || before.isPunctuation())

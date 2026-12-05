@@ -1,5 +1,6 @@
 package com.quarkdown.core.lexer.scan
 
+import com.quarkdown.core.source.SourceInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -8,12 +9,12 @@ import kotlin.test.assertSame
 class CommentsTest {
     @Test
     fun `finds where a comment ends`() {
-        assertEquals(10, commentEndAt("<!-- a -->", 0))
-        assertEquals(5, commentEndAt("<!-->", 0))
-        assertEquals(6, commentEndAt("<!--->", 0))
-        assertEquals(12, commentEndAt("a <!-- b --> c", 2))
-        assertNull(commentEndAt("<!-- a", 0))
-        assertNull(commentEndAt("a <!-- b -->", 0))
+        assertEquals(10, commentEndAt(SourceInput.of("<!-- a -->"), 0))
+        assertEquals(5, commentEndAt(SourceInput.of("<!-->"), 0))
+        assertEquals(6, commentEndAt(SourceInput.of("<!--->"), 0))
+        assertEquals(12, commentEndAt(SourceInput.of("a <!-- b --> c"), 2))
+        assertNull(commentEndAt(SourceInput.of("<!-- a"), 0))
+        assertNull(commentEndAt(SourceInput.of("a <!-- b -->"), 0))
     }
 
     @Test

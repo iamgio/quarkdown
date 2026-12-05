@@ -349,6 +349,43 @@ class FunctionCompletionSupplierTest {
         assertTrue(completions.isEmpty())
     }
 
+    // Chained calls
+
+    @Test
+    fun `parameter value by name in chained call`() {
+        val text = "hello .$CSV_FUNCTION {x}::$ALIGN_FUNCTION $ALIGNMENT_PARAMETER:{cen}"
+        val completions = getCompletions(text, CursorPosition(0, text.length - 1)).map { it.label }
+
+        assertEquals("center", completions.single())
+    }
+
+    @Test
+    fun `parameter value by position in chained call skips the chained parameter`() {
+        // The first parameter of the chained call (alignment) is filled by the previous call,
+        // so the first positional argument maps to the second parameter (cross).
+        val text = "hello .$CSV_FUNCTION {x}::$COLUMN_FUNCTION {str}"
+        val completions = getCompletions(text, CursorPosition(0, text.length - 1)).map { it.label }
+
+        assertEquals("stretch", completions.single())
+    }
+
+    @Test
+    fun `parameter value in first call of a chain`() {
+        val text = "hello .$ALIGN_FUNCTION {cen}::$CSV_FUNCTION"
+        val completions = getCompletions(text, CursorPosition(0, text.indexOf("}"))).map { it.label }
+
+        assertEquals("center", completions.single())
+    }
+
+    @Test
+    fun `parameter completions in chained call`() {
+        // gap belongs to the first call, alignment is filled by the chain.
+        val text = "hello .$COLUMN_FUNCTION $GAP_PARAMETER:{1}::$COLUMN_FUNCTION "
+        val completions = getCompletions(text, CursorPosition(0, text.length)).map { it.label }
+
+        assertEquals(listOf(CROSS_PARAMETER, GAP_PARAMETER, BODY_PARAMETER), completions)
+    }
+
     // Body arguments
 
     @Test
