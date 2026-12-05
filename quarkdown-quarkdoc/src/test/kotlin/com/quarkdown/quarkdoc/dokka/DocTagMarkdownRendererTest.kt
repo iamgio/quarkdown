@@ -6,10 +6,12 @@ import org.jetbrains.dokka.model.doc.B
 import org.jetbrains.dokka.model.doc.Br
 import org.jetbrains.dokka.model.doc.CodeBlock
 import org.jetbrains.dokka.model.doc.CodeInline
+import org.jetbrains.dokka.model.doc.Em
 import org.jetbrains.dokka.model.doc.H4
 import org.jetbrains.dokka.model.doc.I
 import org.jetbrains.dokka.model.doc.Li
 import org.jetbrains.dokka.model.doc.P
+import org.jetbrains.dokka.model.doc.Strong
 import org.jetbrains.dokka.model.doc.Text
 import org.jetbrains.dokka.model.doc.Ul
 import kotlin.test.Test
@@ -34,6 +36,31 @@ class DocTagMarkdownRendererTest {
                 ),
             )
         assertEquals("Hello **bold**\n\n*italic* and `code`", DocTagMarkdownRenderer.render(tags))
+    }
+
+    @Test
+    fun `semantic emphasis`() {
+        val tags =
+            listOf(
+                Text(body = "the "),
+                Em(children = listOf(Text(body = "target"))),
+                Text(body = " of the "),
+                Strong(children = listOf(Text(body = "greeting"))),
+            )
+        assertEquals("the *target* of the **greeting**", DocTagMarkdownRenderer.render(tags))
+    }
+
+    @Test
+    fun `emphasis boundary whitespace stays outside delimiters`() {
+        val tags =
+            listOf(
+                Text(body = "a"),
+                Em(children = listOf(Text(body = " spaced "))),
+                Text(body = "word"),
+                B(children = listOf(Text(body = " bold"))),
+                Text(body = "."),
+            )
+        assertEquals("a *spaced* word **bold**.", DocTagMarkdownRenderer.render(tags))
     }
 
     @Test

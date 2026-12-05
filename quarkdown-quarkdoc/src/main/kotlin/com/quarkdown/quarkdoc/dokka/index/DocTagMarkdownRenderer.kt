@@ -7,6 +7,7 @@ import org.jetbrains.dokka.model.doc.CodeBlock
 import org.jetbrains.dokka.model.doc.CodeInline
 import org.jetbrains.dokka.model.doc.DocTag
 import org.jetbrains.dokka.model.doc.DocumentationLink
+import org.jetbrains.dokka.model.doc.Em
 import org.jetbrains.dokka.model.doc.H1
 import org.jetbrains.dokka.model.doc.H2
 import org.jetbrains.dokka.model.doc.H3
@@ -16,6 +17,7 @@ import org.jetbrains.dokka.model.doc.H6
 import org.jetbrains.dokka.model.doc.I
 import org.jetbrains.dokka.model.doc.Li
 import org.jetbrains.dokka.model.doc.Ol
+import org.jetbrains.dokka.model.doc.Strong
 import org.jetbrains.dokka.model.doc.Text
 import org.jetbrains.dokka.model.doc.U
 import org.jetbrains.dokka.model.doc.Ul
@@ -81,7 +83,7 @@ object DocTagMarkdownRenderer {
 
     private fun isInline(tag: DocTag): Boolean =
         when (tag) {
-            is Text, is CodeInline, is B, is I, is U, is Br -> true
+            is Text, is CodeInline, is B, is Strong, is I, is Em, is U, is Br -> true
             is A, is DocumentationLink -> tag.children.all(::isInline)
             else -> false
         }
@@ -144,11 +146,29 @@ object DocTagMarkdownRenderer {
             is Text -> tag.body
             is Br -> " "
             is CodeInline -> "`${plainText(tag)}`"
-            is B, is U -> renderInlineChildren(tag).collapseSpaces().wrapIfNotBlank("**")
-            is I -> renderInlineChildren(tag).collapseSpaces().wrapIfNotBlank("*")
+            is B, is Strong, is U -> renderEmphasis(tag, delimiter = "**")
+            is I, is Em -> renderEmphasis(tag, delimiter = "*")
             is A -> renderLink(tag)
             else -> renderInlineChildren(tag)
         }
+
+    /**
+     * Wraps the content of [tag] in [delimiter], keeping its boundary whitespace outside the delimiters,
+     * since Markdown does not recognize emphasis whose content starts or ends with whitespace.
+     * @return the emphasized Markdown, or the raw content if it is blank
+     */
+    private fun renderEmphasis(
+        tag: DocTag,
+        delimiter: String,
+    ): String {
+        val content = renderInlineChildren(tag)
+        val inner = content.collapseSpaces()
+        if (inner.isEmpty()) return content
+
+        val leading = if (content.first().isWhitespace()) " " else ""
+        val trailing = if (content.last().isWhitespace()) " " else ""
+        return "$leading$delimiter$inner$delimiter$trailing"
+    }
 
     private fun renderLink(tag: A): String {
         val href = tag.params["href"].orEmpty()
@@ -169,6 +189,4 @@ object DocTagMarkdownRenderer {
         }
 
     private fun String.collapseSpaces(): String = replace(Regex("\\s+"), " ").trim()
-
-    private fun String.wrapIfNotBlank(delimiter: String): String = if (isBlank()) this else "$delimiter$this$delimiter"
 }

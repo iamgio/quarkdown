@@ -11,7 +11,7 @@ import java.time.Year
 plugins {
     alias(libs.plugins.kotlin.jvm)
     id("quarkdown.multiplatform") apply false
-    id("org.jetbrains.dokka") version "2.2.0"
+    alias(libs.plugins.dokka)
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
     id("io.github.ben-manes.versions") version "0.67.0"
     id("se.patrikerdes.use-latest-versions") version "0.2.19"
@@ -123,6 +123,11 @@ allprojects {
             customAssets.from(*asset("assets/images").listFiles()!!)
             customStyleSheets.from(asset("styles/stylesheet.css"))
         }
+    }
+
+    // Dokka 2.3.0's bundled stdlib is incompatible with kotlin-reflect 2.5.
+    configurations.matching { it.name.startsWith("dokka") && "GeneratorRuntime" in it.name }.configureEach {
+        resolutionStrategy.force("org.jetbrains.kotlin:kotlin-reflect:2.4.21")
     }
 
     // KSP-generated source files must be included in the Dokka source set.
