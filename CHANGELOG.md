@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Fixed
+
+#### [LSP] Completions and warnings in chained function calls
+
+In a chained function call, the language server now correctly reads the arguments of the function the cursor is in. This fix includes value completions, parameter suggestions, and diagnostics.
+
+#### [LSP] Outdated content after fast edits
+
+While typing quickly, completions and hover could briefly act on an older version of the document.
+
 ## [2.8.0] - 2026-11-26
 
 ### Added
