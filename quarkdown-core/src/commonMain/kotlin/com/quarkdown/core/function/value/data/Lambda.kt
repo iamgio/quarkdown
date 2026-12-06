@@ -2,6 +2,8 @@ package com.quarkdown.core.function.value.data
 
 import com.quarkdown.core.context.Context
 import com.quarkdown.core.context.MutableContext
+import com.quarkdown.core.context.ScopeContext
+import com.quarkdown.core.function.Function
 import com.quarkdown.core.function.SimpleFunction
 import com.quarkdown.core.function.error.InvalidLambdaArgumentCountException
 import com.quarkdown.core.function.library.Library
@@ -11,6 +13,7 @@ import com.quarkdown.core.function.value.DynamicValue
 import com.quarkdown.core.function.value.NoneValue
 import com.quarkdown.core.function.value.OutputValue
 import com.quarkdown.core.function.value.Value
+import com.quarkdown.core.source.SourceInput
 
 private const val LAMBDA_LIBRARY_NAME = "__lambda-parameters__"
 
@@ -28,18 +31,58 @@ data class LambdaParameter(
 )
 
 /**
+ * Source span of a [Lambda] parsed from Quarkdown code.
+ * @param region full span of the lambda, including any parameter header
+ * @param body span of the executable body after the parameter header
+ */
+data class LambdaSource(
+    val region: SourceInput,
+    val body: SourceInput,
+)
+
+/**
  * An action block with a variable parameter count.
  * The return type is dynamic (a snippet of raw Quarkdown code is returned), hence it is evaluated and converted to a static type.
  * @param parentContext context this lambda lies in
  * @param explicitParameters named parameters of the lambda. If not present, parameter names are automatically set to .1, .2, etc.
+ * @param source source span of the lambda when parsed from source code, if any
  * @param action action to perform, which takes a variable sequence of [Value]s and this lambda's own forked context as arguments
  *        and returns the output of the lambda.
  */
 open class Lambda(
     val parentContext: Context,
     val explicitParameters: List<LambdaParameter> = emptyList(),
+    val source: LambdaSource? = null,
     val action: (List<Value<*>>, Context) -> OutputValue<*>,
 ) {
+    /**
+     * Creates a forked [ScopeContext] from [parentContext] populated with this lambda's parameters
+     * and [additionalFunctions].
+     */
+    fun fork(
+        arguments: List<Value<*>> = List(explicitParameters.size) { NoneValue },
+        callingContext: Context? = null,
+        additionalFunctions: Set<Function<*>> = emptySet(),
+    ): ScopeContext {
+        val context = parentContext.fork()
+        if (callingContext is MutableContext) {
+            context.functionScope.include(callingContext.functionScope)
+        }
+        // Lambda parameters are registered last so they shadow any same-named declarations from the calling context.
+        context.functionScope.add(createLambdaParametersLibrary(arguments, additionalFunctions))
+        return context
+    }
+
+    /**
+     * Records this lambda's declared scope in [parentContext]'s [com.quarkdown.core.source.SourceScopes]
+     * so static analysis knows its parameters and [additionalFunctions] even if the lambda never runs.
+     */
+    fun recordDeclaredScope(additionalFunctions: Set<Function<*>> = emptySet()) {
+        val source = this.source ?: return
+        val scopeContext = fork(additionalFunctions = additionalFunctions)
+        parentContext.attributes.sourceScopes.recordDeclared(source.region, source.body, scopeContext)
+    }
+
     /**
      * Registers the arguments in the context, which can be accessed as function calls.
      * @param arguments arguments of the lambda action
@@ -47,7 +90,7 @@ open class Lambda(
      */
     private fun createLambdaParametersLibrary(
         arguments: List<Value<*>>,
-        additionalFunctions: Set<SimpleFunction<*>> = emptySet(),
+        additionalFunctions: Set<Function<*>> = emptySet(),
     ) = Library(
         LAMBDA_LIBRARY_NAME,
         functions =
@@ -132,23 +175,9 @@ open class Lambda(
                 }
             }
 
-        // Create a new independent context, copy of the parent one, to execute the lambda block in.
-        // Upon invocation, the context is filled with the arguments information,
-        // whose values can be retrieved as function calls.
-        val context = parentContext.fork()
-
-        // Propagate the calling scope's own libraries (e.g. its lambda parameters, locally defined variables)
-        // so that dynamic value references passed as body arguments can resolve variables from the calling scope.
-        if (callingContext is MutableContext) {
-            context.libraries += callingContext.libraries
-        }
-
-        // Register the arguments in the context, which can be accessed as function calls.
-        // Lambda parameters are registered last so they shadow any same-named declarations from the calling context.
-        context.loadLibrary(createLambdaParametersLibrary(actualArguments, additionalFunctions))
-
-        // The result of the lambda action is processed.
-        return action(actualArguments, context)
+        val context = fork(actualArguments, callingContext, additionalFunctions)
+        source?.let { context.attributes.sourceScopes.recordExecuted(it.region, it.body, context) }
+        return parentContext.options.lambdaGuard.enter { action(actualArguments, context) }
     }
 
     /**

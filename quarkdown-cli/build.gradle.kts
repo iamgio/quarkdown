@@ -18,7 +18,7 @@ dependencies {
     implementation(project(":quarkdown-install-layout-navigator"))
     implementation(project(":quarkdown-package-manager"))
     implementation("com.github.ajalt.clikt:clikt:5.2.1")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
+    implementation(libs.kotlinx.coroutines.core)
     implementation("io.methvin:directory-watcher:0.19.1")
 }
 

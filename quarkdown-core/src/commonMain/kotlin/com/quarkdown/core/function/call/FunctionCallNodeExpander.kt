@@ -9,6 +9,7 @@ import com.quarkdown.core.function.value.output.OutputValueVisitorFactory
 import com.quarkdown.core.function.value.output.node.NodeOutputValueVisitorFactory
 import com.quarkdown.core.pipeline.error.PipelineErrorHandler
 import com.quarkdown.core.pipeline.error.asPipelineException
+import com.quarkdown.core.pipeline.guard.stackOverflowPipelineException
 import com.quarkdown.core.platform.isStackOverflow
 
 /**

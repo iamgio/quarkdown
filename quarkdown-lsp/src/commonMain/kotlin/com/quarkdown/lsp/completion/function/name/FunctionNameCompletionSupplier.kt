@@ -1,8 +1,8 @@
 package com.quarkdown.lsp.completion.function.name
 
 import com.quarkdown.lsp.TextDocument
+import com.quarkdown.lsp.catalogue.FunctionCatalogue
 import com.quarkdown.lsp.completion.CompletionSupplier
-import com.quarkdown.lsp.documentation.DocsIndexSource
 import com.quarkdown.lsp.model.Completion
 import com.quarkdown.lsp.model.CursorPosition
 
@@ -13,18 +13,18 @@ import com.quarkdown.lsp.model.CursorPosition
  * A name completion can occur:
  * - At the beginning of a function call, e.g. `.xyz`.
  * - In a function call chain, e.g. `.abc::xyz`.
- * @param docs the source of the documentation index to extract function data from
+ * @param catalogue the functions that can be called, looked up at the position of the call
  * @see RegularFunctionNameCompletionSupplier for `.xyz` style completions
  * @see ChainedFunctionNameCompletionSupplier for `.abc::xyz` style completions
  */
 class FunctionNameCompletionSupplier(
-    private val docs: DocsIndexSource,
+    private val catalogue: FunctionCatalogue,
 ) : CompletionSupplier {
     // Completion for function names right after the function begin token ('.').
-    private val fromBegin = RegularFunctionNameCompletionSupplier(docs)
+    private val fromBegin = RegularFunctionNameCompletionSupplier(catalogue)
 
     // Completion for function names right after a function call chain token ('::').
-    private val fromChain = ChainedFunctionNameCompletionSupplier(docs)
+    private val fromChain = ChainedFunctionNameCompletionSupplier(catalogue)
 
     override fun getCompletionItems(
         position: CursorPosition,

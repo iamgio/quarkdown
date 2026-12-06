@@ -3,12 +3,14 @@ kotlin = "2.5.0"
 ksp = "2.3.15"
 amber = "3.0.1"
 kotlinx-serialization = "1.13.0"
+kotlinx-coroutines = "1.11.0"
 ktor = "3.6.2"
 ktoml = "0.7.1"
 kotlin-semver = "3.1.0"
 dokka = "2.3.0"
 
 [libraries]
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 ktoml-core = { module = "com.akuleshov7:ktoml-core", version.ref = "ktoml" }
 kotlin-semver = { module = "io.github.z4kn4fein:semver", version.ref = "kotlin-semver" }

@@ -3,8 +3,7 @@ package com.quarkdown.lsp.hover.function
 import com.quarkdown.lsp.TextDocument
 import com.quarkdown.lsp.cache.DocumentedFunction
 import com.quarkdown.lsp.cache.functionCalls
-import com.quarkdown.lsp.documentation.DocsIndexSource
-import com.quarkdown.lsp.documentation.getDocumentation
+import com.quarkdown.lsp.catalogue.FunctionCatalogue
 import com.quarkdown.lsp.hover.HoverSupplier
 import com.quarkdown.lsp.model.CursorPosition
 import com.quarkdown.lsp.model.HoverInfo
@@ -16,10 +15,10 @@ import com.quarkdown.lsp.util.toOffset
 
 /**
  * Provider of documentation on hover for function calls.
- * @property docs the source of the documentation index
+ * @property catalogue the functions that can be called, looked up at the hover position
  */
 class FunctionDocumentationHoverSupplier(
-    private val docs: DocsIndexSource,
+    private val catalogue: FunctionCatalogue,
 ) : HoverSupplier {
     override fun getHover(
         position: CursorPosition,
@@ -41,9 +40,13 @@ class FunctionDocumentationHoverSupplier(
                 .getTokenAtSourceIndex(index)
                 ?.takeIf { it.type == FunctionCallToken.Type.FUNCTION_NAME }
 
-        // Returns the documentation to display in the hover.
+        val targetToken: FunctionCallToken? =
+            nameToken ?: call.tokens.lastOrNull { it.type == FunctionCallToken.Type.FUNCTION_NAME }
+
+        // Resolve at the selected function name's offset so lambda parameters inside the body do not shadow it.
+        val lookupOffset = targetToken?.range?.first ?: call.range.first
         val function: DocumentedFunction =
-            getDocumentation(docs, nameToken?.lexeme ?: call.lastChainedName)
+            catalogue.find(document, lookupOffset, targetToken?.lexeme ?: call.lastChainedName)
                 ?: return null
 
         return function.documentationMarkdown?.let(::HoverInfo)

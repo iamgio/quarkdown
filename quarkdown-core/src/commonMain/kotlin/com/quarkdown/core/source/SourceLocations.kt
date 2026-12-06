@@ -20,11 +20,13 @@ import com.quarkdown.core.util.concurrentMapOf
  */
 class SourceLocations {
     private val entries = concurrentMapOf<Node, Entry>()
+    private var nextOrder = 0L
 
     /**
      * Location of the function call being expanded, if any.
      */
-    private var expandedFrom: SourceLocation? = null
+    var currentExpansion: SourceLocation? = null
+        private set
 
     /**
      * @return the location of [node], or `null` if it has none.
@@ -32,6 +34,28 @@ class SourceLocations {
      *         or if the same node stands for several places of the source, as a singleton does
      */
     operator fun get(node: Node): SourceLocation? = (entries[node] as? Entry.Located)?.location
+
+    /**
+     * @return all nodes located in [source] (matched by identity) paired with their locations, in recording order
+     */
+    fun locatedIn(source: Source): List<Pair<Node, SourceLocation>> =
+        entries
+            .mapNotNull { (node, entry) ->
+                (entry as? Entry.Located)
+                    ?.takeIf { it.location.source === source }
+                    ?.let { Triple(node, it.location, it.order) }
+            }.sortedBy { it.third }
+            .map { (node, location, _) -> node to location }
+
+    /**
+     * @return the distinct sources (by identity) that recorded nodes belong to
+     */
+    fun sources(): List<Source> =
+        buildList {
+            entries.values
+                .mapNotNull { (it as? Entry.Located)?.location?.source }
+                .forEach { source -> if (none { it === source }) add(source) }
+        }
 
     /**
      * Records the location of a node that was just parsed from a token.
@@ -48,10 +72,12 @@ class SourceLocations {
         val extent = token.extent
         // A token at the end of input may cover the virtual newline, which is not part of the source.
         val end = minOf(extent.last + 1, input.end)
-        val location = SourceLocation(input, minOf(extent.first, end), end, expandedFrom)
+        val location = SourceLocation(input, minOf(extent.first, end), end, currentExpansion)
+        val existing = entries[node]
         entries[node] =
-            when (entries[node]) {
-                null, Entry.Located(location) -> Entry.Located(location)
+            when {
+                existing == null -> Entry.Located(location, nextOrder++)
+                existing is Entry.Located && existing.location == location -> existing
                 else -> Entry.Ambiguous
             }
     }
@@ -66,12 +92,12 @@ class SourceLocations {
         call: FunctionCallNode,
         block: () -> T,
     ): T {
-        val previous = expandedFrom
-        expandedFrom = this[call] ?: previous
+        val previous = currentExpansion
+        currentExpansion = this[call] ?: previous
         try {
             return block()
         } finally {
-            expandedFrom = previous
+            currentExpansion = previous
         }
     }
 
@@ -95,6 +121,7 @@ class SourceLocations {
          */
         data class Located(
             val location: SourceLocation,
+            val order: Long = 0L,
         ) : Entry
 
         /**

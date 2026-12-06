@@ -1,6 +1,7 @@
 package com.quarkdown.lsp
 
 import com.quarkdown.core.filesystem.toFsEntry
+import com.quarkdown.lsp.catalogue.DocsFunctionCatalogue
 import com.quarkdown.lsp.documentation.DirectoryDocsIndexSource
 import com.quarkdown.lsp.hover.function.FunctionDocumentationHoverSupplier
 import com.quarkdown.lsp.model.CursorPosition
@@ -19,7 +20,7 @@ private const val CSV_FUNCTION = "csv"
  */
 class FunctionDocumentationHoverSupplierTest {
     private val docs = DirectoryDocsIndexSource(File("src/jvmTest/resources/docs").toFsEntry())
-    private val supplier = FunctionDocumentationHoverSupplier(docs)
+    private val supplier = FunctionDocumentationHoverSupplier(DocsFunctionCatalogue(docs))
 
     /**
      * Helper function to get hover information for a given text and position.

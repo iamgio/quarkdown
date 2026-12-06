@@ -1,14 +1,14 @@
 package com.quarkdown.lsp.completion.function.name
 
 import com.quarkdown.lsp.TextDocument
-import com.quarkdown.lsp.cache.CacheableFunctionCatalogue
+import com.quarkdown.lsp.catalogue.FunctionCatalogue
 import com.quarkdown.lsp.completion.CompletionSupplier
 import com.quarkdown.lsp.completion.toCompletionItem
-import com.quarkdown.lsp.documentation.DocsIndexSource
 import com.quarkdown.lsp.model.Completion
 import com.quarkdown.lsp.model.CursorPosition
 import com.quarkdown.lsp.pattern.QuarkdownPatterns
 import com.quarkdown.lsp.util.getLineUntilPosition
+import com.quarkdown.lsp.util.toOffset
 
 /**
  * Provides completion items for regular (non-chained) function names by scanning documentation files.
@@ -18,10 +18,10 @@ import com.quarkdown.lsp.util.getLineUntilPosition
  * - `.func|`
  *
  * This supplier is proxied by [FunctionNameCompletionSupplier].
- * @param docs the source of the documentation index to extract function data from
+ * @param catalogue the functions that can be called, looked up at the position of the call
  */
 class RegularFunctionNameCompletionSupplier(
-    private val docs: DocsIndexSource,
+    private val catalogue: FunctionCatalogue,
 ) : CompletionSupplier {
     // Pattern to match a function call at cursor position.
     private val callPattern = Regex("${QuarkdownPatterns.FunctionCall.identifierInCall}$")
@@ -36,8 +36,8 @@ class RegularFunctionNameCompletionSupplier(
         // The name of the function call at the cursor position to complete.
         val snippet: String = callPattern.find(line)?.value ?: return emptyList()
 
-        return CacheableFunctionCatalogue
-            .searchAll(this.docs, snippet)
+        return catalogue
+            .search(document, position.toOffset(text), snippet)
             .map { it.toCompletionItem(chained = false) }
             .toList()
     }

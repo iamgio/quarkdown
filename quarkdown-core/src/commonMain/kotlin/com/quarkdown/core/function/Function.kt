@@ -66,7 +66,7 @@ fun Function<*>.signatureAsString(includeName: Boolean = true) =
         append("(")
         append(
             parameters
-                .filterNot { it.isInjected }
+                .filterBindable()
                 .joinToString { parameter ->
                     buildString {
                         if (parameter.isOptional) append("optional ")

@@ -1,10 +1,10 @@
 package com.quarkdown.lsp.completion.function.name
 
-import com.quarkdown.lsp.cache.CacheableFunctionCatalogue
+import com.quarkdown.lsp.TextDocument
 import com.quarkdown.lsp.cache.DocumentedFunction
+import com.quarkdown.lsp.catalogue.FunctionCatalogue
 import com.quarkdown.lsp.completion.function.AbstractFunctionCompletionSupplier
 import com.quarkdown.lsp.completion.toCompletionItem
-import com.quarkdown.lsp.documentation.DocsIndexSource
 import com.quarkdown.lsp.model.Completion
 import com.quarkdown.lsp.pattern.QuarkdownPatterns
 import com.quarkdown.lsp.tokenizer.FunctionCall
@@ -21,11 +21,11 @@ import com.quarkdown.lsp.util.remainderUntilIndex
  * - `.function::func|`
  *
  * This supplier is proxied by [FunctionNameCompletionSupplier].
- * @param docs the source of the documentation index to extract function data from
+ * @param catalogue the functions that can be called, looked up at the position of the call
  */
 class ChainedFunctionNameCompletionSupplier(
-    docs: DocsIndexSource,
-) : AbstractFunctionCompletionSupplier(docs) {
+    catalogue: FunctionCatalogue,
+) : AbstractFunctionCompletionSupplier(catalogue) {
     /**
      * Transforms the cursor index to force it to be part of the function call.
      * so that the returned index is always part of the function call.
@@ -42,6 +42,7 @@ class ChainedFunctionNameCompletionSupplier(
     ) = cursorIndex - QuarkdownPatterns.FunctionCall.CHAIN_SEPARATOR.length
 
     override fun getCompletionItems(
+        document: TextDocument,
         call: FunctionCall,
         function: DocumentedFunction?,
         cursorIndex: Int,
@@ -59,8 +60,8 @@ class ChainedFunctionNameCompletionSupplier(
                 ?.lexeme
                 ?: ""
 
-        return CacheableFunctionCatalogue
-            .searchAll(super.docs, snippet)
+        return catalogue
+            .search(document, originalCursorIndex, snippet)
             .map { it.toCompletionItem(chained = true) }
             .toList()
     }

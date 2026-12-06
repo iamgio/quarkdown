@@ -1,28 +1,29 @@
 package com.quarkdown.lsp.diagnostics.function
 
+import com.quarkdown.lsp.TextDocument
+import com.quarkdown.lsp.catalogue.FunctionCatalogue
 import com.quarkdown.lsp.diagnostics.AbstractFunctionCallDiagnosticsSupplier
 import com.quarkdown.lsp.diagnostics.SimpleDiagnostic
 import com.quarkdown.lsp.diagnostics.cause.DiagnosticCause
 import com.quarkdown.lsp.diagnostics.cause.UnresolvedParameterNameDiagnosticCause
-import com.quarkdown.lsp.documentation.DocsIndexSource
-import com.quarkdown.lsp.documentation.getDocumentation
 import com.quarkdown.lsp.tokenizer.FunctionCall
 import com.quarkdown.lsp.tokenizer.FunctionCallToken
 import com.quarkdown.quarkdoc.reader.DocsFunction
 
 /**
  * A diagnostics supplier that checks the existence of function parameter names that named arguments refer to.
- * @param docs the source of the documentation index
+ * @param catalogue the functions that can be called, looked up at the position of the call
  */
 class FunctionUnresolvedParameterNameDiagnosticsSupplier(
-    private val docs: DocsIndexSource,
+    private val catalogue: FunctionCatalogue,
 ) : AbstractFunctionCallDiagnosticsSupplier() {
     override fun getDiagnostics(
+        document: TextDocument,
         functionName: String,
         tokens: List<FunctionCallToken>,
         call: FunctionCall,
     ): List<SimpleDiagnostic> {
-        val function = getDocumentation(this.docs, functionName) ?: return emptyList()
+        val function = catalogue.find(document, call.range.first, functionName) ?: return emptyList()
 
         return tokens
             .asSequence()

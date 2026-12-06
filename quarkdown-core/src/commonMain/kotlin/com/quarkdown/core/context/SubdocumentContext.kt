@@ -4,7 +4,6 @@ import com.quarkdown.core.ast.attributes.MutableAstAttributes
 import com.quarkdown.core.document.DocumentInfo
 import com.quarkdown.core.document.sub.Subdocument
 import com.quarkdown.core.filesystem.FileSystem
-import com.quarkdown.core.function.Function
 import com.quarkdown.core.pipeline.Pipeline
 
 /**
@@ -13,7 +12,7 @@ import com.quarkdown.core.pipeline.Pipeline
  *
  * This is mainly designed to be forked for subdocuments, where a new context is needed to process them.
  * Each subdocument context shares most properties with its parent context, but maintains its own state for certain aspects like document info.
- * Source locations are shared, so that nodes parsed by a subdocument can be located from the parent, too.
+ * Source locations are shared, so that what a subdocument parses can be looked up from the parent, too.
  *
  * [ScopeContext] inherits from this class, and shares the parent's document info instead.
  *
@@ -27,9 +26,13 @@ open class SubdocumentContext(
     private val _fileSystem: FileSystem? = null,
 ) : MutableContext(
         flavor = parent.flavor,
-        libraries = emptyList(),
         subdocument = subdocument,
-        attributes = MutableAstAttributes(sourceLocations = parent.attributes.sourceLocations),
+        attributes =
+            MutableAstAttributes(
+                sourceLocations = parent.attributes.sourceLocations,
+                sourceScopes = parent.attributes.sourceScopes,
+            ),
+        functionScope = FunctionScope(parent.functionScope),
     ),
     ChildContext<MutableContext> {
     override var attachedPipeline: Pipeline?
@@ -52,13 +55,6 @@ open class SubdocumentContext(
      */
     override val fileSystem: FileSystem
         get() = _fileSystem ?: super.fileSystem
-
-    /**
-     * If no matching function is found among this [SubdocumentContext]'s own [libraries],
-     * [parent]'s libraries are scanned.
-     * @see Context.getFunctionByName
-     */
-    override fun getFunctionByName(name: String): Function<*>? = super.getFunctionByName(name) ?: parent.getFunctionByName(name)
 
     /**
      * A subdocument inherits the parent's `.extend` registrations, but new ones declared inside it

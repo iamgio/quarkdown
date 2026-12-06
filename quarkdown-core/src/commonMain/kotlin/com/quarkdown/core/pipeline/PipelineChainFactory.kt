@@ -1,5 +1,8 @@
 package com.quarkdown.core.pipeline
 
+import com.quarkdown.core.ast.AstRoot
+import com.quarkdown.core.media.storage.options.MediaStorageOptions
+import com.quarkdown.core.media.storage.options.ReadOnlyMediaStorageOptions
 import com.quarkdown.core.pipeline.output.OutputResource
 import com.quarkdown.core.pipeline.stage.PipelineStage
 import com.quarkdown.core.pipeline.stage.then
@@ -20,32 +23,42 @@ import com.quarkdown.core.rendering.RenderingComponents
 import com.quarkdown.core.source.SourceInput
 
 /**
- * Factory for creating standard pipeline stage chains.
+ * Factory for standard pipeline stage chains.
  */
 object PipelineChainFactory {
     /**
-     * Creates a full pipeline stage chain that processes the input source text
-     * through all stages, up to resource generation.
-     *
-     * @param input the source input to be processed
-     * @param renderingComponents the rendering components to use in the rendering stages
-     * @return a pipeline stage that processes the input source text and produces output resources
+     * Shared frontend chain from source lexing through function call expansion and AST rewriting.
+     */
+    private fun expansionChain(
+        input: SourceInput,
+        preferredMediaStorageOptions: MediaStorageOptions = ReadOnlyMediaStorageOptions(),
+    ): PipelineStage<Unit, AstRoot> =
+        AttachmentStage then
+            LibrariesRegistrationStage then
+            LexingStage(input) then
+            ParsingStage then
+            AttributesUpdateStage(preferredMediaStorageOptions = preferredMediaStorageOptions) then
+            FunctionCallExpansionStage then
+            TreeRewriteStage
+
+    /**
+     * Creates a full pipeline stage chain from source lexing through resource generation.
      */
     fun fullChain(
         input: SourceInput,
         renderingComponents: RenderingComponents,
         options: PipelineOptions,
     ): PipelineStage<Unit, Set<OutputResource>> =
-        AttachmentStage then
-            LibrariesRegistrationStage then
-            LexingStage(input) then
-            ParsingStage then
-            AttributesUpdateStage(preferredMediaStorageOptions = renderingComponents.postRenderer.preferredMediaStorageOptions) then
-            FunctionCallExpansionStage then
-            TreeRewriteStage then
+        expansionChain(input, renderingComponents.postRenderer.preferredMediaStorageOptions) then
             TreeTraversalStage then
             RenderingStage(renderingComponents.nodeRenderer) thenOptionally
             PostRenderingStage(renderingComponents.postRenderer).takeIf { options.wrapOutput } then
             AfterAllRenderingPeek then
             ResourceGenerationStage(renderingComponents.postRenderer)
+
+    /**
+     * Creates a stage chain for document analysis: runs the frontend through function call expansion
+     * and tree rewriting, stopping before tree traversal and rendering.
+     */
+    fun analysisChain(input: SourceInput): PipelineStage<Unit, AstRoot> = expansionChain(input)
 }
