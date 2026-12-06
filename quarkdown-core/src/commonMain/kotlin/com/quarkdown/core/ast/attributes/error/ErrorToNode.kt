@@ -9,17 +9,25 @@ import com.quarkdown.core.function.error.FunctionException
 import com.quarkdown.core.function.error.InvalidFunctionCallException
 import com.quarkdown.core.pipeline.error.PipelineErrorHandler
 import com.quarkdown.core.pipeline.error.PipelineException
+import com.quarkdown.core.source.SourceLocation
 
 /**
  * Converts [this] exception to a renderable [Node], and performs the error handling provided by the [errorHandler] strategy.
  * @param errorHandler strategy to handle the error
+ * @param fallbackLocation where the node holding the error was written, used if the error does not tell where it comes from
  * @return [this] exception as a renderable [Node]
  */
-fun Throwable.asNode(errorHandler: PipelineErrorHandler): Node {
+fun Throwable.asNode(
+    errorHandler: PipelineErrorHandler,
+    fallbackLocation: SourceLocation? = null,
+): Node {
     // The function that the error originated from, if any.
     val sourceFunction = (this as? FunctionException)?.function
 
-    return errorHandler.handle(this, sourceFunction) {
+    // Where the failing call was written: the call the error is about, which may be nested in the node's own call.
+    val location = (this as? InvalidFunctionCallException)?.call?.location ?: fallbackLocation
+
+    return errorHandler.handle(this, sourceFunction, location) {
         Box.error(
             message =
                 when (this) {
@@ -27,20 +35,14 @@ fun Throwable.asNode(errorHandler: PipelineErrorHandler): Node {
                     else -> buildInline { text(message ?: this::class.simpleName ?: "Unknown error") }
                 },
             title = sourceFunction?.name,
-            sourceText = (this as? InvalidFunctionCallException)?.call?.sourceText,
+            sourceText = location?.readableText?.trim(),
+            stackTrace = location?.stackTrace().orEmpty(),
         )
     }
 }
 
 /**
- * The source code of this function call as it was lexed, if it is known where the call was written:
- * the text of its location without what does not belong to the call, such as the `> ` of a block quote line.
+ * Where this function call was written, if known.
  */
-private val FunctionCall<*>.sourceText: String?
-    get() {
-        val node = sourceNode ?: return null
-        return context
-            ?.locationOf(node)
-            ?.readableText
-            ?.trim()
-    }
+private val FunctionCall<*>.location: SourceLocation?
+    get() = sourceNode?.let { context?.locationOf(it) }

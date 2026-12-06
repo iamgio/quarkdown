@@ -3,7 +3,7 @@ package com.quarkdown.core.ast.attributes.error
 import com.quarkdown.core.ast.Node
 import com.quarkdown.core.context.Context
 import com.quarkdown.core.context.errorHandler
-import com.quarkdown.core.pipeline.error.PipelineErrorHandler
+import com.quarkdown.core.context.locationOf
 import com.quarkdown.core.visitor.node.NodeVisitor
 
 /**
@@ -13,10 +13,10 @@ import com.quarkdown.core.visitor.node.NodeVisitor
  */
 interface ErrorCapableNode : Node {
     /**
-     * The error that occurred during processing, paired with the [PipelineErrorHandler] strategy to handle it.
+     * The error that occurred during processing, with the strategy to handle it and where this node was written.
      * If `null`, no error occurred and the node is rendered normally via [acceptOnSuccess].
      */
-    var error: Pair<Throwable, PipelineErrorHandler>?
+    var error: NodeError?
 
     /**
      * Visits this node with the given [visitor] when no error is present.
@@ -32,13 +32,14 @@ interface ErrorCapableNode : Node {
      */
     override fun <T> accept(visitor: NodeVisitor<T>): T =
         error
-            ?.let { (throwable, handler) -> throwable.asNode(handler) }
+            ?.let { it.throwable.asNode(it.handler, it.location) }
             ?.accept(visitor)
             ?: acceptOnSuccess(visitor)
 }
 
 /**
- * Sets the given [throwable] as the error of this node, paired with the error handler from [context].
+ * Sets the given [throwable] as the error of this node, with the error handler from [context]
+ * and the location of this node.
  * @param throwable the error to set
  * @param context context to retrieve the error handler from
  */
@@ -46,5 +47,5 @@ fun ErrorCapableNode.setError(
     throwable: Throwable,
     context: Context,
 ) {
-    error = throwable to (context.errorHandler ?: throw throwable)
+    error = NodeError(throwable, context.errorHandler ?: throw throwable, context.locationOf(this))
 }
