@@ -1,0 +1,7 @@
+.function {greet}
+    name:
+    Hi **.name**
+
+.function {outer}
+    who:
+    .greet {.who}

@@ -1,5 +1,6 @@
 package com.quarkdown.test.util
 
+import com.quarkdown.core.ast.AstRoot
 import com.quarkdown.core.context.Context
 import com.quarkdown.core.context.MutableContext
 import com.quarkdown.core.context.options.MutableContextOptions
@@ -20,6 +21,7 @@ import com.quarkdown.core.pipeline.error.PipelineErrorHandler
 import com.quarkdown.core.pipeline.error.StrictPipelineErrorHandler
 import com.quarkdown.core.pipeline.output.OutputResource
 import com.quarkdown.core.rendering.RenderingComponents
+import com.quarkdown.core.source.Source
 import com.quarkdown.rendering.html.extension.html
 import com.quarkdown.stdlib.Stdlib
 import java.io.File
@@ -58,8 +60,10 @@ val DEFAULT_OPTIONS =
  * @param subdocumentNaming the strategy used to determine subdocument output file names
  * @param previewMode whether to simulate preview mode, which suppresses certain resources from being generated
  * @param packageResolver host strategy that resolves package references
+ * @param sourcePath path of the file [source] is the content of, if it is to be compiled as a file
  * @param outputResourceHook action run after the pipeline execution, with the output resource as a parameter
  * @param afterPostRenderingHook action run after post-rendering. Parameters are the pipeline context and the post-rendered result
+ * @param afterTreeRewriteHook action run after the tree rewrite. Parameters are the pipeline context and the rewritten tree
  * @param afterRenderingHook action run after rendering. Parameters are the pipeline context and the rendered result
  */
 fun execute(
@@ -78,8 +82,10 @@ fun execute(
     subdocumentNaming: SubdocumentOutputNaming = SubdocumentOutputNaming.FILE_NAME,
     previewMode: Boolean = false,
     packageResolver: PackageResolver = PackageResolver.Unsupported,
+    sourcePath: String? = null,
     outputResourceHook: Context.(OutputResource?) -> Unit = {},
     afterPostRenderingHook: Context.(CharSequence) -> Unit = {},
+    afterTreeRewriteHook: Context.(AstRoot) -> Unit = {},
     afterRenderingHook: Context.(CharSequence) -> Unit,
 ) {
     val context =
@@ -99,6 +105,9 @@ fun execute(
 
     val hooks =
         PipelineHooks(
+            afterTreeRewrite = {
+                afterTreeRewriteHook(readOnlyContext, it)
+            },
             afterTreeTraversal = {
                 context.subdocumentGraph = subdocumentGraph(context.subdocumentGraph)
             },
@@ -128,6 +137,6 @@ fun execute(
             hooks,
         )
 
-    val resource = pipeline.execute(source)
+    val resource = pipeline.execute(sourcePath?.let { Source.File(it, source) } ?: Source.Generated(source))
     outputResourceHook(context, resource)
 }

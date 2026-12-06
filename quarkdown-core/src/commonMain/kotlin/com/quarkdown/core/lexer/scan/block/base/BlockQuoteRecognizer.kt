@@ -12,6 +12,7 @@ import com.quarkdown.core.lexer.scan.block.match
 import com.quarkdown.core.lexer.scan.contentScanner
 import com.quarkdown.core.lexer.scan.scanner
 import com.quarkdown.core.lexer.tokens.BlockQuoteToken
+import com.quarkdown.core.source.select
 
 private const val QUOTE_MARKER = '>'
 
@@ -39,12 +40,13 @@ class BlockQuoteRecognizer(
                 }
             }
         val content =
-            buildString {
-                for (offset in 0 until extent.lineCount) {
-                    if (offset > 0) append('\n')
-                    cursor.peek(offset)!!.appendWithoutQuoteMarker(this)
-                }
-            }
+            cursor.current.input.select(
+                (0 until extent.lineCount).map { offset ->
+                    val line = cursor.peek(offset)!!
+                    val terminator = if (offset < extent.lineCount - 1) 1 else 0
+                    line.contentStartWithoutQuoteMarker() until line.end + terminator
+                },
+            )
         return cursor.match(extent) { BlockQuoteToken(it, content) }
     }
 
@@ -73,15 +75,12 @@ private fun Line.isEmptyQuoteLine(): Boolean {
 /**
  * Any amount of leading spaces, one quote marker and one optional space or tab are syntax. A lazy
  * continuation line has no marker and is kept as it is.
- * @return the line without its quote marker
+ * @return the position the line's content starts at, past its quote marker
  */
-private fun Line.appendWithoutQuoteMarker(builder: StringBuilder) {
-    val contentStart =
-        scanner().run {
-            takeWhile { it == ' ' }
-            if (!take(QUOTE_MARKER)) return@run start
-            takeIf { it == ' ' || it == '\t' }
-            index
-        }
-    builder.append(sourceOf(), contentStart, end)
-}
+private fun Line.contentStartWithoutQuoteMarker(): Int =
+    scanner().run {
+        takeWhile { it == ' ' }
+        if (!take(QUOTE_MARKER)) return@run start
+        takeIf { it == ' ' || it == '\t' }
+        index
+    }

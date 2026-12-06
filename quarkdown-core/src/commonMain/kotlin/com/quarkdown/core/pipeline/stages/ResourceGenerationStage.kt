@@ -9,6 +9,7 @@ import com.quarkdown.core.pipeline.output.OutputResource
 import com.quarkdown.core.pipeline.stage.PipelineStage
 import com.quarkdown.core.pipeline.stage.SharedPipelineData
 import com.quarkdown.core.rendering.PostRenderer
+import com.quarkdown.core.source.Source
 
 /**
  * Pipeline stage responsible for generating output resources from the rendered content.
@@ -57,6 +58,6 @@ class ResourceGenerationStage(
             .flatMap { nextSubdocument ->
                 val subContext = SubdocumentContext(parent = context, subdocument = nextSubdocument)
                 context.sharedSubdocumentsData = context.sharedSubdocumentsData.addContext(nextSubdocument, subContext)
-                pipeline.copy(subContext).executeUnwrapped(nextSubdocument.content)
+                pipeline.copy(subContext).executeUnwrapped(Source.File(nextSubdocument.path, nextSubdocument.content.toString()))
             }.toSet()
 }

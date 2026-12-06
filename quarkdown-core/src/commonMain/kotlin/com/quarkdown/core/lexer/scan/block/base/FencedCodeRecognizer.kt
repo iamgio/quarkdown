@@ -15,6 +15,8 @@ import com.quarkdown.core.lexer.scan.contentScanner
 import com.quarkdown.core.lexer.scan.scanner
 import com.quarkdown.core.lexer.scan.titleOpeningFor
 import com.quarkdown.core.lexer.tokens.FencesCodeToken
+import com.quarkdown.core.source.SourceInput
+import com.quarkdown.core.source.slice
 
 /**
  * Shortest run of fence characters that opens or closes a fenced block.
@@ -33,7 +35,7 @@ private val FENCE_CHARS = charArrayOf(BACKTICK, TILDE_FENCE)
  */
 private class FenceHeader(
     val language: String?,
-    val caption: String?,
+    val caption: SourceInput?,
     val customId: String?,
 )
 
@@ -84,7 +86,7 @@ object FencedCodeRecognizer : BlockRecognizer {
 private fun Line.parseFenceHeader(from: Int): FenceHeader {
     val customId = CustomIds.trailing(this, from, end)
     val captionStart = trailingTitleStart(from, customId.contentEnd)
-    val caption = captionStart?.let { sourceSlice(it, customId.contentEnd) }
+    val caption = captionStart?.let { input.slice(it, customId.contentEnd) }
     val languageEnd = captionStart?.let { trimmedEnd(from, it) } ?: customId.contentEnd
     val language =
         scanner(from, languageEnd).run {
@@ -115,7 +117,7 @@ private fun Line.trailingTitleStart(
 ): Int? {
     val closing = charAt(end - 1) ?: return null
     val opening = titleOpeningFor(closing) ?: return null
-    val source = sourceOf()
+    val source = input.source.text
     return (end - 2 downTo from).firstOrNull { Matchers.unescapedMatch(source, it, opening) != 0 }
 }
 

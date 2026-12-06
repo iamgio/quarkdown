@@ -1,6 +1,7 @@
 package com.quarkdown.core.lexer.scan.inline.quarkdown
 
 import com.quarkdown.core.lexer.tokens.TextSymbolToken
+import com.quarkdown.core.source.SourceInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -10,7 +11,7 @@ class TextSymbolRecognizerTest {
         replacement: TextSymbolReplacement,
         source: String,
         index: Int = 0,
-    ) = replacement.toRecognizer().recognize("$source\n", index)?.token as TextSymbolToken?
+    ) = replacement.toRecognizer().recognize(SourceInput.of("$source\n"), index)?.token as TextSymbolToken?
 
     @Test
     fun `matches the case-insensitive literals`() {

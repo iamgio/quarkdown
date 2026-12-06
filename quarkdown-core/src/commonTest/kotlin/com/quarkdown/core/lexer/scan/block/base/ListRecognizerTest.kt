@@ -1,8 +1,8 @@
 package com.quarkdown.core.lexer.scan.block.base
 
 import com.quarkdown.core.lexer.scan.LineCursor
-import com.quarkdown.core.lexer.scan.Lines
 import com.quarkdown.core.lexer.scan.block.BaseInterruptions
+import com.quarkdown.core.lexer.scan.testLines
 import com.quarkdown.core.lexer.tokens.OrderedListToken
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,7 +16,7 @@ class ListRecognizerTest {
         recognizer: ListRecognizer,
         source: String,
     ) = recognizer
-        .open(LineCursor(Lines.of("$source\n"), 0))
+        .open(LineCursor(testLines("$source\n"), 0))
         ?.token
         ?.data
         ?.text
@@ -44,7 +44,7 @@ class ListRecognizerTest {
 
     @Test
     fun `reads the ordered marker and declines the wrong kind`() {
-        val token = ordered.open(LineCursor(Lines.of("3. a\n"), 0))!!.token as OrderedListToken
+        val token = ordered.open(LineCursor(testLines("3. a\n"), 0))!!.token as OrderedListToken
         assertEquals("3.", token.marker.trim())
         assertNull(text(ordered, "- a"))
         assertNull(text(unordered, "1. a"))

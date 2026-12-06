@@ -8,7 +8,7 @@ class LineCursorTest {
     private fun cursor(
         source: String,
         index: Int = 0,
-    ) = LineCursor(Lines.of(source), index)
+    ) = LineCursor(testLines(source), index)
 
     @Test
     fun `peeks within bounds and returns null past the end`() {
@@ -31,6 +31,7 @@ class LineCursorTest {
         val cursor = cursor("ab\ncd\nef")
         assertEquals(3, cursor.spanTo(1))
         assertEquals(6, cursor.spanTo(2))
-        assertEquals(8, cursor.spanTo(3))
+        // The last line is terminated by the end-of-input newline.
+        assertEquals(9, cursor.spanTo(3))
     }
 }

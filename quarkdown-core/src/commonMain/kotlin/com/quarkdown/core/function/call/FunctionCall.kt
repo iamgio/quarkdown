@@ -38,7 +38,27 @@ data class FunctionCall<T : OutputValue<*>>(
      * @throws PipelineException if the maximum call depth is exceeded
      * @throws Exception if the validation through [Function.validators] does not succeed
      */
-    fun execute(): T {
+    fun execute(): T = execute { it }
+
+    /**
+     * Checks the call validity, calls the function and maps its output.
+     * Both are part of the expansion of this call: the nodes parsed meanwhile, including those [mapOutput]
+     * parses from the output, are known to be produced by this call.
+     * @param mapOutput maps the function output, for instance to the nodes it stands for
+     * @return the mapped output
+     * @throws PipelineException if the maximum call depth is exceeded
+     * @throws Exception if the validation through [Function.validators] does not succeed
+     */
+    fun <R> execute(mapOutput: (T) -> R): R {
+        val locations = context?.attributes?.sourceLocations
+        if (locations == null || sourceNode == null) return mapOutput(invoke())
+        return locations.expanding(sourceNode) { mapOutput(invoke()) }
+    }
+
+    /**
+     * Validates and invokes the function.
+     */
+    private fun invoke(): T {
         this.validate()
 
         // Allows binding each argument to its parameter.

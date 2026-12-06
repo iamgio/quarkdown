@@ -1,13 +1,11 @@
 package com.quarkdown.core.pipeline.stages
 
 import com.quarkdown.core.ast.AstRoot
-import com.quarkdown.core.ast.Node
 import com.quarkdown.core.lexer.Token
-import com.quarkdown.core.lexer.acceptAll
+import com.quarkdown.core.parser.parse
 import com.quarkdown.core.pipeline.PipelineHooks
 import com.quarkdown.core.pipeline.stage.PipelineStage
 import com.quarkdown.core.pipeline.stage.SharedPipelineData
-import com.quarkdown.core.visitor.token.TokenVisitor
 
 /**
  * Pipeline stage responsible for parsing tokens into an abstract syntax tree (AST).
@@ -21,13 +19,5 @@ object ParsingStage : PipelineStage<Sequence<Token>, AstRoot> {
     override fun process(
         input: Sequence<Token>,
         data: SharedPipelineData,
-    ): AstRoot {
-        val parser: TokenVisitor<Node> =
-            data.context.flavor.parserFactory
-                .newParser(data.context)
-
-        val nodes = input.acceptAll(parser).toList()
-
-        return AstRoot(children = nodes)
-    }
+    ): AstRoot = AstRoot(children = data.context.parse(input))
 }

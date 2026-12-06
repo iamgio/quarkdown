@@ -3,6 +3,7 @@ package com.quarkdown.core.pipeline.session
 import com.quarkdown.core.context.MutableContext
 import com.quarkdown.core.pipeline.Pipeline
 import com.quarkdown.core.pipeline.output.OutputResource
+import com.quarkdown.core.source.Source
 
 /**
  * A long-lived compilation environment, where a template [Pipeline] is set up once,
@@ -35,5 +36,12 @@ class QuarkdownSession(
      * @param source Quarkdown source code
      * @return the generated output resource, if any
      */
-    fun compile(source: CharSequence): OutputResource? = createContext().use { createPipeline(it).execute(source) }
+    fun compile(source: CharSequence): OutputResource? = compile(Source.Generated(source.toString()))
+
+    /**
+     * Compiles a source, typically a file, so that the nodes of the document are located in it.
+     * @param source Quarkdown source
+     * @return the generated output resource, if any
+     */
+    fun compile(source: Source): OutputResource? = createContext().use { createPipeline(it).execute(source) }
 }

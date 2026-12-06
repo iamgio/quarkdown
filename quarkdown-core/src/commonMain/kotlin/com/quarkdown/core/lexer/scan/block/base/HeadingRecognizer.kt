@@ -12,6 +12,7 @@ import com.quarkdown.core.lexer.scan.block.extent
 import com.quarkdown.core.lexer.scan.block.match
 import com.quarkdown.core.lexer.scan.contentScanner
 import com.quarkdown.core.lexer.tokens.HeadingToken
+import com.quarkdown.core.source.slice
 
 private const val HEADING_MARKER = '#'
 
@@ -38,7 +39,7 @@ object HeadingRecognizer : BlockRecognizer {
                 data,
                 depth = depth,
                 isDecorative = isDecorative,
-                content = line.sourceSlice(contentStart, customId.contentEnd),
+                content = line.input.slice(contentStart, customId.contentEnd),
                 customId = customId.value,
             )
         }

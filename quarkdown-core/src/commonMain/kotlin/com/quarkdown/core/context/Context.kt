@@ -1,5 +1,6 @@
 package com.quarkdown.core.context
 
+import com.quarkdown.core.ast.Node
 import com.quarkdown.core.ast.attributes.AstAttributes
 import com.quarkdown.core.ast.quarkdown.FunctionCallNode
 import com.quarkdown.core.context.options.ContextOptions
@@ -21,6 +22,8 @@ import com.quarkdown.core.packages.PackageResolver
 import com.quarkdown.core.permissions.PermissionHolder
 import com.quarkdown.core.pipeline.Pipeline
 import com.quarkdown.core.pipeline.error.PipelineErrorHandler
+import com.quarkdown.core.source.SourceLocation
+import com.quarkdown.core.source.SourceLocations
 
 /**
  * Container of information about the current state of the pipeline, shared across the whole pipeline itself.
@@ -171,6 +174,13 @@ interface Context : PermissionHolder {
  */
 val Context.errorHandler: PipelineErrorHandler?
     get() = attachedPipeline?.options?.errorHandler
+
+/**
+ * @param node node to locate
+ * @return where [node] was written and which function calls led to it being parsed, or `null` if it has no location
+ * @see SourceLocations
+ */
+fun Context.locationOf(node: Node): SourceLocation? = attributes.sourceLocations[node]
 
 /**
  * The package resolver of the attached pipeline, or [PackageResolver.Unsupported] if no pipeline is attached.

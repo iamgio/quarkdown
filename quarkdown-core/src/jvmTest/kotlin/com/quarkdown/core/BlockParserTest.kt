@@ -28,11 +28,13 @@ import com.quarkdown.core.ast.quarkdown.block.ImageFigure
 import com.quarkdown.core.ast.quarkdown.block.Math
 import com.quarkdown.core.ast.quarkdown.block.PageBreak
 import com.quarkdown.core.context.MutableContext
+import com.quarkdown.core.context.locationOf
 import com.quarkdown.core.document.size.cm
 import com.quarkdown.core.document.size.inch
 import com.quarkdown.core.document.size.mm
 import com.quarkdown.core.document.size.px
 import com.quarkdown.core.flavor.MarkdownFlavor
+import com.quarkdown.core.flavor.newBlockLexer
 import com.quarkdown.core.flavor.quarkdown.QuarkdownFlavor
 import com.quarkdown.core.function.call.UncheckedFunctionCall
 import com.quarkdown.core.util.node.toPlainText
@@ -65,7 +67,7 @@ class BlockParserTest {
 
         val lexer = flavor.lexerFactory.newBlockLexer(source)
         val parser = flavor.parserFactory.newParser(context)
-        return nodesIterator(lexer, parser, assertType)
+        return nodesIterator(lexer, parser, assertType, context)
     }
 
     private val TextNode.rawText: String
@@ -1090,7 +1092,7 @@ class BlockParserTest {
         with(nodes.next()) {
             assertEquals("function", name)
             assertEquals(0, arguments.size)
-            assertEquals(0..9, sourceRange)
+            assertEquals(0 until 9, context.locationOf(this)?.let { it.start until it.endExclusive })
         }
 
         with(nodes.next()) {
@@ -1100,7 +1102,7 @@ class BlockParserTest {
             assertEquals("arg2", arguments[1].value.unwrappedValue)
             assertFalse(arguments[0].isBody)
             assertFalse(arguments[1].isBody)
-            assertEquals(11..34, sourceRange)
+            assertEquals(11 until 34, context.locationOf(this)?.let { it.start until it.endExclusive })
         }
 
         with(nodes.next()) {
@@ -1120,7 +1122,10 @@ class BlockParserTest {
 
             assertEquals(
                 "body content",
-                arguments.first().value.unwrappedValue,
+                arguments
+                    .first()
+                    .value.unwrappedValue
+                    .toString(),
             )
         }
 
@@ -1131,7 +1136,10 @@ class BlockParserTest {
 
             assertEquals(
                 "body content",
-                arguments.first().value.unwrappedValue,
+                arguments
+                    .first()
+                    .value.unwrappedValue
+                    .toString(),
             )
         }
 
@@ -1142,9 +1150,12 @@ class BlockParserTest {
 
             assertEquals(
                 "body content\nbody **content**",
-                arguments.first().value.unwrappedValue,
+                arguments
+                    .first()
+                    .value.unwrappedValue
+                    .toString(),
             )
-            assertEquals(130..176, sourceRange)
+            assertEquals(130 until 176, context.locationOf(this)?.let { it.start until it.endExclusive })
         }
 
         with(nodes.next()) {
@@ -1153,7 +1164,10 @@ class BlockParserTest {
             assertTrue(arguments.first().isBody)
             assertEquals(
                 "  body content\nbody content",
-                arguments.first().value.unwrappedValue,
+                arguments
+                    .first()
+                    .value.unwrappedValue
+                    .toString(),
             )
         }
 
@@ -1163,7 +1177,10 @@ class BlockParserTest {
             assertTrue(arguments.first().isBody)
             assertEquals(
                 "body content\n\nbody content\n\nbody content",
-                arguments.first().value.unwrappedValue,
+                arguments
+                    .first()
+                    .value.unwrappedValue
+                    .toString(),
             )
         }
 
@@ -1188,7 +1205,7 @@ class BlockParserTest {
                 assertTrue(this.isBody)
                 assertEquals(
                     "body content\n\n  body content\n\nbody content",
-                    value.unwrappedValue,
+                    value.unwrappedValue.toString(),
                 )
             }
         }
@@ -1229,7 +1246,7 @@ class BlockParserTest {
                 assertTrue(this.isBody)
                 assertEquals(
                     "body content",
-                    value.unwrappedValue,
+                    value.unwrappedValue.toString(),
                 )
             }
         }

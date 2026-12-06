@@ -13,13 +13,14 @@ import com.quarkdown.core.lexer.scan.inline.takeLabel
 import com.quarkdown.core.lexer.scan.takeEscape
 import com.quarkdown.core.lexer.tokens.ReferenceFootnoteToken
 import com.quarkdown.core.lexer.tokens.ReferenceLinkToken
+import com.quarkdown.core.source.SourceInput
 
 /**
  * A reference in a second bracket pair.
  * @param value the raw reference, or `null` when the brackets were empty, blank or absent
  */
 private class ReferenceTail(
-    val value: String?,
+    val value: SourceInput?,
 )
 
 /**
@@ -29,13 +30,13 @@ private class ReferenceTail(
  */
 object ReferenceLinkRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        if (source.getOrNull(index) != LABEL_BEGIN) return null
-        val scanner = Scanner(source, index = index)
+        if (input.charAt(index) != LABEL_BEGIN) return null
+        val scanner = Scanner(input, index = index)
         val (label, tail) = scanner.takeLabel { takeReferenceTail() } ?: return null
-        return inlineMatch(source, index, scanner.index) { ReferenceLinkToken(it, label = label, reference = tail.value) }
+        return inlineMatch(input, index, scanner.index) { ReferenceLinkToken(it, label = label, reference = tail.value) }
     }
 }
 
@@ -44,15 +45,15 @@ object ReferenceLinkRecognizer : InlineRecognizer {
  */
 object ReferenceFootnoteRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        if (source.getOrNull(index) != LABEL_BEGIN) return null
-        val scanner = Scanner(source, index = index)
+        if (input.charAt(index) != LABEL_BEGIN) return null
+        val scanner = Scanner(input, index = index)
         if (!scanner.take(LABEL_BEGIN) || !scanner.take(FOOTNOTE_MARKER)) return null
         val (label, definition) = scanner.takeFootnoteBody()
         if (!scanner.take(LABEL_END)) return null
-        return inlineMatch(source, index, scanner.index) { ReferenceFootnoteToken(it, label = label, definition = definition) }
+        return inlineMatch(input, index, scanner.index) { ReferenceFootnoteToken(it, label = label, definition = definition) }
     }
 }
 
@@ -63,14 +64,14 @@ object ReferenceFootnoteRecognizer : InlineRecognizer {
  * @return the tail
  */
 private fun Scanner.takeReferenceTail(): ReferenceTail {
-    var reference: String? = null
+    var reference: SourceInput? = null
     step {
         if (!take(LABEL_BEGIN)) return@step false
         if (take(LABEL_END)) return@step true
         val mark = mark()
         repeatWhile { takeEscape() || takeIf { it != LABEL_BEGIN && it != LABEL_END } }
-        val candidate = sliceFrom(mark)
-        if (!take(LABEL_END) || candidate.isBlank()) return@step false
+        val candidate = inputFrom(mark)
+        if (!take(LABEL_END) || candidate.text.isBlank()) return@step false
         reference = candidate
         true
     }
@@ -82,7 +83,7 @@ private fun Scanner.takeReferenceTail(): ReferenceTail {
  * usable definition belongs to the label: `[^a:]` is a footnote labelled `a:`, not a malformed one.
  * @return the raw label and definition
  */
-private fun Scanner.takeFootnoteBody(): Pair<String, String?> {
+private fun Scanner.takeFootnoteBody(): Pair<String, SourceInput?> {
     val mark = mark()
     while (true) {
         repeatWhile {
@@ -90,8 +91,8 @@ private fun Scanner.takeFootnoteBody(): Pair<String, String?> {
         }
         val labelEnd = mark()
         val definition = takeFootnoteDefinition()
-        if (definition != null) return source.substring(mark, labelEnd) to definition
-        if (!take(DEFINITION_MARKER)) return source.substring(mark, labelEnd) to null
+        if (definition != null) return input.text(mark, labelEnd) to definition
+        if (!take(DEFINITION_MARKER)) return input.text(mark, labelEnd) to null
     }
 }
 
@@ -99,11 +100,11 @@ private fun Scanner.takeFootnoteBody(): Pair<String, String?> {
  * Consumes the footnote's optional definition, introduced by a colon.
  * @return the raw definition, or `null` when there is none
  */
-private fun Scanner.takeFootnoteDefinition(): String? =
+private fun Scanner.takeFootnoteDefinition(): SourceInput? =
     attempt {
         if (!take(DEFINITION_MARKER)) return@attempt null
         takeSpacesAndTabs()
         val mark = mark()
         repeatWhile { takeEscape() || takeBacktickSpan() || takeIf { it != LABEL_BEGIN && it != LABEL_END } }
-        sliceFrom(mark).takeIf { it.isNotEmpty() }
+        inputFrom(mark).takeIf { !it.isEmpty() }
     }

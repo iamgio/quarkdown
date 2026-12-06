@@ -2,6 +2,8 @@ package com.quarkdown.core
 
 import com.quarkdown.core.flavor.MarkdownFlavor
 import com.quarkdown.core.flavor.base.BaseMarkdownFlavor
+import com.quarkdown.core.flavor.newBlockLexer
+import com.quarkdown.core.flavor.newInlineLexer
 import com.quarkdown.core.flavor.quarkdown.QuarkdownFlavor
 import com.quarkdown.core.lexer.Lexer
 import com.quarkdown.core.lexer.scan.inline.quarkdown.TextSymbolReplacement
@@ -64,6 +66,23 @@ class LexerTest {
             .tokenize()
             .filter { it !is NewlineToken }
             .iterator()
+
+    /**
+     * Expected values captured from the lexer before inputs existed, when it scanned `"$source\n"`:
+     * the end-of-input newline is read and sliced exactly as that padding newline was.
+     */
+    @Test
+    fun `lexemes are unchanged without trailing newline and for empty input`() {
+        fun describe(source: String) =
+            blockLexer(source).tokenize().joinToString(" ") {
+                "${it::class.simpleName}[${it.data.text}@${it.data.position}]"
+            }
+
+        assertEquals("HeadingToken[# A\n@0..3]", describe("# A"))
+        assertEquals("", describe(""))
+        assertEquals("ParagraphToken[a@0..0] NewlineToken[\n@2..2]", describe("a\n"))
+        assertEquals("BlockQuoteToken[> a\n> b\n@0..7]", describe("> a\n> b"))
+    }
 
     @Test
     fun blocks() {
@@ -450,46 +469,46 @@ class LexerTest {
             assertEquals("function", value.name)
             assertEquals(".function {x}".length, endIndex)
             with(value.arguments.single()) {
-                assertEquals("x", value)
+                assertEquals("x", value.text)
                 assertNull(name)
             }
         }
 
         with(walk(".function {x} {y}")) {
             assertEquals("function", value.name)
-            assertEquals("x", value.arguments[0].value)
-            assertEquals("y", value.arguments[1].value)
+            assertEquals("x", value.arguments[0].value.text)
+            assertEquals("y", value.arguments[1].value.text)
         }
 
         with(walk(".function {x {a} b} {y {hello {world}}} {}")) {
             assertEquals("function", value.name)
-            assertEquals("x {a} b", value.arguments[0].value)
-            assertEquals("y {hello {world}}", value.arguments[1].value)
-            assertEquals("", value.arguments[2].value)
+            assertEquals("x {a} b", value.arguments[0].value.text)
+            assertEquals("y {hello {world}}", value.arguments[1].value.text)
+            assertEquals("", value.arguments[2].value.text)
         }
 
         with(walk(".function firstname:{y} lastname:{z}")) {
             assertEquals("function", value.name)
             with(value.arguments[0]) {
                 assertEquals("firstname", name)
-                assertEquals("y", value)
+                assertEquals("y", value.text)
             }
             with(value.arguments[1]) {
                 assertEquals("lastname", name)
-                assertEquals("z", value)
+                assertEquals("z", value.text)
             }
         }
 
         with(walk(".function {x} firstname:{y} lastname:{z}")) {
             assertEquals("function", value.name)
-            assertEquals("x", value.arguments[0].value)
+            assertEquals("x", value.arguments[0].value.text)
             with(value.arguments[1]) {
                 assertEquals("firstname", name)
-                assertEquals("y", value)
+                assertEquals("y", value.text)
             }
             with(value.arguments[2]) {
                 assertEquals("lastname", name)
-                assertEquals("z", value)
+                assertEquals("z", value.text)
             }
         }
 
@@ -505,10 +524,10 @@ class LexerTest {
             ),
         ) {
             assertEquals("function", value.name)
-            assertEquals("x", value.arguments[0].value)
+            assertEquals("x", value.arguments[0].value.text)
             with(value.arguments[1]) {
                 assertEquals("name", name)
-                assertEquals("y", value)
+                assertEquals("y", value.text)
             }
         }
 
@@ -521,9 +540,9 @@ class LexerTest {
             ),
         ) {
             assertEquals("function", value.name)
-            assertEquals("x", value.arguments[0].value)
-            assertEquals("y", value.arguments[1].value)
-            assertEquals("Body", value.bodyArgument?.value)
+            assertEquals("x", value.arguments[0].value.text)
+            assertEquals("y", value.arguments[1].value.text)
+            assertEquals("Body", value.bodyArgument?.value?.text)
         }
 
         with(
@@ -538,9 +557,9 @@ class LexerTest {
             ),
         ) {
             assertEquals("function", value.name)
-            assertEquals("x", value.arguments[0].value)
-            assertEquals("y", value.arguments[1].value)
-            assertEquals("Body body\nbody body\nbody\n  body", value.bodyArgument?.value)
+            assertEquals("x", value.arguments[0].value.text)
+            assertEquals("y", value.arguments[1].value.text)
+            assertEquals("Body body\nbody body\nbody\n  body", value.bodyArgument?.value?.text)
         }
 
         with(
@@ -556,9 +575,9 @@ class LexerTest {
             ),
         ) {
             assertEquals("function", value.name)
-            assertEquals("x", value.arguments[0].value)
-            assertEquals("y", value.arguments[1].value)
-            assertEquals("Body body\nbody\n\nbody\n  body", value.bodyArgument?.value)
+            assertEquals("x", value.arguments[0].value.text)
+            assertEquals("y", value.arguments[1].value.text)
+            assertEquals("Body body\nbody\n\nbody\n  body", value.bodyArgument?.value?.text)
         }
 
         with(
@@ -570,8 +589,8 @@ class LexerTest {
             ),
         ) {
             assertEquals("foreach", value.name)
-            assertEquals("1..3", value.arguments[0].value)
-            assertEquals("Hi .sum {.1} {2} hello", value.bodyArgument?.value)
+            assertEquals("1..3", value.arguments[0].value.text)
+            assertEquals("Hi .sum {.1} {2} hello", value.bodyArgument?.value?.text)
         }
 
         with(walk(".function\n\n\nx")) {
@@ -582,7 +601,13 @@ class LexerTest {
         with(walk(".function\n\n  p\nx")) {
             assertEquals("function", value.name)
             assertEquals(0, value.arguments.size)
-            assertEquals("p", value.bodyArgument?.value?.trim())
+            assertEquals(
+                "p",
+                value.bodyArgument
+                    ?.value
+                    ?.text
+                    ?.trim(),
+            )
         }
 
         with(walk(".function\n\n  \np\nx")) {
@@ -637,7 +662,7 @@ class LexerTest {
             assertEquals("function", value.name)
             assertEquals("{.function {x}}".length, endIndex)
             with(value.arguments.single()) {
-                assertEquals("x", value)
+                assertEquals("x", value.text)
                 assertNull(name)
             }
         }
@@ -645,16 +670,16 @@ class LexerTest {
         with(walk("{.function {x} {y}}")) {
             assertEquals("function", value.name)
             assertEquals("{.function {x} {y}}".length, endIndex)
-            assertEquals("x", value.arguments[0].value)
-            assertEquals("y", value.arguments[1].value)
+            assertEquals("x", value.arguments[0].value.text)
+            assertEquals("y", value.arguments[1].value.text)
         }
 
         with(walk("{.function {x} name:{y}}")) {
             assertEquals("function", value.name)
-            assertEquals("x", value.arguments[0].value)
+            assertEquals("x", value.arguments[0].value.text)
             with(value.arguments[1]) {
                 assertEquals("name", name)
-                assertEquals("y", value)
+                assertEquals("y", value.text)
             }
         }
 
@@ -672,12 +697,12 @@ class LexerTest {
 
         // Quotes adjacent to the braces are removed, and the whitespace inside is preserved.
         with(walk(""".function {" and "} {"x"} {""} name:{" .y {z} "}""")) {
-            assertEquals(" and ", value.arguments[0].value)
-            assertEquals("x", value.arguments[1].value)
-            assertEquals("", value.arguments[2].value)
+            assertEquals(" and ", value.arguments[0].value.text)
+            assertEquals("x", value.arguments[1].value.text)
+            assertEquals("", value.arguments[2].value.text)
             with(value.arguments[3]) {
                 assertEquals("name", name)
-                assertEquals(" .y {z} ", value)
+                assertEquals(" .y {z} ", value.text)
             }
         }
 
@@ -688,17 +713,22 @@ class LexerTest {
 
         // Quotes that are not adjacent to both braces are regular content.
         with(walk(""".function { " a " } {"a} {a"} {"} {a "b" c} {"a" b "c"x}""")) {
-            assertEquals("\" a \"", value.arguments[0].value)
-            assertEquals("\"a", value.arguments[1].value)
-            assertEquals("a\"", value.arguments[2].value)
-            assertEquals("\"", value.arguments[3].value)
-            assertEquals("a \"b\" c", value.arguments[4].value)
-            assertEquals("\"a\" b \"c\"x", value.arguments[5].value)
+            assertEquals("\" a \"", value.arguments[0].value.text)
+            assertEquals("\"a", value.arguments[1].value.text)
+            assertEquals("a\"", value.arguments[2].value.text)
+            assertEquals("\"", value.arguments[3].value.text)
+            assertEquals("a \"b\" c", value.arguments[4].value.text)
+            assertEquals("\"a\" b \"c\"x", value.arguments[5].value.text)
         }
 
         // Escaped quotes are regular content.
         with(walk(""".function {\"a\"}""")) {
-            assertEquals("\\\"a\\\"", value.arguments.single().value)
+            assertEquals(
+                "\\\"a\\\"",
+                value.arguments
+                    .single()
+                    .value.text,
+            )
         }
     }
 
@@ -713,18 +743,18 @@ class LexerTest {
         with(walk(".function {x} \\\n{y}")) {
             assertEquals("function", value.name)
             assertEquals(2, value.arguments.size)
-            assertEquals("x", value.arguments[0].value)
-            assertEquals("y", value.arguments[1].value)
+            assertEquals("x", value.arguments[0].value.text)
+            assertEquals("y", value.arguments[1].value.text)
         }
 
         // Continuation with named arg on next line.
         with(walk(".function {x} \\\nname:{y}")) {
             assertEquals("function", value.name)
             assertEquals(2, value.arguments.size)
-            assertEquals("x", value.arguments[0].value)
+            assertEquals("x", value.arguments[0].value.text)
             with(value.arguments[1]) {
                 assertEquals("name", name)
-                assertEquals("y", value)
+                assertEquals("y", value.text)
             }
         }
 
@@ -732,10 +762,10 @@ class LexerTest {
         with(walk(".function {x} \\\n    name:{y}")) {
             assertEquals("function", value.name)
             assertEquals(2, value.arguments.size)
-            assertEquals("x", value.arguments[0].value)
+            assertEquals("x", value.arguments[0].value.text)
             with(value.arguments[1]) {
                 assertEquals("name", name)
-                assertEquals("y", value)
+                assertEquals("y", value.text)
             }
         }
 
@@ -743,9 +773,9 @@ class LexerTest {
         with(walk(".function {x} \\\n{y} \\\n{z}")) {
             assertEquals("function", value.name)
             assertEquals(3, value.arguments.size)
-            assertEquals("x", value.arguments[0].value)
-            assertEquals("y", value.arguments[1].value)
-            assertEquals("z", value.arguments[2].value)
+            assertEquals("x", value.arguments[0].value.text)
+            assertEquals("y", value.arguments[1].value.text)
+            assertEquals("z", value.arguments[2].value.text)
         }
 
         // Continuation followed by a body argument.
@@ -760,41 +790,46 @@ class LexerTest {
         ) {
             assertEquals("function", value.name)
             assertEquals(2, value.arguments.size)
-            assertEquals("x", value.arguments[0].value)
-            assertEquals("y", value.arguments[1].value)
-            assertEquals("Body", value.bodyArgument?.value)
+            assertEquals("x", value.arguments[0].value.text)
+            assertEquals("y", value.arguments[1].value.text)
+            assertEquals("Body", value.bodyArgument?.value?.text)
         }
 
         // Continuation before chaining separator.
         with(walk(".foo {a} \\\n::bar {b}")) {
             assertEquals("foo", value.name)
             assertEquals(1, value.arguments.size)
-            assertEquals("a", value.arguments[0].value)
+            assertEquals("a", value.arguments[0].value.text)
             assertEquals("bar", value.next!!.name)
             assertEquals(1, value.next!!.arguments.size)
-            assertEquals("b", value.next!!.arguments[0].value)
+            assertEquals(
+                "b",
+                value.next!!
+                    .arguments[0]
+                    .value.text,
+            )
         }
 
         // Line continuation also works for inline function calls (allowsBody=false).
         with(FunctionCallWalkerParser(".function {x} \\\n{y}", allowsBody = false).parse()) {
             assertEquals("function", value.name)
             assertEquals(2, value.arguments.size)
-            assertEquals("x", value.arguments[0].value)
-            assertEquals("y", value.arguments[1].value)
+            assertEquals("x", value.arguments[0].value.text)
+            assertEquals("y", value.arguments[1].value.text)
         }
 
         // Bare backslash at end of source (no newline) is not continuation.
         with(walk(".function {x} \\")) {
             assertEquals("function", value.name)
             assertEquals(1, value.arguments.size)
-            assertEquals("x", value.arguments[0].value)
+            assertEquals("x", value.arguments[0].value.text)
         }
 
         // Backslash inside argument content is literal, not continuation.
         with(walk(".function {a\\\nb}")) {
             assertEquals("function", value.name)
             assertEquals(1, value.arguments.size)
-            assertEquals("a\\\nb", value.arguments[0].value)
+            assertEquals("a\\\nb", value.arguments[0].value.text)
         }
     }
 
@@ -840,7 +875,12 @@ class LexerTest {
 
         with(walk(".func {a {b {c {d}}}}")) {
             assertEquals("func", value.name)
-            assertEquals("a {b {c {d}}}", value.arguments.single().value)
+            assertEquals(
+                "a {b {c {d}}}",
+                value.arguments
+                    .single()
+                    .value.text,
+            )
         }
     }
 
@@ -944,7 +984,7 @@ class LexerTest {
                 "x",
                 walkerResult.value.arguments
                     .single()
-                    .value,
+                    .value.text,
             )
         }
     }

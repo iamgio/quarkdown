@@ -6,14 +6,15 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class LineTest {
-    private fun lines(source: String) = Lines.of(source)
+    private fun lines(source: String) = testLines(source)
 
     @Test
     fun `splits on newlines without a trailing empty line`() {
         assertEquals(listOf("a", "b"), lines("a\nb").map { it.text })
         assertEquals(listOf("a"), lines("a\n").map { it.text })
         assertEquals(listOf("a", ""), lines("a\n\n").map { it.text })
-        assertEquals(emptyList(), lines("").map { it.text })
+        // The end-of-input newline terminates the only, empty, line.
+        assertEquals(listOf(""), lines("").map { it.text })
         assertEquals(listOf(""), lines("\n").map { it.text })
     }
 
@@ -26,8 +27,9 @@ class LineTest {
         assertTrue(first.isTerminated)
         assertEquals(3, second.start)
         assertEquals(5, second.end)
-        assertEquals(5, second.nextStart)
-        assertFalse(second.isTerminated)
+        // The end-of-input newline terminates the last line.
+        assertEquals(6, second.nextStart)
+        assertTrue(second.isTerminated)
     }
 
     @Test

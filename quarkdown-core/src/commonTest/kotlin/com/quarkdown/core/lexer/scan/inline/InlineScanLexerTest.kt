@@ -2,12 +2,13 @@ package com.quarkdown.core.lexer.scan.inline
 
 import com.quarkdown.core.lexer.scan.inline.base.CriticalContentRecognizer
 import com.quarkdown.core.lexer.tokens.PlainTextToken
+import com.quarkdown.core.source.SourceInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class InlineScanLexerTest {
     private fun dump(source: String) =
-        InlineScanLexer(source, listOf(CriticalContentRecognizer), ::PlainTextToken)
+        InlineScanLexer(SourceInput.of(source), listOf(CriticalContentRecognizer), ::PlainTextToken)
             .tokenize()
             .joinToString(" ") {
                 val kind = if (it is PlainTextToken) "P" else "C"
@@ -25,7 +26,12 @@ class InlineScanLexerTest {
     fun `covers every index exactly once and terminates`() {
         listOf("a", "&", "a&&b", "a".repeat(500) + "&")
             .forEach { source ->
-                val tokens = InlineScanLexer(source, listOf(CriticalContentRecognizer), ::PlainTextToken).tokenize().toList()
+                val tokens =
+                    InlineScanLexer(
+                        SourceInput.of(source),
+                        listOf(CriticalContentRecognizer),
+                        ::PlainTextToken,
+                    ).tokenize().toList()
                 assertEquals(source.length, tokens.sumOf { it.data.text.length }, "coverage for <$source>")
                 assertEquals(source, tokens.joinToString("") { it.data.text }, "order for <$source>")
             }
@@ -34,6 +40,6 @@ class InlineScanLexerTest {
     @Test
     fun `emits nothing for an empty source and drops no fill when asked not to`() {
         assertEquals("", dump(""))
-        assertEquals(0, InlineScanLexer("abc", listOf(CriticalContentRecognizer), fill = null).tokenize().count())
+        assertEquals(0, InlineScanLexer(SourceInput.of("abc"), listOf(CriticalContentRecognizer), fill = null).tokenize().count())
     }
 }

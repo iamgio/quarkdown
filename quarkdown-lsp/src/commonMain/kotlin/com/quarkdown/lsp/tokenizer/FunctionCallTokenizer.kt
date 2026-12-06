@@ -2,7 +2,8 @@ package com.quarkdown.lsp.tokenizer
 
 import com.github.h0tk3y.betterParse.lexer.TokenMatch
 import com.quarkdown.core.flavor.quarkdown.QuarkdownLexerFactory
-import com.quarkdown.core.util.offset
+import com.quarkdown.core.source.SourceInput
+import com.quarkdown.core.source.slice
 import com.quarkdown.core.lexer.tokens.FunctionCallToken as CoreFunctionCallToken
 
 // Names of the tokens of the function call grammar (see core/FunctionCallGrammar).
@@ -34,12 +35,20 @@ class FunctionCallTokenizer {
      * @param text the text to parse for function calls
      * @return the [FunctionCall]s found in the text
      */
-    fun getFunctionCalls(text: String): List<FunctionCall> {
-        val lexer = QuarkdownLexerFactory.newInlineFunctionCallLexer(text)
+    fun getFunctionCalls(text: String): List<FunctionCall> = getFunctionCalls(SourceInput.of(text))
+
+    /**
+     * Tokenizes the function calls of [input], in place: every position is a position in the input's source,
+     * including those of the calls nested in arguments, which are tokenized from slices of the same source.
+     * @param input the input to parse for function calls
+     * @return the [FunctionCall]s found in the input, nested ones included
+     */
+    private fun getFunctionCalls(input: SourceInput): List<FunctionCall> {
+        val lexer = QuarkdownLexerFactory.newInlineFunctionCallLexer(input)
 
         // When a function call argument is met, its content is enqueued
         // and its tokens are extracted at the end of the main tokenization.
-        val tokenizationQueue = mutableMapOf<Int, String>()
+        val tokenizationQueue = mutableListOf<SourceInput>()
 
         val calls: List<FunctionCall> =
             lexer
@@ -65,7 +74,7 @@ class FunctionCallTokenizer {
                                 if (match.type.name == FUNCTION_CALL_ARGUMENT_CONTENT_TOKEN_NAME ||
                                     match.type.name == FUNCTION_CALL_BODY_ARGUMENT_CONTENT_TOKEN_NAME
                                 ) {
-                                    tokenizationQueue += start to match.text
+                                    tokenizationQueue += input.slice(start, start + match.length)
                                 }
 
                                 lastToken = tokenMatchToType(match, lastToken)
@@ -83,31 +92,8 @@ class FunctionCallTokenizer {
                     )
                 }.toList()
 
-        return calls + extractEnqueuedTokens(tokenizationQueue)
+        return calls + tokenizationQueue.flatMap(::getFunctionCalls)
     }
-
-    /**
-     * Extracts tokens from the enqueued function call arguments.
-     *
-     * Each argument is tokenized separately by recursively calling [getFunctionCalls],
-     * and the resulting tokens are adjusted to account for their original offset in the source text.
-     * This allows for proper handling of nested function calls within arguments.
-     *
-     * @param queue A map of offsets to argument content strings
-     * @return A list of [FunctionCall] objects representing the function calls found in the arguments
-     */
-    private fun extractEnqueuedTokens(queue: Map<Int, String>): List<FunctionCall> =
-        queue.flatMap { (offset, text) ->
-            getFunctionCalls(text).map {
-                it.copy(
-                    range = it.range.offset(offset),
-                    tokens =
-                        it.tokens.map { token ->
-                            token.copy(range = token.range.offset(offset))
-                        },
-                )
-            }
-        }
 
     /**
      * Maps a token match to a specific [FunctionCallToken.Type].

@@ -8,6 +8,7 @@ import com.quarkdown.core.lexer.scan.inline.InlineRecognizer
 import com.quarkdown.core.lexer.scan.inline.inlineMatch
 import com.quarkdown.core.lexer.scan.takeOnelineMath
 import com.quarkdown.core.lexer.tokens.InlineMathToken
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Recognizes a one-line math expression inside a line of text.
@@ -16,14 +17,14 @@ import com.quarkdown.core.lexer.tokens.InlineMathToken
  */
 object InlineMathRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        if (source.getOrNull(index) != MATH_DELIMITER) return null
-        val scanner = Scanner(source, index = index)
+        if (input.charAt(index) != MATH_DELIMITER) return null
+        val scanner = Scanner(input, index = index)
         if (!isBoundary(scanner.previous())) return null
         val expression = scanner.takeOnelineMath { isBoundary(peek()) } ?: return null
-        return inlineMatch(source, index, scanner.index) { InlineMathToken(it, expression = expression) }
+        return inlineMatch(input, index, scanner.index) { InlineMathToken(it, expression = expression) }
     }
 }
 

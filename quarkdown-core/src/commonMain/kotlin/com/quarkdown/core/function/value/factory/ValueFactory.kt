@@ -61,6 +61,8 @@ import com.quarkdown.core.pipeline.stage.SharedPipelineData
 import com.quarkdown.core.pipeline.stage.thenOptionally
 import com.quarkdown.core.pipeline.stages.FunctionCallExpansionStage
 import com.quarkdown.core.pipeline.stages.ParsingStage
+import com.quarkdown.core.source.SourceInput
+import com.quarkdown.core.source.removePrefix
 import com.quarkdown.core.util.iterator
 import com.quarkdown.core.util.node.conversion.list.MarkdownListToCollectionValue
 import com.quarkdown.core.util.node.conversion.list.MarkdownListToDictionaryValue
@@ -360,22 +362,18 @@ object ValueFactory {
         raw: Any,
         context: Context,
     ): MarkdownContentValue =
-        when (raw) {
+        when (val code = raw.unwrapRawCode()) {
             is MarkdownContent -> {
-                MarkdownContentValue(raw)
+                MarkdownContentValue(code)
             }
 
             is Node -> {
-                MarkdownContentValue(MarkdownContent(listOf(raw)))
-            }
-
-            is DynamicValue if raw.content is String -> {
-                blockMarkdown(raw.content, context)
+                MarkdownContentValue(MarkdownContent(listOf(code)))
             }
 
             else -> {
                 markdown(
-                    context.flavor.lexerFactory.newBlockLexer(raw.toString()),
+                    context.flavor.lexerFactory.newBlockLexer(code.asSourceInput()),
                     context,
                     expandFunctionCalls = true,
                 )
@@ -392,22 +390,18 @@ object ValueFactory {
         raw: Any,
         context: Context,
     ): InlineMarkdownContentValue =
-        when (raw) {
+        when (val code = raw.unwrapRawCode()) {
             is InlineMarkdownContent -> {
-                InlineMarkdownContentValue(raw)
+                InlineMarkdownContentValue(code)
             }
 
             is Node -> {
-                InlineMarkdownContentValue(InlineMarkdownContent(listOf(raw)))
-            }
-
-            is DynamicValue if raw.content is String -> {
-                inlineMarkdown(raw.content, context)
+                InlineMarkdownContentValue(InlineMarkdownContent(listOf(code)))
             }
 
             else -> {
                 markdown(
-                    context.flavor.lexerFactory.newInlineLexer(raw.toString()),
+                    context.flavor.lexerFactory.newInlineLexer(code.asSourceInput()),
                     context,
                     expandFunctionCalls = true,
                 ).adapt()
@@ -530,8 +524,8 @@ object ValueFactory {
         if (raw is Lambda) return LambdaValue(raw)
 
         // The `@lambda` prefix is no longer required, but is tolerated for backward compatibility.
-        val source = raw.toString().removePrefix(EXPRESSION_FORCE_LAMBDA_PREFIX)
-        val (parameters, body) = LambdaParser.parse(source)
+        val input = raw.asSourceInput()
+        val (parameters, body) = LambdaParser.parse(input.removePrefix(EXPRESSION_FORCE_LAMBDA_PREFIX) ?: input)
 
         return LambdaValue(
             Lambda(context, explicitParameters = parameters) { _, newContext ->
@@ -559,18 +553,15 @@ object ValueFactory {
         raw: Any,
         context: Context,
     ): Expression? {
-        when (raw) {
-            is DynamicValue if raw.content is String -> return expression(raw.content, context)
-            is Expression -> return raw
-        }
+        val code = raw.unwrapRawCode()
+        if (code is Expression) return code
 
-        val rawCode = raw.toString().withoutComments()
+        val rawCode = code.asSourceInput().withoutComments()
 
         if (rawCode.isEmpty()) return DynamicValue("")
 
-        // If the raw string starts with `@lambda`, the content is force-parsed as a lambda.
-        if (rawCode.startsWith(EXPRESSION_FORCE_LAMBDA_PREFIX)) {
-            val lambdaRaw = rawCode.removePrefix(EXPRESSION_FORCE_LAMBDA_PREFIX)
+        // If the raw code starts with `@lambda`, the content is force-parsed as a lambda.
+        rawCode.removePrefix(EXPRESSION_FORCE_LAMBDA_PREFIX)?.let { lambdaRaw ->
             return lambda(lambdaRaw, context)
         }
 
@@ -579,12 +570,15 @@ object ValueFactory {
         // Tokens are memoized, as the same expression may be evaluated many times, e.g. in a loop.
         val components =
             markdown(context, expandFunctionCalls = false) { pipeline ->
-                pipeline.expressionTokens.getOrLex(rawCode) {
-                    context.flavor.lexerFactory.newExpressionLexer(it, allowBlockFunctionCalls = true)
-                }
+                pipeline.expressionTokens.getOrLex(rawCode)
             }.unwrappedValue.children
 
         if (components.isEmpty()) return null
+
+        // Static text alone is the input's text: the value remembers the input, so that it is read in place if parsed.
+        (components.singleOrNull() as? PlainTextNode)
+            ?.takeIf { it.text == rawCode.text }
+            ?.let { return DynamicValue(it.text).also { value -> value.origin = rawCode } }
 
         /**
          * @param node to convert
@@ -664,4 +658,19 @@ object ValueFactory {
         } catch (_: IllegalRawValueException) {
             null
         }
+
+    /**
+     * @return the raw code this value stands for, to be parsed: for a [DynamicValue] holding code, the input it was
+     *         read from if known, otherwise its plain text or input; for any other value, the value itself
+     */
+    private fun Any.unwrapRawCode(): Any {
+        if (this !is DynamicValue) return this
+        return origin ?: content.takeIf { it is String || it is SourceInput } ?: this
+    }
+
+    /**
+     * @return this value as an input to lex: itself if it is an input read in place from a source,
+     *         otherwise its text, which is not part of any source
+     */
+    private fun Any.asSourceInput(): SourceInput = this as? SourceInput ?: SourceInput.of(toString())
 }

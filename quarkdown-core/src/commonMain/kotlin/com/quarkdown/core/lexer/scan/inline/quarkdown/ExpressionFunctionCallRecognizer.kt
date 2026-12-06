@@ -9,6 +9,7 @@ import com.quarkdown.core.lexer.scan.inline.InlineMatch
 import com.quarkdown.core.lexer.scan.inline.InlineRecognizer
 import com.quarkdown.core.lexer.scan.walkFunctionCallAt
 import com.quarkdown.core.lexer.tokens.FunctionCallToken
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Recognizes a function call at the start of a line while evaluating an expression.
@@ -19,18 +20,18 @@ import com.quarkdown.core.lexer.tokens.FunctionCallToken
  */
 object ExpressionFunctionCallRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        if (!DelimiterRuns.isLineStart(source, index)) return null
-        val scanner = Scanner(source, index = index)
-        if (index > 0) {
+        if (!DelimiterRuns.isLineStart(input, index)) return null
+        val scanner = Scanner(input, index = index)
+        if (index > input.start) {
             repeat(MAX_BLOCK_INDENT) { scanner.take(' ') }
         }
         val flagStart = scanner.index
-        if (!functionCallStartAt(source, flagStart)) return null
-        val result = walkFunctionCallAt(source, flagStart) ?: return null
-        val data = TokenData(source.substring(index, flagStart), index until flagStart)
-        return InlineMatch(FunctionCallToken(data, isBlock = true, walkerResult = result), flagStart + result.endIndex)
+        if (!functionCallStartAt(input, flagStart)) return null
+        val walked = walkFunctionCallAt(input, flagStart) ?: return null
+        val data = TokenData(input.text(index, flagStart), index until flagStart, input)
+        return InlineMatch(FunctionCallToken(data, isBlock = true, walkerResult = walked.result, end = walked.extentEnd), walked.end)
     }
 }

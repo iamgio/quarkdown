@@ -2,24 +2,67 @@ package com.quarkdown.lsp.util
 
 import com.quarkdown.core.parser.walker.funcall.WalkedFunctionArgument
 import com.quarkdown.core.parser.walker.funcall.WalkedFunctionCall
-import com.quarkdown.core.util.offset
 import com.quarkdown.lsp.tokenizer.FunctionCall
+import com.quarkdown.lsp.tokenizer.FunctionCallToken
 import com.quarkdown.quarkdoc.reader.DocsFunction
 import com.quarkdown.quarkdoc.reader.DocsParameter
 
 /**
- * Finds the argument at the given source index in this function call.
+ * A single call within a chain of function calls,
+ * for example `func2` in `.func1 {a}::func2 {b}`.
+ * A call that is not chained is a chain of one call.
+ * @param call the walked call, holding only its own arguments
+ * @param index the position of the call within its chain, `0` for the first one
+ */
+data class ChainedFunctionCall(
+    val call: WalkedFunctionCall,
+    val index: Int,
+) {
+    /**
+     * The number of leading parameters that are filled by the chain rather than by explicit arguments:
+     * every call after the first one implicitly receives the output of the previous call as its first argument.
+     */
+    val implicitParameterCount: Int
+        get() = if (index > 0) 1 else 0
+}
+
+/**
+ * Finds the call of the chain that the given source index belongs to,
+ * which is the one whose name is the last one appearing at or before the index.
+ * If the call is not chained, the call itself is returned.
+ * @param index the source index to look up
+ * @return the call of the chain at the given index
+ */
+fun FunctionCall.getChainedCallAtSourceIndex(index: Int): ChainedFunctionCall {
+    val position =
+        tokens
+            .count { it.type == FunctionCallToken.Type.FUNCTION_NAME && it.range.first <= index }
+            .minus(1)
+            .coerceAtLeast(0)
+
+    return generateSequence(parserResult.value) { it.next }
+        .take(position + 1)
+        .withIndex()
+        .last()
+        .let { (chainIndex, call) -> ChainedFunctionCall(call, chainIndex) }
+}
+
+/**
+ * Finds the argument at the given source index in this function call,
+ * within the call of the chain the index belongs to.
  * Note that, by design, the range is between the argument's delimiters, excluding the parameter name if any.
  * @param index the source index where the argument appears
  * @return the argument at the given index, if any
  */
 fun FunctionCall.getArgumentAtSourceIndex(index: Int): WalkedFunctionArgument? =
-    this.parserResult.value.arguments
-        .find { index in it.range.offset(this.range.first) }
+    getChainedCallAtSourceIndex(index)
+        .call.arguments
+        .find { index in it.range }
 
 /**
  * Finds the parameter corresponding to the argument at the given source index in this function call.
  * The argument can be either named or positional, and the lookup happens against the provided function documentation.
+ * In chained calls, positional arguments skip the parameters filled by the chain.
  * @param function the documented function whose parameters are to be searched
  * @param index the source index where the argument appears
  * @return the parameter corresponding to the argument, if any
@@ -33,7 +76,7 @@ fun FunctionCall.getParameterAtSourceIndex(
 
     // The parameter whose value being completed, either named or positional.
     return getParameterByName(argument.name, parameters)
-        ?: getParameterByPosition(this.parserResult.value, argument, parameters)
+        ?: getParameterByPosition(getChainedCallAtSourceIndex(index), argument, parameters)
 }
 
 /**
@@ -54,21 +97,21 @@ private fun getParameterByName(
  * Finds a parameter by the position of its corresponding argument in the function call.
  * Note that all arguments before the target argument must be positional as well.
  * If a named argument appears before the target argument, `null` is returned.
- * @param call the function call containing the argument
+ * @param chained the call of the chain containing the argument
  * @param argument the argument whose parameter to find
  * @param parameters the list of parameters to search in
  * @return the parameter corresponding to the argument's position, if any
  */
 private fun getParameterByPosition(
-    call: WalkedFunctionCall,
+    chained: ChainedFunctionCall,
     argument: WalkedFunctionArgument,
     parameters: List<DocsParameter>,
 ): DocsParameter? {
-    for ((index, arg) in call.arguments.withIndex()) {
+    for ((index, arg) in chained.call.arguments.withIndex()) {
         // A positional argument must appear before any named one.
         if (arg.name != null) return null
         // Match by position.
-        if (arg == argument) return parameters.getOrNull(index)
+        if (arg == argument) return parameters.getOrNull(index + chained.implicitParameterCount)
     }
     return null
 }

@@ -7,6 +7,7 @@ import com.quarkdown.core.lexer.scan.inline.InlineMatch
 import com.quarkdown.core.lexer.scan.inline.InlineRecognizer
 import com.quarkdown.core.lexer.scan.inline.inlineMatch
 import com.quarkdown.core.lexer.tokens.LineBreakToken
+import com.quarkdown.core.source.SourceInput
 
 private const val MIN_HARD_BREAK_SPACES = 2
 
@@ -19,16 +20,16 @@ private val BREAK_STARTS = setOf(' ', ESCAPE, '\n')
  */
 object LineBreakRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        if (source.getOrNull(index) !in BREAK_STARTS) return null
-        val scanner = Scanner(source, index = index)
+        if (input.charAt(index) !in BREAK_STARTS) return null
+        val scanner = Scanner(input, index = index)
         val spaces = scanner.takeWhile { it == ' ' }
         if (spaces == 1) return null
         val isHard = spaces >= MIN_HARD_BREAK_SPACES || scanner.take(ESCAPE)
         if (!scanner.take('\n') || scanner.isBlankToLineEnd()) return null
-        return inlineMatch(source, index, scanner.index) { LineBreakToken(it, isHard = isHard) }
+        return inlineMatch(input, index, scanner.index) { LineBreakToken(it, isHard = isHard) }
     }
 }
 

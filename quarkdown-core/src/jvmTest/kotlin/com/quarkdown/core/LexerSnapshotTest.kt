@@ -1,6 +1,8 @@
 package com.quarkdown.core
 
 import com.quarkdown.core.flavor.InlineLexerVariant
+import com.quarkdown.core.flavor.newBlockLexer
+import com.quarkdown.core.flavor.newInlineLexer
 import com.quarkdown.core.flavor.quarkdown.QuarkdownFlavor
 import com.quarkdown.core.lexer.Lexer
 import com.quarkdown.core.util.normalizeLineSeparators

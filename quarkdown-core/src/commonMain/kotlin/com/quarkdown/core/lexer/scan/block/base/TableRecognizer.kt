@@ -13,6 +13,7 @@ import com.quarkdown.core.lexer.scan.block.extent
 import com.quarkdown.core.lexer.scan.block.match
 import com.quarkdown.core.lexer.scan.contentScanner
 import com.quarkdown.core.lexer.tokens.TableToken
+import com.quarkdown.core.source.slice
 
 private const val CELL_SEPARATOR = '|'
 
@@ -33,7 +34,7 @@ class TableRecognizer(
         if (!opensAt(cursor)) return null
         val header = cursor.current
         val alignment = cursor.peek(1)!!
-        val headerContent = headerContentOf(header)!!
+        val headerContent = header.input.slice(header.headerStart(), header.end)
         val rows = cursor.extendWhile(from = 2) { !it.current.isBlank && !interruption.interrupts(it) }
         val rowsStart = cursor.peek(2)?.start ?: alignment.nextStart
         val rowsEnd = if (rows.lineCount == 2) rowsStart else rows.endIndex
@@ -42,7 +43,7 @@ class TableRecognizer(
                 data,
                 header = headerContent,
                 alignment = alignment.content,
-                rows = header.sourceSlice(minOf(rowsStart, rowsEnd), rowsEnd),
+                rows = header.input.slice(minOf(rowsStart, rowsEnd), rowsEnd),
             )
         }
     }
@@ -58,13 +59,6 @@ class TableRecognizer(
             val alignment = cursor.peek(1) ?: return false
             return isAlignmentRow(alignment)
         }
-
-        /**
-         * The header's leading indentation is spaces only, never tabs.
-         * @param line line to inspect
-         * @return the header row's content, or `null` when the line holds none
-         */
-        fun headerContentOf(line: Line): String? = if (line.hasHeaderContent()) line.sourceSlice(line.headerStart(), line.end) else null
 
         /**
          * An alignment row is `:?-+:?` cells, separated and optionally surrounded by pipes, and nothing else.

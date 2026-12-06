@@ -3,6 +3,7 @@ package com.quarkdown.stdlib.internal
 import com.quarkdown.core.ast.InlineMarkdownContent
 import com.quarkdown.core.ast.MarkdownContent
 import com.quarkdown.core.function.value.Value
+import com.quarkdown.core.source.SourceInput
 import com.quarkdown.core.util.node.toPlainText
 
 /**
@@ -16,6 +17,7 @@ import com.quarkdown.core.util.node.toPlainText
 internal fun asComparablePlainText(value: Any?): String? =
     when (value) {
         is String -> value
+        is SourceInput -> value.text
         is Number -> value.toString()
         is InlineMarkdownContent -> value.children.toPlainText()
         is MarkdownContent -> value.children.toPlainText()

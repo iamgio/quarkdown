@@ -6,6 +6,7 @@ import com.quarkdown.core.lexer.scan.inline.InlineMatch
 import com.quarkdown.core.lexer.scan.inline.InlineRecognizer
 import com.quarkdown.core.lexer.scan.inline.inlineMatch
 import com.quarkdown.core.lexer.tokens.CodeSpanToken
+import com.quarkdown.core.source.SourceInput
 
 /**
  * Recognizes an inline fragment of code.
@@ -14,11 +15,11 @@ import com.quarkdown.core.lexer.tokens.CodeSpanToken
  */
 object CodeSpanRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        if (source.getOrNull(index) != BACKTICK) return null
-        val scanner = Scanner(source, index = index)
+        if (input.charAt(index) != BACKTICK) return null
+        val scanner = Scanner(input, index = index)
         if (scanner.previous() == BACKTICK) return null
         val openingLength = scanner.takeRun(BACKTICK)
         if (openingLength == 0) return null
@@ -29,8 +30,8 @@ object CodeSpanRecognizer : InlineRecognizer {
             val run = scanner.takeRun(BACKTICK)
             if (run == 0) break
             if (run == openingLength && closingStart > contentStart) {
-                val content = source.substring(contentStart, closingStart)
-                return inlineMatch(source, index, scanner.index) { CodeSpanToken(it, content) }
+                val content = input.text(contentStart, closingStart)
+                return inlineMatch(input, index, scanner.index) { CodeSpanToken(it, content) }
             }
         }
         return null

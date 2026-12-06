@@ -15,6 +15,7 @@ import com.quarkdown.core.lexer.scan.inline.quarkdown.ExpressionFunctionCallReco
 import com.quarkdown.core.lexer.scan.inline.quarkdown.InlineFunctionCallRecognizer
 import com.quarkdown.core.lexer.scan.inline.quarkdown.withQuarkdownInlineExtensions
 import com.quarkdown.core.lexer.tokens.PlainTextToken
+import com.quarkdown.core.source.SourceInput
 
 /**
  * [QuarkdownFlavor] lexer factory.
@@ -38,26 +39,26 @@ object QuarkdownLexerFactory : LexerFactory {
             false to listOf(EscapeRecognizer, InlineFunctionCallRecognizer),
         )
 
-    override fun newBlockLexer(source: CharSequence): Lexer = BlockScanLexer(source, blockRecognizers)
+    override fun newBlockLexer(input: SourceInput): Lexer = BlockScanLexer(input, blockRecognizers)
 
-    override fun newListLexer(source: CharSequence): Lexer = base.newListLexer(source)
+    override fun newListLexer(input: SourceInput): Lexer = base.newListLexer(input)
 
     override fun newInlineLexer(
-        source: CharSequence,
+        input: SourceInput,
         variant: InlineLexerVariant,
-    ): Lexer = InlineScanLexer(source, inlineRecognizers.getValue(variant), fill = ::PlainTextToken)
+    ): Lexer = InlineScanLexer(input, inlineRecognizers.getValue(variant), fill = ::PlainTextToken)
 
     override fun newExpressionLexer(
-        source: CharSequence,
+        input: SourceInput,
         allowBlockFunctionCalls: Boolean,
-    ): Lexer = InlineScanLexer(source, expressionRecognizers.getValue(allowBlockFunctionCalls), fill = ::PlainTextToken)
+    ): Lexer = InlineScanLexer(input, expressionRecognizers.getValue(allowBlockFunctionCalls), fill = ::PlainTextToken)
 
     /**
      * Creates a lexer for inline function calls.
      * This lexer is mainly used for function call completion and highlighting in the LSP.
-     * @param source the source text to tokenize
+     * @param input the content to tokenize
      * @return a lexer that recognizes inline function calls
      *         (block arguments are not included, as they are part of block function calls)
      */
-    fun newInlineFunctionCallLexer(source: CharSequence): Lexer = InlineScanLexer(source, listOf(InlineFunctionCallRecognizer), fill = null)
+    fun newInlineFunctionCallLexer(input: SourceInput): Lexer = InlineScanLexer(input, listOf(InlineFunctionCallRecognizer), fill = null)
 }

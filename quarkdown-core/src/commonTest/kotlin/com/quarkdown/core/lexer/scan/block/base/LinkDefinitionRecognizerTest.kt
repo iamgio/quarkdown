@@ -1,41 +1,41 @@
 package com.quarkdown.core.lexer.scan.block.base
 
 import com.quarkdown.core.lexer.scan.LineCursor
-import com.quarkdown.core.lexer.scan.Lines
+import com.quarkdown.core.lexer.scan.testLines
 import com.quarkdown.core.lexer.tokens.LinkDefinitionToken
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class LinkDefinitionRecognizerTest {
-    private fun definition(source: String) = LinkDefinitionRecognizer.open(LineCursor(Lines.of(source), 0))?.token as LinkDefinitionToken?
+    private fun definition(source: String) = LinkDefinitionRecognizer.open(LineCursor(testLines(source), 0))?.token as LinkDefinitionToken?
 
     @Test
     fun `reads label, url and optional title`() {
         val full = definition("[l]: <u> 'ti'\n")!!
-        assertEquals("l", full.label)
+        assertEquals("l", full.label.text)
         assertEquals("<u>", full.url)
-        assertEquals("'ti'", full.title)
-        assertNull(definition("[l]: u\n")!!.title)
+        assertEquals("'ti'", full.title?.text)
+        assertNull(definition("[l]: u\n")!!.title?.text)
     }
 
     @Test
     fun `accepts a url or title on the following line`() {
         assertEquals("u", definition("[l]:\n  u\n")!!.url)
         assertEquals("[l]:\n  u\n", definition("[l]:\n  u\n")!!.data.text)
-        assertEquals("\"ti\"", definition("[l]: u\n  \"ti\"\n")!!.title)
+        assertEquals("\"ti\"", definition("[l]: u\n  \"ti\"\n")!!.title?.text)
     }
 
     @Test
     fun `leaves footnote labels to the footnote recognizer, which comes first`() {
-        assertEquals("^l", definition("[^l]: u\n")!!.label)
-        assertEquals("^", definition("[^]: x\n")!!.label)
+        assertEquals("^l", definition("[^l]: u\n")!!.label.text)
+        assertEquals("^", definition("[^]: x\n")!!.label.text)
     }
 
     @Test
     fun `spans lines in a label but declines one that spans a blank line`() {
-        assertEquals("a\nb", definition("[a\nb]: u\n")!!.label)
-        assertEquals("foo\n", definition("[foo\n]: u\n")!!.label)
+        assertEquals("a\nb", definition("[a\nb]: u\n")!!.label.text)
+        assertEquals("foo\n", definition("[foo\n]: u\n")!!.label.text)
         assertNull(definition("[\n\nfoo]: u\n"))
         assertNull(definition("[a\n  \nb]: u\n"))
     }
@@ -50,7 +50,7 @@ class LinkDefinitionRecognizerTest {
 
     @Test
     fun `declines a title that spans a blank line`() {
-        assertEquals("'a\nb'", definition("[l]: u 'a\nb'\n")!!.title)
+        assertEquals("'a\nb'", definition("[l]: u 'a\nb'\n")!!.title?.text)
         assertNull(definition("[l]: u 'a\n\nb'\n"))
     }
 

@@ -7,7 +7,6 @@ import com.quarkdown.core.lexer.scan.block.BlockMatch
 import com.quarkdown.core.lexer.scan.block.BlockRecognizer
 import com.quarkdown.core.lexer.scan.functionCallStartAt
 import com.quarkdown.core.lexer.scan.walkFunctionCallAt
-import com.quarkdown.core.lexer.scan.walkerSlice
 import com.quarkdown.core.lexer.tokens.FunctionCallToken
 
 /**
@@ -23,13 +22,13 @@ object FunctionCallRecognizer : BlockRecognizer {
         val line = cursor.current
         if (line.indent > MAX_BLOCK_INDENT) return null
         val start = line.contentStart
-        val source = line.sourceOf()
-        if (!functionCallStartAt(source, start)) return null
-        val result = walkFunctionCallAt(source, start) ?: return null
-        val remaining = source.walkerSlice(start)
-        val scanEnd = start + result.endIndex
-        if (!remaining.isBlankAfter(result.endIndex)) return null
-        val token = FunctionCallToken(TokenData(text = "", position = start until start), isBlock = true, walkerResult = result)
+        val input = line.input
+        if (!functionCallStartAt(input, start)) return null
+        val walked = walkFunctionCallAt(input, start) ?: return null
+        val scanEnd = walked.end
+        if (!walked.adapter.text.isBlankAfter(walked.result.endIndex)) return null
+        val data = TokenData(text = "", position = start until start, input = input)
+        val token = FunctionCallToken(data, isBlock = true, walkerResult = walked.result, end = walked.extentEnd)
         val lineCount = cursor.lineCountThrough(scanEnd) ?: return null
         return BlockMatch(token, lineCount, scanEnd)
     }

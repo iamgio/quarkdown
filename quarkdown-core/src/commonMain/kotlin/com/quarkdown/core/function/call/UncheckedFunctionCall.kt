@@ -29,7 +29,13 @@ data class UncheckedFunctionCall<T : OutputValue<*>>(
      * @return the result of `call.execute()` if [resolve] is not `null`
      * @throws UnresolvedReferenceException if [resolve] is `null`
      */
-    fun execute(): T =
-        resolve()?.execute()
-            ?: throw UnresolvedReferenceException(name)
+    fun execute(): T = execute { it }
+
+    /**
+     * @param mapOutput maps the function output
+     * @return the result of `call.execute(mapOutput)` if [resolve] is not `null`
+     * @throws UnresolvedReferenceException if [resolve] is `null`
+     * @see FunctionCall.execute
+     */
+    fun <R> execute(mapOutput: (T) -> R): R = (resolve() ?: throw UnresolvedReferenceException(name)).execute(mapOutput)
 }

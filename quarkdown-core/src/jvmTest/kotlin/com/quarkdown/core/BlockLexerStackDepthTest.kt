@@ -1,5 +1,6 @@
 package com.quarkdown.core
 
+import com.quarkdown.core.flavor.newBlockLexer
 import com.quarkdown.core.flavor.quarkdown.QuarkdownFlavor
 import com.quarkdown.core.lexer.Lexer
 import com.quarkdown.core.lexer.Token
@@ -17,6 +18,7 @@ import com.quarkdown.core.lexer.tokens.ParagraphToken
 import com.quarkdown.core.lexer.tokens.SetextHeadingToken
 import com.quarkdown.core.lexer.tokens.TableToken
 import com.quarkdown.core.lexer.tokens.UnorderedListToken
+import com.quarkdown.core.source.SourceInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -29,7 +31,7 @@ class BlockLexerStackDepthTest {
 
     private fun tokenizeOnSmallStack(
         source: String,
-        lexer: (CharSequence) -> Lexer = QuarkdownFlavor.lexerFactory::newBlockLexer,
+        lexer: (CharSequence) -> Lexer = { QuarkdownFlavor.lexerFactory.newBlockLexer(it) },
     ): List<Token> {
         var tokens: List<Token>? = null
         var failure: Throwable? = null
@@ -106,7 +108,7 @@ class BlockLexerStackDepthTest {
     @Test
     fun `list item spanning many lines`() {
         val item = "- first\n" + (1..5000).joinToString("\n") { "  line $it" }
-        val tokens = tokenizeOnSmallStack(item, QuarkdownFlavor.lexerFactory::newListLexer)
+        val tokens = tokenizeOnSmallStack(item) { QuarkdownFlavor.lexerFactory.newListLexer(SourceInput.of(it)) }
         assertEquals(1, tokens.size)
         assertIs<ListItemToken>(tokens.single())
     }
@@ -114,7 +116,7 @@ class BlockLexerStackDepthTest {
     @Test
     fun `list item holding a long nested list`() {
         val item = "- first\n" + (1..5000).joinToString("\n") { "  - nested $it" }
-        val tokens = tokenizeOnSmallStack(item, QuarkdownFlavor.lexerFactory::newListLexer)
+        val tokens = tokenizeOnSmallStack(item) { QuarkdownFlavor.lexerFactory.newListLexer(SourceInput.of(it)) }
         assertEquals(1, tokens.size)
         assertIs<ListItemToken>(tokens.single())
     }

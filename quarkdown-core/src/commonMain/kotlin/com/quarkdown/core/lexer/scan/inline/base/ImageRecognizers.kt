@@ -10,6 +10,7 @@ import com.quarkdown.core.lexer.tokens.ImageToken
 import com.quarkdown.core.lexer.tokens.LinkToken
 import com.quarkdown.core.lexer.tokens.ReferenceImageToken
 import com.quarkdown.core.lexer.tokens.ReferenceLinkToken
+import com.quarkdown.core.source.SourceInput
 
 private const val IMAGE_MARKER = '!'
 
@@ -55,12 +56,12 @@ private class ImageParts(
  */
 object ImageRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        val parts = imageParts(source, index, LinkRecognizer) ?: return null
+        val parts = imageParts(input, index, LinkRecognizer) ?: return null
         val link = parts.delegate as LinkToken
-        return inlineMatch(source, index, parts.end) {
+        return inlineMatch(input, index, parts.end) {
             ImageToken(
                 it,
                 label = link.label,
@@ -79,12 +80,12 @@ object ImageRecognizer : InlineRecognizer {
  */
 object ReferenceImageRecognizer : InlineRecognizer {
     override fun recognize(
-        source: CharSequence,
+        input: SourceInput,
         index: Int,
     ): InlineMatch? {
-        val parts = imageParts(source, index, ReferenceLinkRecognizer) ?: return null
+        val parts = imageParts(input, index, ReferenceLinkRecognizer) ?: return null
         val reference = parts.delegate as ReferenceLinkToken
-        return inlineMatch(source, index, parts.end) {
+        return inlineMatch(input, index, parts.end) {
             ReferenceImageToken(
                 it,
                 label = reference.label,
@@ -106,16 +107,16 @@ object ReferenceImageRecognizer : InlineRecognizer {
  * @return the parts, or `null` when no image starts at [index]
  */
 private fun imageParts(
-    source: CharSequence,
+    input: SourceInput,
     index: Int,
     delegate: InlineRecognizer,
 ): ImageParts? {
-    if (source.getOrNull(index) != IMAGE_MARKER) return null
-    val afterMarker = index + 1
-    val size = imageSizeAt(source, afterMarker)
-    val sized = size?.let { delegate.recognize(source, it.end) }
-    val match = sized ?: delegate.recognize(source, afterMarker) ?: return null
-    val scanner = Scanner(source, index = match.end)
+    if (input.charAt(index) != IMAGE_MARKER) return null
+    val afterMarker = input.next(index)
+    val size = imageSizeAt(input, afterMarker)
+    val sized = size?.let { delegate.recognize(input, it.end) }
+    val match = sized ?: delegate.recognize(input, afterMarker) ?: return null
+    val scanner = Scanner(input, index = match.end)
     // Spaces before the identifier belong to it.
     val customId =
         scanner.attempt {
@@ -139,11 +140,11 @@ private fun imageParts(
  * @return the size, or `null` when no size prefix starts there
  */
 private fun imageSizeAt(
-    source: CharSequence,
+    input: SourceInput,
     index: Int,
 ): SizeMatch? {
-    val lineEnd = source.indexOf('\n', index).let { if (it < 0) source.length else it }
-    val scanner = Scanner(source, limit = lineEnd, index = index)
+    val lineEnd = input.indexOf('\n', index)
+    val scanner = Scanner(input, limit = lineEnd, index = index)
     if (!scanner.take(SIZE_BEGIN)) return null
     val widthMark = scanner.mark()
     // The width holds at least one character, so a divider may not open it:

@@ -15,16 +15,13 @@ import com.quarkdown.core.visitor.node.NodeVisitor
  * @param name name of the function to call
  * @param arguments arguments to call the function with
  * @param isBlock whether this function call is an isolated block (opposite: inline)
- * @param sourceText if available, the source code of the whole function call
- * @param sourceRange if available, the range of the function call in the source code
+ * @see com.quarkdown.core.context.locationOf for where the call was written
  */
 class FunctionCallNode(
     val context: Context,
     val name: String,
     val arguments: List<FunctionCallArgument>,
     val isBlock: Boolean,
-    val sourceText: CharSequence? = null,
-    val sourceRange: IntRange? = null,
 ) : NestableNode,
     ErrorCapableNode {
     override val children: MutableList<Node> = mutableListOf()

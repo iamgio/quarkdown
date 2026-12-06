@@ -30,6 +30,8 @@ import com.quarkdown.core.packages.ResolvedPackage
 import com.quarkdown.core.permissions.Permission
 import com.quarkdown.core.permissions.requirePermission
 import com.quarkdown.core.permissions.requireReadPermission
+import com.quarkdown.core.source.Source
+import com.quarkdown.core.source.SourceInput
 import com.quarkdown.processor.annotation.Name
 import com.quarkdown.processor.annotation.QFunction
 import com.quarkdown.processor.annotation.QModule
@@ -39,12 +41,12 @@ import com.quarkdown.stdlib.internal.asString
  * Includes the parsed content of the given raw Quarkdown [code] in the current document.
  * The context of the main file is shared, allowing for sharing of variables, functions and other declarations.
  * @param context main context to share
- * @param code raw Quarkdown source to include
+ * @param code Quarkdown source to include, read in place so that its nodes are located in it
  * @return the content of the file as a node
  */
 internal fun includeResource(
     context: Context,
-    code: String,
+    code: SourceInput,
 ): NodeValue {
     // Evaluate the Quarkdown source.
     // This automatically converts the source into a value (e.g. a node, a string, a number, etc.)
@@ -138,7 +140,7 @@ private fun includeFile(
             ContextSandbox.SCOPE -> ScopeContext(context, newFileSystem)
             ContextSandbox.SUBDOCUMENT -> SubdocumentContext(context, context.subdocument, newFileSystem)
         }
-    return includeResource(newContext, file.readText())
+    return includeResource(newContext, SourceInput.of(Source.File(file.fullPath, file.readText())))
 }
 
 /**

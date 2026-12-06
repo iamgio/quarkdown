@@ -1,6 +1,7 @@
 package com.quarkdown.core.lexer.scan.inline.quarkdown
 
 import com.quarkdown.core.lexer.tokens.FunctionCallToken
+import com.quarkdown.core.source.SourceInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -11,7 +12,7 @@ class InlineFunctionCallRecognizerTest {
     private fun call(
         source: String,
         index: Int = 0,
-    ) = InlineFunctionCallRecognizer.recognize("$source\n", index)
+    ) = InlineFunctionCallRecognizer.recognize(SourceInput.of("$source\n"), index)
 
     @Test
     fun `produces a zero-width token whose end comes from the walker`() {
