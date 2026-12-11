@@ -1,5 +1,6 @@
 package com.quarkdown.lsp.diagnostics.function
 
+import com.quarkdown.lsp.TextDocument
 import com.quarkdown.lsp.diagnostics.AbstractFunctionCallDiagnosticsSupplier
 import com.quarkdown.lsp.diagnostics.SimpleDiagnostic
 import com.quarkdown.lsp.diagnostics.cause.DuplicateParameterNameDiagnosticCause
@@ -11,6 +12,7 @@ import com.quarkdown.lsp.tokenizer.FunctionCallToken
  */
 class FunctionDuplicateParameterNameDiagnosticsSupplier : AbstractFunctionCallDiagnosticsSupplier() {
     override fun getDiagnostics(
+        document: TextDocument,
         functionName: String,
         tokens: List<FunctionCallToken>,
         call: FunctionCall,

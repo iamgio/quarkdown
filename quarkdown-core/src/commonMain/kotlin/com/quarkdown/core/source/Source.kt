@@ -2,6 +2,7 @@ package com.quarkdown.core.source
 
 import com.quarkdown.core.lexer.TokenCoordinates
 import com.quarkdown.core.util.normalizeLineSeparators
+import okio.Path.Companion.toPath
 
 /**
  * Something that can be lexed: a file, or text produced at runtime.
@@ -43,6 +44,12 @@ sealed interface Source {
         override val text: String = content.normalized()
 
         override val lineStarts: List<Int> by lazy { text.lineStarts() }
+
+        /**
+         * The name of the file, including its extension.
+         */
+        val name: String
+            get() = path.toPath().name
 
         override fun toString(): String = "File($path)"
     }

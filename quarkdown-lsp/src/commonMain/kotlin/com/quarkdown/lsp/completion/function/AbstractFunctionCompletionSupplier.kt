@@ -3,9 +3,8 @@ package com.quarkdown.lsp.completion.function
 import com.quarkdown.lsp.TextDocument
 import com.quarkdown.lsp.cache.DocumentedFunction
 import com.quarkdown.lsp.cache.functionCalls
+import com.quarkdown.lsp.catalogue.FunctionCatalogue
 import com.quarkdown.lsp.completion.CompletionSupplier
-import com.quarkdown.lsp.documentation.DocsIndexSource
-import com.quarkdown.lsp.documentation.getDocumentation
 import com.quarkdown.lsp.model.Completion
 import com.quarkdown.lsp.model.CursorPosition
 import com.quarkdown.lsp.tokenizer.FunctionCall
@@ -15,21 +14,23 @@ import com.quarkdown.lsp.util.toOffset
 
 /**
  * Provides completion items for function calls by scanning documentation files.
- * @param docs the source of the documentation index to extract function data from
+ * @param catalogue the functions that can be called, looked up at the position of the call
  * @see com.quarkdown.lsp.completion.function.parameter
  * @see com.quarkdown.lsp.completion.function.name
  */
 abstract class AbstractFunctionCompletionSupplier(
-    protected val docs: DocsIndexSource,
+    protected val catalogue: FunctionCatalogue,
 ) : CompletionSupplier {
     /**
      * Generates completion items based on the provided function data and call context.
+     * @param document the document being edited
      * @param call the parsed function call
      * @param function the documentation data for the function being called
      * @param cursorIndex the index of the cursor in the source text
      * @param originalCursorIndex the original index of the cursor in the source text before any transformations via [transformIndex]
      */
     protected abstract fun getCompletionItems(
+        document: TextDocument,
         call: FunctionCall,
         function: DocumentedFunction?,
         cursorIndex: Int,
@@ -63,9 +64,12 @@ abstract class AbstractFunctionCompletionSupplier(
                 .getAtSourceIndex(transformedIndex)
                 ?: return emptyList()
 
-        // Looking up the function data from the documentation to extract available parameters to complete.
-        val function: DocumentedFunction? = getDocumentation(docs, call.getChainedCallAtSourceIndex(index).call.name)
+        // Look up non-chained calls at their start offset so a declaration (e.g. `.function {function}`)
+        // does not resolve to the replacement it is itself declaring.
+        val chained = call.getChainedCallAtSourceIndex(index)
+        val lookupOffset = if (chained.index == 0) call.range.first else index
+        val function: DocumentedFunction? = catalogue.find(document, lookupOffset, chained.call.name)
 
-        return getCompletionItems(call, function, transformedIndex, index)
+        return getCompletionItems(document, call, function, transformedIndex, index)
     }
 }

@@ -22,6 +22,9 @@ object AttachmentStage : PipelineStage<Unit, Boolean> {
     ): Boolean {
         val uninitialized = data.context.attachedPipeline == null
         data.context.open(data.pipeline)
+        if (uninitialized) {
+            data.context.options.addExecutionGuard(data.pipeline.options.executionGuard)
+        }
         return uninitialized
     }
 }

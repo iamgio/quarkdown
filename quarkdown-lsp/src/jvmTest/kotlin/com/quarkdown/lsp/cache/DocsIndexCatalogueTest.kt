@@ -38,7 +38,7 @@ class DocsIndexCatalogueTest {
     fun `catalogue loads from the index, keeping markdown as-is`() {
         val function = CacheableFunctionCatalogue.getCatalogue(DirectoryDocsIndexSource(docsDir.toFsEntry())).single()
         assertEquals("greet", function.name)
-        assertEquals("String", function.rawData.moduleName)
+        assertEquals("String", function.moduleName)
         // Index content is already Markdown: no conversion is applied.
         assertEquals("Greets **somebody**.", function.documentationMarkdown)
         assertEquals(

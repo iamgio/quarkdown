@@ -370,6 +370,8 @@ fun function(
         }
     }
 
+    body.recordDeclaredScope()
+
     declareFunctionFromLambda(context, name, body.explicitParameters) { call, args, _ ->
         // The final result is evaluated and returned as a dynamic, hence it can be used as any type.
         // The calling context is propagated so that dynamic value references within the lambda body
@@ -512,8 +514,8 @@ fun variable(
 
     fun containsVariable(libraries: Iterable<Library>) = libraries.any { it.name == libraryName }
 
-    fun removeVariable(libraries: MutableList<Library>) {
-        libraries.removeAll { it.name == libraryName }
+    fun removeVariable(context: MutableContext) {
+        context.functionScope.remove { it.name == libraryName }
     }
 
     // Attempt to find an existing owner context that already contains the variable,
@@ -533,12 +535,12 @@ fun variable(
     val targetContext: MutableContext = potentialOwnerContext ?: context
 
     // Remove the old variable from the target context, if present, to avoid duplicates and ensure the new value is used.
-    removeVariable(targetContext.libraries)
+    removeVariable(targetContext)
 
     // Also remove from the current context if it holds a separate copy
     // (e.g. propagated from a calling scope).
     if (targetContext !== context) {
-        removeVariable(context.libraries)
+        removeVariable(context)
     }
 
     // In case the value contains function calls, it is evaluated to a value.

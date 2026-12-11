@@ -34,15 +34,21 @@ import com.quarkdown.core.pipeline.Pipeline
  * This might be used in tests as a toy context, but in a concrete execution, its mutable subclass [MutableContext] is used.
  * @param attributes attributes of the node tree, produced by the parsing stage
  * @param flavor Markdown flavor used for this pipeline. It specifies how to produce the needed components
- * @param libraries loaded libraries to look up functions from
+ * @param libraries libraries to load in [functionScope]
  * @param subdocument the subdocument this context is processing
+ * @param functionScope the functions this context can call
  */
 open class BaseContext(
     override val attributes: AstAttributes,
     override val flavor: MarkdownFlavor,
-    override val libraries: List<Library> = emptyList(),
+    libraries: List<Library> = emptyList(),
     override val subdocument: Subdocument = Subdocument.Root,
+    override val functionScope: FunctionScope = FunctionScope(),
 ) : Context {
+    init {
+        libraries.forEach(functionScope::add)
+    }
+
     override val attachedPipeline: Pipeline? = null
 
     override val documentInfo = DocumentInfo()
@@ -79,7 +85,7 @@ open class BaseContext(
         this.getRootFileSystem(granularity = RootGranularity.PROJECT)
     }
 
-    override fun getFunctionByName(name: String): Function<*>? = libraries.asReversed().firstNotNullOfOrNull { it.findFunction(name) }
+    override fun getFunctionByName(name: String): Function<*>? = functionScope.find(name)
 
     override fun isFunctionExtended(name: String): Boolean = false
 

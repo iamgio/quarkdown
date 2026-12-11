@@ -3,6 +3,7 @@ package com.quarkdown.core.context.options
 import com.quarkdown.core.ast.base.block.Heading
 import com.quarkdown.core.context.Context
 import com.quarkdown.core.media.storage.options.MediaStorageOptions
+import com.quarkdown.core.pipeline.guard.ExecutionGuard
 
 /**
  * Read-only properties that affect several behaviors of the document generation process,
@@ -45,6 +46,16 @@ interface ContextOptions : MediaStorageOptions {
      * Native HTML generation options.
      */
     val html: HtmlOptions
+
+    /**
+     * Execution guard entered by every function call (e.g. recursion depth limit and cooperative cancellation).
+     */
+    val functionCallGuard: ExecutionGuard
+
+    /**
+     * Execution guard entered by every lambda invocation (e.g. cooperative cancellation).
+     */
+    val lambdaGuard: ExecutionGuard
 }
 
 /**

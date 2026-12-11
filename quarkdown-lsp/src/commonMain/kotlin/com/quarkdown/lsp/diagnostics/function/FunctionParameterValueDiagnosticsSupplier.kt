@@ -1,11 +1,11 @@
 package com.quarkdown.lsp.diagnostics.function
 
+import com.quarkdown.lsp.TextDocument
+import com.quarkdown.lsp.catalogue.FunctionCatalogue
 import com.quarkdown.lsp.diagnostics.AbstractFunctionCallDiagnosticsSupplier
 import com.quarkdown.lsp.diagnostics.SimpleDiagnostic
 import com.quarkdown.lsp.diagnostics.cause.DiagnosticCause
 import com.quarkdown.lsp.diagnostics.cause.UnallowedValueDiagnosticCause
-import com.quarkdown.lsp.documentation.DocsIndexSource
-import com.quarkdown.lsp.documentation.getDocumentation
 import com.quarkdown.lsp.pattern.QuarkdownPatterns
 import com.quarkdown.lsp.tokenizer.FunctionCall
 import com.quarkdown.lsp.tokenizer.FunctionCallToken
@@ -14,17 +14,18 @@ import com.quarkdown.quarkdoc.reader.DocsParameter
 
 /**
  * A diagnostics supplier that checks function parameter values against their allowed values as specified in the documentation.
- * @param docs the source of the documentation index
+ * @param catalogue the functions that can be called, looked up at the position of the call
  */
 class FunctionParameterValueDiagnosticsSupplier(
-    private val docs: DocsIndexSource,
+    private val catalogue: FunctionCatalogue,
 ) : AbstractFunctionCallDiagnosticsSupplier() {
     override fun getDiagnostics(
+        document: TextDocument,
         functionName: String,
         tokens: List<FunctionCallToken>,
         call: FunctionCall,
     ): List<SimpleDiagnostic> {
-        val function = getDocumentation(this.docs, functionName) ?: return emptyList()
+        val function = catalogue.find(document, call.range.first, functionName) ?: return emptyList()
         val valueTokens = tokens.filter { it.type == FunctionCallToken.Type.INLINE_ARGUMENT_VALUE }
         val diagnostics = mutableListOf<SimpleDiagnostic>()
 
@@ -32,7 +33,7 @@ class FunctionParameterValueDiagnosticsSupplier(
         valueTokens.forEach { token ->
             // Getting the parameter corresponding to this value.
             val parameter: DocsParameter =
-                call.getParameterAtSourceIndex(function.data, token.range.start) ?: return@forEach
+                call.getParameterAtSourceIndex(function.data, token.range.first) ?: return@forEach
 
             // The value of the argument.
             val value = token.lexeme.trim()

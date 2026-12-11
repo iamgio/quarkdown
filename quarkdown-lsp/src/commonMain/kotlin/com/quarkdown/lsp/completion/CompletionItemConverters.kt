@@ -16,7 +16,7 @@ fun DocumentedFunction.toCompletionItem(chained: Boolean) =
     Completion(
         label = name,
         kind = CompletionKind.FUNCTION,
-        detail = rawData.moduleName,
+        detail = moduleName,
         documentationMarkdown = documentationMarkdown,
         insertionSnippet = FunctionCallInsertionSnippet.forFunction(data, chained),
     )

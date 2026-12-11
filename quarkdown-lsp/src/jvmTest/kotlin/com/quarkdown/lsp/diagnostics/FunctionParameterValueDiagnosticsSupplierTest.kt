@@ -1,5 +1,6 @@
 package com.quarkdown.lsp.diagnostics
 
+import com.quarkdown.lsp.catalogue.DocsFunctionCatalogue
 import com.quarkdown.lsp.diagnostics.DiagnosticsTestUtils.ALIGNMENT_PARAMETER
 import com.quarkdown.lsp.diagnostics.DiagnosticsTestUtils.ALIGN_FUNCTION
 import com.quarkdown.lsp.diagnostics.DiagnosticsTestUtils.CSV_FUNCTION
@@ -14,7 +15,7 @@ import kotlin.test.assertTrue
  * Tests for the diagnostics supplier for function calls.
  */
 class FunctionParameterValueDiagnosticsSupplierTest {
-    private val supplier = FunctionParameterValueDiagnosticsSupplier(DOCS)
+    private val supplier = FunctionParameterValueDiagnosticsSupplier(DocsFunctionCatalogue(DOCS))
 
     private fun getDiagnostics(text: String): List<SimpleDiagnostic> = DiagnosticsTestUtils.getDiagnostics(text, supplier)
 

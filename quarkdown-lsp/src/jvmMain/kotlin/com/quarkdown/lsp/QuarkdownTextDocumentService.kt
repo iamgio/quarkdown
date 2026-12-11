@@ -1,6 +1,9 @@
 package com.quarkdown.lsp
 
+import com.quarkdown.core.pipeline.analysis.DocumentAnalysis
+import com.quarkdown.core.source.Source
 import com.quarkdown.core.util.normalizeLineSeparators
+import com.quarkdown.lsp.analysis.AnalysisScheduler
 import com.quarkdown.lsp.completion.CompletionSupplier
 import com.quarkdown.lsp.diagnostics.DiagnosticsSupplier
 import com.quarkdown.lsp.highlight.SemanticTokensSupplier
@@ -30,6 +33,8 @@ import org.eclipse.lsp4j.TextDocumentIdentifier
 import org.eclipse.lsp4j.TextEdit
 import org.eclipse.lsp4j.jsonrpc.messages.Either
 import org.eclipse.lsp4j.services.TextDocumentService
+import java.io.File
+import java.net.URI
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executor
@@ -37,11 +42,7 @@ import java.util.concurrent.Executor
 private typealias CompletionResult = CompletableFuture<Either<List<CompletionItem>, CompletionList>>
 
 /**
- * Service for handling text document operations in the Quarkdown Language Server.
- *
- * @param server the parent language server
- * @param executor executor used to dispatch background work (e.g. diagnostics).
- *                 Should be shared across instances when hosting multiple servers in the same JVM.
+ * Service handling text document lifecycle and LSP queries (completion, hover, diagnostics, semantic tokens, formatting).
  */
 class QuarkdownTextDocumentService(
     private val server: QuarkdownLanguageServer,
@@ -51,84 +52,131 @@ class QuarkdownTextDocumentService(
     hoverSuppliers: List<HoverSupplier>,
     diagnosticsSuppliers: List<DiagnosticsSupplier>,
     formattingSuppliers: List<OnTypeFormattingEditSupplier>,
+    private val analysisScheduler: AnalysisScheduler = AnalysisScheduler.NoOp,
 ) : TextDocumentService {
+    /**
+     * Tracks monotonic submission/application revisions for a single open-document session
+     * so callbacks from closed sessions or out-of-order analyses are ignored.
+     */
+    private class DocumentSession {
+        private var submittedRevision = 0L
+        private var appliedRevision = 0L
+
+        @Synchronized
+        fun nextRevision(): Long = ++submittedRevision
+
+        @Synchronized
+        fun accept(revision: Long): Boolean {
+            if (revision <= appliedRevision) return false
+            appliedRevision = revision
+            return true
+        }
+    }
+
     private val completionService = CompletionSubservice(completionSuppliers)
     private val semanticTokensService = SemanticTokensSubservice(tokensSuppliers)
     private val hoverService = HoverSubservice(hoverSuppliers)
     private val diagnosticsService = DiagnosticsSubservice(diagnosticsSuppliers)
     private val onTypeFormattingService = OnTypeFormattingSubservice(formattingSuppliers)
 
-    /**
-     * Maps document URIs to their text content.
-     * Backed by a [ConcurrentHashMap] since the map is written from the LSP4J dispatcher thread
-     * (didOpen/didChange/didClose) and read from background diagnostics tasks submitted to [executor].
-     */
     private val documents = ConcurrentHashMap<String, TextDocument>()
+    private val sessions = ConcurrentHashMap<String, DocumentSession>()
 
-    /**
-     * Stores a new snapshot of a document in the internal URI association map,
-     * and triggers async diagnostics processing.
-     * @param uri the URI of the document
-     * @param text the text content of the document
-     */
+    // Per-URI lock ensuring diagnostics are published strictly for the latest document snapshot.
+    private val publishLocks = ConcurrentHashMap<String, Any>()
+
     private fun putDocument(
         uri: String,
         text: CharSequence,
+        session: DocumentSession,
     ) {
-        // Line endings are normalized to LF to ensure consistency.
-        val new = TextDocument(text.normalizeLineSeparators().toString())
-        documents[uri] = new
+        val normalized = text.normalizeLineSeparators().toString()
+        val revision = session.nextRevision()
+        val snapshot = documents.compute(uri) { _, current -> current?.withText(normalized) ?: TextDocument(normalized) }!!
+        executor.execute { processDiagnostics(uri, snapshot) }
 
-        executor.execute { processDiagnostics(uri, new) }
+        val source = sourceOf(uri, normalized)
+        analysisScheduler.submit(uri, source) { analysis -> onAnalyzed(uri, session, revision, analysis) }
     }
 
-    /**
-     * Processes diagnostics (warning, errors, etc.) for the given document and publishes them to the client.
-     * @param uri the URI of the document
-     * @param document the document to process
-     */
+    private fun onAnalyzed(
+        uri: String,
+        session: DocumentSession,
+        revision: Long,
+        analysis: DocumentAnalysis,
+    ) {
+        val updated =
+            documents.computeIfPresent(uri) { _, current ->
+                if (sessions[uri] !== session || !session.accept(revision)) return@computeIfPresent current
+                current.withAnalysis(analysis)
+            } ?: return
+        if (updated.analysis === analysis) {
+            executor.execute { processDiagnostics(uri, updated) }
+        }
+    }
+
+    private fun sourceOf(
+        uri: String,
+        text: String,
+    ): Source =
+        runCatching { File(URI(uri)) }
+            .getOrNull()
+            ?.let { Source.File(it.path, text) }
+            ?: Source.Generated(text)
+
     private fun processDiagnostics(
         uri: String,
         document: TextDocument,
     ) {
+        if (documents[uri] !== document) return
         val diagnostics: List<Diagnostic> =
             diagnosticsService
                 .process(params = Unit, document)
                 .map { it.toLsp4j(document.text) }
-        server.publishDiagnostics(uri, diagnostics)
+        synchronized(publishLocks.computeIfAbsent(uri) { Any() }) {
+            if (documents[uri] === document) server.publishDiagnostics(uri, diagnostics)
+        }
     }
 
-    /**
-     * @return the document associated with the given identifier
-     */
     private fun getDocument(document: TextDocumentIdentifier): TextDocument =
         documents[document.uri]
             ?: throw IllegalArgumentException("No document found for URI: ${document.uri}")
 
     override fun didOpen(didOpenTextDocumentParams: DidOpenTextDocumentParams) {
+        val uri = didOpenTextDocumentParams.textDocument.uri
         server.log(
             "Operation 'text/didOpen'" +
-                "' {fileUri: '" + didOpenTextDocumentParams.textDocument.uri + "'} opened",
+                "' {fileUri: '" + uri + "'} opened",
         )
-        putDocument(didOpenTextDocumentParams.textDocument.uri, didOpenTextDocumentParams.textDocument.text)
+        val session = DocumentSession()
+        sessions[uri] = session
+        documents.remove(uri)
+        putDocument(uri, didOpenTextDocumentParams.textDocument.text, session)
     }
 
     override fun didChange(didChangeTextDocumentParams: DidChangeTextDocumentParams) {
         server.log("Operation 'text/didChange'")
 
+        val uri = didChangeTextDocumentParams.textDocument.uri
+        val session = sessions.computeIfAbsent(uri) { DocumentSession() }
         putDocument(
-            didChangeTextDocumentParams.textDocument.uri,
+            uri,
             didChangeTextDocumentParams.contentChanges
                 .firstOrNull()
                 ?.text
                 ?: "",
+            session,
         )
     }
 
     override fun didClose(didCloseTextDocumentParams: DidCloseTextDocumentParams) {
         server.log("Operation 'text/didClose'")
 
-        documents.remove(didCloseTextDocumentParams.textDocument.uri)
+        val uri = didCloseTextDocumentParams.textDocument.uri
+        sessions.remove(uri)
+        documents.remove(uri)
+        publishLocks.remove(uri)
+        analysisScheduler.cancel(uri)
     }
 
     override fun didSave(didSaveTextDocumentParams: DidSaveTextDocumentParams) {
@@ -158,7 +206,9 @@ class QuarkdownTextDocumentService(
         server.log("Operation 'text/hover'")
 
         val document = getDocument(params.textDocument)
-        return CompletableFuture.completedFuture(hoverService.process(params.position.toCursorPosition(), document)?.toLsp4j())
+        return CompletableFuture.completedFuture(
+            hoverService.process(params.position.toCursorPosition(), document)?.toLsp4j(),
+        )
     }
 
     override fun onTypeFormatting(params: DocumentOnTypeFormattingParams): CompletableFuture<List<TextEdit?>?>? {

@@ -33,7 +33,7 @@ class ChildContextIsolationTest {
         val parent = MutableContext()
         val child = SharedContext(parent)
 
-        assertSame(parent.libraries, child.libraries)
+        assertSame(parent.functionScope, child.functionScope)
     }
 
     @Test

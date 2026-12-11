@@ -4,6 +4,14 @@
 
 ### Added
 
+#### Language server: dynamic analysis
+
+The language server now:
+- suggests functions declared with `.function` and variables with `.var`;
+- suggests parameters inside a `.function`'s body;
+- autocompletes `.super` calls inside `.extend`'s body;
+- shows compilation errors in code.
+
 #### [Error positions](https://quarkdown.com/wiki/logging)
 
 Error boxes and stderr now show the stacktrace of the failing function call and their coordinates, as `path:line:column`.

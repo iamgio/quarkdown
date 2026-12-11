@@ -6,22 +6,15 @@ import com.quarkdown.lsp.documentation.DocsIndexSource
 import com.quarkdown.quarkdoc.reader.json.DocsIndexWalker
 
 /**
- * A cache for functions extracted from the Quarkdown documentation index.
- * This cache is used to avoid re-reading and reparsing the index,
- * improving performance throughout the language server.
+ * Process-wide cache of [DocumentedFunction]s loaded from documentation indexes, indexed by name for O(1) lookups.
  */
 object CacheableFunctionCatalogue {
     private val catalogue = concurrentMapOf<DocsIndexSource, Set<DocumentedFunction>>()
+    private val nameIndexes = concurrentMapOf<DocsIndexSource, Pair<Set<DocumentedFunction>, Map<String, DocumentedFunction>>>()
 
     /**
-     * Reads the documentation index from [docs] and caches the extracted functions
-     * if the cache is not already populated for that source.
-     *
-     * Concurrent calls for the same source only run the extraction once: the lock prevents
-     * parallel callers from re-reading the index N times.
-     * Empty results are not cached, so a subsequent call will retry.
-     *
-     * @param docs the source of the documentation index
+     * Populates the cache for [docs] if not yet loaded.
+     * Empty results are not cached so subsequent calls may retry.
      */
     fun storeCatalogue(docs: DocsIndexSource) {
         if (catalogue.containsKey(docs)) return
@@ -33,47 +26,45 @@ object CacheableFunctionCatalogue {
     }
 
     /**
-     * Retrieves the functions from the cache for the given documentation source.
-     * If the cache is empty, it attempts to store the catalogue first.
-     * If no functions are found again, an empty sequence is returned.
-     * @param docs the source of the documentation index
-     * @return a sequence of documented functions
+     * @return all cached documented functions for [docs], loading them on first access
      */
-    fun getCatalogue(docs: DocsIndexSource): Sequence<DocumentedFunction> {
-        catalogue[docs]?.let { return it.asSequence() }
-        storeCatalogue(docs)
-        return catalogue[docs]?.asSequence() ?: emptySequence()
-    }
+    fun getCatalogue(docs: DocsIndexSource): Sequence<DocumentedFunction> = functionsOf(docs)?.asSequence() ?: emptySequence()
 
     /**
-     * Loads the documented functions from the pre-extracted documentation index,
-     * which carries descriptions and documentation in Markdown.
-     * @return the documented functions, or an empty set if the source carries no index
+     * @return the documented function named [name] in [docs] in O(1), or `null`
      */
+    fun find(
+        docs: DocsIndexSource,
+        name: String,
+    ): DocumentedFunction? {
+        val functions = functionsOf(docs) ?: return null
+        val index =
+            nameIndexes[docs]
+                ?.takeIf { it.first === functions }
+                ?.second
+                ?: functions
+                    .distinctBy { it.name }
+                    .associateBy { it.name }
+                    .also { nameIndexes[docs] = functions to it }
+        return index[name]
+    }
+
+    private fun functionsOf(docs: DocsIndexSource): Set<DocumentedFunction>? {
+        catalogue[docs]?.let { return it }
+        storeCatalogue(docs)
+        return catalogue[docs]
+    }
+
     private fun walk(docs: DocsIndexSource): Set<DocumentedFunction> =
         DocsIndexWalker(docs.readIndexes())
             .walk()
             .filter { it.isInModule }
             .map {
                 val extractor = it.extractor()
-                val data = extractor.extractFunctionData()
                 DocumentedFunction(
-                    data = data,
-                    rawData = it,
+                    data = extractor.extractFunctionData(),
+                    moduleName = it.moduleName,
                     documentationMarkdown = extractor.extractContent(),
                 )
             }.toSet()
-
-    /**
-     * Searches for functions whose names start with the given query string, case-insensitively.
-     * @param docs the source of the documentation index
-     * @param nameQuery the query string to search for
-     * @return a sequence of documented functions matching the query
-     */
-    fun searchAll(
-        docs: DocsIndexSource,
-        nameQuery: String,
-    ): Sequence<DocumentedFunction> =
-        getCatalogue(docs)
-            .filter { it.data.name.startsWith(nameQuery, ignoreCase = true) }
 }
