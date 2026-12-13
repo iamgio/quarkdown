@@ -9,6 +9,7 @@ import com.quarkdown.core.function.call.FunctionCallArgument
 import com.quarkdown.core.function.call.binding.ArgumentBindings
 import com.quarkdown.core.function.call.executeAs
 import com.quarkdown.core.function.call.validate.FunctionCallValidator
+import com.quarkdown.core.function.filterBindable
 import com.quarkdown.core.function.signatureAsString
 import com.quarkdown.core.function.value.NoneValue
 import com.quarkdown.core.function.value.OutputValue
@@ -109,6 +110,11 @@ private fun mergeNamedArguments(
     return merged.values.toList()
 }
 
+private fun extensionParameters(original: Function<*>): List<FunctionParameter> =
+    original.parameters
+        .filterBindable()
+        .map { it.copy(isOptional = true) }
+
 /**
  * Implementation of [extend]: adds a wrapper around [targetName] in [context],
  * exposing the target function as `.${SUPER_NAME}` within [body].
@@ -139,11 +145,7 @@ internal fun extendFunction(
 
     val originalFunction = existing.originalFunction()
 
-    // The wrapper mirrors the original's non-injected parameters, all marked optional.
-    val wrapperParameters =
-        originalFunction.parameters
-            .filterNot { it.isInjected }
-            .map { it.copy(isOptional = true) }
+    val wrapperParameters = extensionParameters(originalFunction)
     val lambdaParameters = wrapperParameters.map { LambdaParameter(it.name, isOptional = true) }
 
     // Every explicit body parameter must match an original parameter by name.
@@ -156,8 +158,13 @@ internal fun extendFunction(
         )
     }
 
-    val bodyLambda = Lambda(context, lambdaParameters, body.action)
-    val conditionLambda = condition?.let { Lambda(context, lambdaParameters, it.action) }
+    val bodyLambda = Lambda(context, lambdaParameters, body.source, action = body.action)
+    val conditionLambda = condition?.let { Lambda(context, lambdaParameters, it.source, action = it.action) }
+
+    // Record declared scopes ahead of invocation so analysis sees `.super` and the extended function's parameters even if never called.
+    val superSignature = SimpleFunction(SUPER_NAME, wrapperParameters) { _, _ -> NoneValue }
+    bodyLambda.recordDeclaredScope(additionalFunctions = setOf(superSignature))
+    conditionLambda?.recordDeclaredScope()
 
     val newExtension =
         ExtensionFunction(

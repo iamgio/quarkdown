@@ -1,9 +1,10 @@
 package com.quarkdown.lsp.completion.function.parameter
 
+import com.quarkdown.lsp.TextDocument
 import com.quarkdown.lsp.cache.DocumentedFunction
+import com.quarkdown.lsp.catalogue.FunctionCatalogue
 import com.quarkdown.lsp.completion.function.AbstractFunctionCompletionSupplier
 import com.quarkdown.lsp.completion.toCompletionItem
-import com.quarkdown.lsp.documentation.DocsIndexSource
 import com.quarkdown.lsp.model.Completion
 import com.quarkdown.lsp.tokenizer.FunctionCall
 import com.quarkdown.lsp.tokenizer.FunctionCallToken
@@ -16,8 +17,8 @@ import com.quarkdown.lsp.util.remainderUntilIndex
  * `.function pa|` will provide names for parameters starting with `pa`.
  */
 class FunctionParameterNameCompletionSupplier(
-    docs: DocsIndexSource,
-) : AbstractFunctionCompletionSupplier(docs) {
+    catalogue: FunctionCatalogue,
+) : AbstractFunctionCompletionSupplier(catalogue) {
     /**
      * Transforms the cursor index to the index of the last whitespace before the cursor,
      * so that the returned index is always part of the function call.
@@ -33,6 +34,7 @@ class FunctionParameterNameCompletionSupplier(
             .indexOfLast { it.isWhitespace() }
 
     override fun getCompletionItems(
+        document: TextDocument,
         call: FunctionCall,
         function: DocumentedFunction?,
         cursorIndex: Int,

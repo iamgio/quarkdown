@@ -1,9 +1,11 @@
 package com.quarkdown.core.ast.attributes.error
 
+import com.quarkdown.core.ast.NestableNode
 import com.quarkdown.core.ast.Node
 import com.quarkdown.core.context.Context
 import com.quarkdown.core.context.errorHandler
 import com.quarkdown.core.context.locationOf
+import com.quarkdown.core.util.node.flattenedChildren
 import com.quarkdown.core.visitor.node.NodeVisitor
 
 /**
@@ -32,7 +34,7 @@ interface ErrorCapableNode : Node {
      */
     override fun <T> accept(visitor: NodeVisitor<T>): T =
         error
-            ?.let { it.throwable.asNode(it.handler, it.location) }
+            ?.asNode()
             ?.accept(visitor)
             ?: acceptOnSuccess(visitor)
 }
@@ -49,3 +51,11 @@ fun ErrorCapableNode.setError(
 ) {
     error = NodeError(throwable, context.errorHandler ?: throw throwable, context.locationOf(this))
 }
+
+/**
+ * @return all [NodeError]s attached to this node and its descendants
+ */
+fun NestableNode.findErrors(): Sequence<NodeError> =
+    (sequenceOf(this) + flattenedChildren())
+        .filterIsInstance<ErrorCapableNode>()
+        .mapNotNull { it.error }

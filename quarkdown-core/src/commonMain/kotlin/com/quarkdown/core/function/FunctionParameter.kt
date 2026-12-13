@@ -27,3 +27,8 @@ data class FunctionParameter(
     val isNullable: Boolean = false,
     val convert: ArgumentConverter? = null,
 )
+
+/**
+ * @return the parameters a function call can supply arguments for
+ */
+fun List<FunctionParameter>.filterBindable(): List<FunctionParameter> = filterNot { it.isInjected }

@@ -211,6 +211,17 @@ private fun SourceInput.joinedLines(lines: List<SourceInput>): SourceInput =
     if (lines.isEmpty()) emptyAt(start) else joined(lines.dropLast(1) + lines.last().withoutTrailingNewline())
 
 /**
+ * Whether [position] is reached by this input: it lies within its text, or in the whitespace that follows it,
+ * at least as indented as the input, such as a blank line at the end of an indented body that is about to be typed in.
+ * @param position absolute position in the source
+ */
+fun SourceInput.reaches(position: Int): Boolean {
+    if (position in start..end) return true
+    if (position < end || (end until position).any { !source.text[it].isWhitespace() }) return false
+    return source.coordinatesAt(position).column >= source.coordinatesAt(start).column
+}
+
+/**
  * @param ranges ascending ranges of this source. Empty ones are skipped and touching ones are merged,
  *               so that two inputs reading the same characters are equal
  * @param emptyAt the position the input sits at if it reads nothing

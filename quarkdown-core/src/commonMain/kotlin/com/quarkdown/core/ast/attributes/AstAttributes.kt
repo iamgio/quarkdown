@@ -10,6 +10,7 @@ import com.quarkdown.core.property.MutableAssociatedProperties
 import com.quarkdown.core.property.MutablePropertyContainer
 import com.quarkdown.core.property.PropertyContainer
 import com.quarkdown.core.source.SourceLocations
+import com.quarkdown.core.source.SourceScopes
 
 /**
  * Additional information about the node tree, produced by the parsing stage and stored in a [com.quarkdown.core.context.Context].
@@ -64,6 +65,11 @@ interface AstAttributes {
     val sourceLocations: SourceLocations
 
     /**
+     * Lexical scopes recorded for source regions (such as lambda bodies) during expansion.
+     */
+    val sourceScopes: SourceScopes
+
+    /**
      * @return a new copied mutable instance of these attributes
      */
     fun toMutable(): MutableAstAttributes
@@ -73,10 +79,6 @@ interface AstAttributes {
  * Writeable attributes that are modified during the parsing process,
  * and carry useful information for the next stages of the pipeline.
  * Storing these attributes while parsing prevents a further visit of the final tree.
- * @param root the root node of the tree. According to the architecture, this is set right after the parsing stage
- * @param functionCalls the function calls to be later executed
- * @param hasCode whether there is at least one code block.
- * @param hasMath whether there is at least one math block or inline.
  * @see com.quarkdown.core.context.MutableContext
  */
 data class MutableAstAttributes(
@@ -86,6 +88,7 @@ data class MutableAstAttributes(
     override val functionCalls: MutableList<FunctionCallNode> = mutableListOf(),
     override var tableOfContents: TableOfContents? = null,
     override val sourceLocations: SourceLocations = SourceLocations(),
+    override val sourceScopes: SourceScopes = SourceScopes(),
 ) : AstAttributes {
     override fun of(node: Node): MutablePropertyContainer<Any> = properties.of(node)
 

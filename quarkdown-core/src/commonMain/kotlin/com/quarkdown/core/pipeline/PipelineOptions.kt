@@ -9,6 +9,7 @@ import com.quarkdown.core.packages.PackageResolver
 import com.quarkdown.core.permissions.Permission
 import com.quarkdown.core.pipeline.error.BasePipelineErrorHandler
 import com.quarkdown.core.pipeline.error.PipelineErrorHandler
+import com.quarkdown.core.pipeline.guard.ExecutionGuard
 
 /**
  * Read-only settings that affect different behaviors of a [Pipeline].
@@ -37,6 +38,7 @@ import com.quarkdown.core.pipeline.error.PipelineErrorHandler
  * @param serverPort port to communicate with the local server on. If not set, no server communication is performed. In a practical scenario,
  *                   this is injected into JavaScript to communicate with the server, for example to enable dynamic reloading.
  * @param packageResolver host-provided strategy that resolves package references, in the form of `@scope/package:version`, to files
+ * @param executionGuard strategy entered before every function call and lambda invocation (e.g. cooperative cancellation or budgets)
  */
 data class PipelineOptions(
     val resourceName: String? = null,
@@ -52,6 +54,7 @@ data class PipelineOptions(
     val mediaStorageOptionsOverrides: MediaStorageOptions = ReadOnlyMediaStorageOptions(),
     val errorHandler: PipelineErrorHandler = BasePipelineErrorHandler(),
     val packageResolver: PackageResolver = PackageResolver.Unsupported,
+    val executionGuard: ExecutionGuard = ExecutionGuard.None,
 ) {
     /**
      * Whether to symlink or copy dependency files from the installation layout,

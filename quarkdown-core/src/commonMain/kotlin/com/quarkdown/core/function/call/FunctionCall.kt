@@ -2,12 +2,16 @@ package com.quarkdown.core.function.call
 
 import com.quarkdown.core.ast.quarkdown.FunctionCallNode
 import com.quarkdown.core.context.Context
+import com.quarkdown.core.context.locationOf
 import com.quarkdown.core.function.Function
 import com.quarkdown.core.function.call.binding.AllArgumentsBinder
 import com.quarkdown.core.function.expression.Expression
 import com.quarkdown.core.function.expression.visitor.ExpressionVisitor
 import com.quarkdown.core.function.value.OutputValue
+import com.quarkdown.core.pipeline.error.PipelineCancelledError
 import com.quarkdown.core.pipeline.error.PipelineException
+import com.quarkdown.core.pipeline.guard.DetachedGuards
+import com.quarkdown.core.source.SourceLocation
 
 /**
  * A call to a declared [Function].
@@ -28,6 +32,12 @@ data class FunctionCall<T : OutputValue<*>>(
     val sourceNode: FunctionCallNode? = null,
     var onComplete: (T) -> Unit = { },
 ) : Expression {
+    /**
+     * Where this function call was written, if known.
+     */
+    val location: SourceLocation?
+        get() = sourceNode?.let { context?.locationOf(it) }
+
     private fun validate() {
         function.validators.forEach { it.validate(this) }
     }
@@ -56,7 +66,8 @@ data class FunctionCall<T : OutputValue<*>>(
     }
 
     /**
-     * Validates and invokes the function.
+     * Validates and invokes the function, within the execution guard of its context.
+     * @throws PipelineCancelledError if the attached pipeline is canceled
      */
     private fun invoke(): T {
         this.validate()
@@ -64,7 +75,7 @@ data class FunctionCall<T : OutputValue<*>>(
         // Allows binding each argument to its parameter.
         val bindings = AllArgumentsBinder(this).createBindings(function.parameters)
 
-        return callDepth.incrementScoped {
+        return (context?.options?.functionCallGuard ?: DetachedGuards.functionCall).enter {
             function.invoke(bindings, this).also(onComplete)
         }
     }

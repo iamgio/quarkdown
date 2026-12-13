@@ -47,11 +47,21 @@ data class SourceLocation(
             .toList()
 
     /**
+     * @return this location and its enclosing call expansions, innermost first
+     */
+    fun chain(): Sequence<SourceLocation> = generateSequence(this) { it.expandedFrom }
+
+    /**
+     * @return the innermost location in [chain] belonging to [source] (by identity), if any
+     */
+    fun frameIn(source: Source): SourceLocation? = chain().firstOrNull { it.source === source }
+
+    /**
      * @return the file and the coordinates of the start of this location and of each call it was expanded from,
      *         innermost first, skipping those that do not lie in a file
      */
     private fun positionsInFiles(): Sequence<Pair<Source.File, TokenCoordinates>> =
-        generateSequence(this) { it.expandedFrom }.mapNotNull { location ->
+        chain().mapNotNull { location ->
             (location.source as? Source.File)?.let { it to it.coordinatesAt(location.start) }
         }
 

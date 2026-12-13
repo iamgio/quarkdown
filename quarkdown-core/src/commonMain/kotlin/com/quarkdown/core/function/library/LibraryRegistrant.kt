@@ -16,13 +16,13 @@ class LibraryRegistrant(
      * Registers a new single library, allowing it to be looked up by functions
      * and its [Library.onLoad] action is executed.
      *
-     * The library is appended to the list. Function lookup walks the list in reverse,
-     * so the most recently registered library wins on name conflicts (see [Context.getFunctionByName]).
+     * The library is added to the context's function scope, declared at the function call being expanded, if any.
+     * The most recently registered library wins on name conflicts (see [Context.getFunctionByName]).
      *
      * @param library library to register
      */
     fun register(library: Library): OutputValue<*>? {
-        context.libraries.add(library)
+        context.functionScope.add(library, declaredAt = context.attributes.sourceLocations.currentExpansion)
         return library.onLoad?.invoke(context)
     }
 

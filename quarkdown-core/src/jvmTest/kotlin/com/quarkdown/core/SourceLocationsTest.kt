@@ -47,6 +47,34 @@ class SourceLocationsTest {
     }
 
     @Test
+    fun `sources are those nodes were located in, each once`() {
+        val other = SourceInput.of(Source.File("u.qd", "yy"))
+        locations.record(token(3, 4), Text("a"))
+        locations.record(token(5, 6), Text("b"))
+        locations.record(token(0, 1, other), Text("c"))
+        val sources = locations.sources()
+        assertEquals(2, sources.size)
+        assertTrue(sources.any { it === file.source })
+        assertTrue(sources.any { it === other.source })
+    }
+
+    @Test
+    fun `equal sources read twice are two sources`() {
+        val again = SourceInput.of(Source.File("t.qd", "xx a b"))
+        locations.record(token(3, 4), Text("a"))
+        locations.record(token(3, 4, again), Text("b"))
+        val sources = locations.sources()
+        assertEquals(2, sources.size)
+        assertTrue(sources.any { it === file.source })
+        assertTrue(sources.any { it === again.source })
+    }
+
+    @Test
+    fun `no recorded node, no source`() {
+        assertTrue(locations.sources().isEmpty())
+    }
+
+    @Test
     fun `unknown node has no location`() {
         assertNull(locations[Text("a")])
     }

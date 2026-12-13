@@ -1,6 +1,7 @@
 package com.quarkdown.lsp
 
 import com.quarkdown.core.filesystem.toFsEntry
+import com.quarkdown.lsp.catalogue.DocsFunctionCatalogue
 import com.quarkdown.lsp.completion.CompletionSuppliersFactory
 import com.quarkdown.lsp.documentation.DirectoryDocsIndexSource
 import com.quarkdown.lsp.model.Completion
@@ -32,7 +33,7 @@ private const val CAPTION_PARAMETER = "caption"
  */
 class FunctionCompletionSupplierTest {
     private val docs = DirectoryDocsIndexSource(File("src/jvmTest/resources/docs").toFsEntry())
-    private val suppliers = CompletionSuppliersFactory.functions(docs)
+    private val suppliers = CompletionSuppliersFactory.functions(DocsFunctionCatalogue(docs))
 
     private fun getCompletions(
         text: String,

@@ -57,12 +57,19 @@ interface Context : PermissionHolder {
     val attributes: AstAttributes
 
     /**
-     * Loaded libraries to look up functions from.
+     * The functions this context can call: the libraries loaded in it, on top of those it inherits.
+     * @see getFunctionByName
      */
-    val libraries: List<Library>
+    val functionScope: FunctionScope
 
     /**
-     * External libraries that can be loaded by the user into [libraries].
+     * Libraries loaded in this context's [functionScope], without those it inherits.
+     */
+    val libraries: List<Library>
+        get() = functionScope.libraries
+
+    /**
+     * External libraries that can be loaded by the user into [functionScope].
      * These libraries are, for instance, fetched from the library directory (`--libs` option)
      * and can be loaded via the `.include {name}` function.
      */

@@ -1,7 +1,6 @@
 package com.quarkdown.core.context
 
 import com.quarkdown.core.filesystem.FileSystem
-import com.quarkdown.core.function.Function
 import com.quarkdown.core.pipeline.Pipeline
 
 /**
@@ -15,8 +14,8 @@ open class SharedContext(
     override val fileSystem: FileSystem = parent.fileSystem,
 ) : MutableContext(
         flavor = parent.flavor,
-        libraries = emptyList(),
         subdocument = parent.subdocument,
+        functionScope = parent.functionScope,
     ),
     ChildContext<MutableContext> {
     override var attachedPipeline: Pipeline?
@@ -26,15 +25,12 @@ open class SharedContext(
         }
 
     override var documentInfo by parent::documentInfo
-    override val libraries by parent::libraries
     override val options by parent::options
     override val attributes by parent::attributes
     override val loadableLibraries by parent::loadableLibraries
     override val localizationTables by parent::localizationTables
     override val mediaStorage by parent::mediaStorage
     override var sharedSubdocumentsData by parent::sharedSubdocumentsData
-
-    override fun getFunctionByName(name: String): Function<*>? = parent.getFunctionByName(name)
 
     override fun isFunctionExtended(name: String): Boolean = parent.isFunctionExtended(name)
 

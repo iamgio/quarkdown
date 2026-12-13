@@ -3,6 +3,7 @@ package com.quarkdown.core.function.call.binding
 import com.quarkdown.core.function.FunctionParameter
 import com.quarkdown.core.function.call.FunctionCall
 import com.quarkdown.core.function.error.InvalidArgumentCountException
+import com.quarkdown.core.function.filterBindable
 
 /**
  * Builder of bindings for all arguments of a function call.
@@ -14,7 +15,7 @@ class AllArgumentsBinder(
     private val call: FunctionCall<*>,
 ) : ArgumentsBinder {
     override fun createBindings(parameters: List<FunctionParameter>): ArgumentBindings {
-        val bindable = parameters.filterNot { it.isInjected }
+        val bindable = parameters.filterBindable()
 
         val bindings = RegularArgumentsBinder(call).createBindings(bindable)
 

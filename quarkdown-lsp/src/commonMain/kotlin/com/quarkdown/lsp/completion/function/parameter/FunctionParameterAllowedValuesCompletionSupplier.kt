@@ -1,9 +1,10 @@
 package com.quarkdown.lsp.completion.function.parameter
 
+import com.quarkdown.lsp.TextDocument
 import com.quarkdown.lsp.cache.DocumentedFunction
+import com.quarkdown.lsp.catalogue.FunctionCatalogue
 import com.quarkdown.lsp.completion.function.AbstractFunctionCompletionSupplier
 import com.quarkdown.lsp.completion.toCompletionItem
-import com.quarkdown.lsp.documentation.DocsIndexSource
 import com.quarkdown.lsp.model.Completion
 import com.quarkdown.lsp.tokenizer.FunctionCall
 import com.quarkdown.lsp.tokenizer.FunctionCallToken
@@ -19,9 +20,10 @@ import com.quarkdown.quarkdoc.reader.DocsParameter
  * This works for both named and positional arguments.
  */
 class FunctionParameterAllowedValuesCompletionSupplier(
-    docs: DocsIndexSource,
-) : AbstractFunctionCompletionSupplier(docs) {
+    catalogue: FunctionCatalogue,
+) : AbstractFunctionCompletionSupplier(catalogue) {
     override fun getCompletionItems(
+        document: TextDocument,
         call: FunctionCall,
         function: DocumentedFunction?,
         cursorIndex: Int,

@@ -1,0 +1,83 @@
+package com.quarkdown.core
+
+import com.quarkdown.core.context.Context
+import com.quarkdown.core.context.MutableContext
+import com.quarkdown.core.function.SimpleFunction
+import com.quarkdown.core.function.value.NoneValue
+import com.quarkdown.core.function.value.StringValue
+import com.quarkdown.core.function.value.data.Lambda
+import com.quarkdown.core.function.value.data.LambdaParameter
+import com.quarkdown.core.function.value.data.LambdaSource
+import com.quarkdown.core.source.Source
+import com.quarkdown.core.source.SourceInput
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+class LambdaForkTest {
+    private val context = MutableContext()
+
+    private fun function(name: String) = SimpleFunction(name, emptyList()) { _, _ -> NoneValue }
+
+    @Test
+    fun `fork registers explicit parameters and additional functions`() {
+        val extra = function("super")
+        val lambda = Lambda(context, listOf(LambdaParameter("item"))) { _, _ -> NoneValue }
+        val fork = lambda.fork(additionalFunctions = setOf(extra))
+        assertNotNull(fork.getFunctionByName("item"))
+        assertSame(extra, fork.getFunctionByName("super"))
+    }
+
+    @Test
+    fun `declared scope is upgraded when the lambda later executes`() {
+        val source = Source.Generated("item:\n    .item")
+        val input = SourceInput.of(source)
+        val declaredSuper = function("super")
+        val runtimeSuper = function("super")
+        lateinit var invokedContext: Context
+
+        val lambda =
+            Lambda(context, listOf(LambdaParameter("item")), source = LambdaSource(input, input)) { _, fork ->
+                invokedContext = fork
+                NoneValue
+            }
+
+        lambda.recordDeclaredScope(additionalFunctions = setOf(declaredSuper))
+        val declared = context.attributes.sourceScopes.innermostAt(source, 0)
+        assertNotNull(declared)
+        assertFalse(declared.isExecuted)
+        assertSame(declaredSuper, declared.context.getFunctionByName("super"))
+
+        lambda.invokeDynamic(listOf(StringValue("a")), additionalFunctions = setOf(runtimeSuper))
+        val executed = context.attributes.sourceScopes.innermostAt(source, 0)
+        assertNotNull(executed)
+        assertTrue(executed.isExecuted)
+        assertSame(invokedContext, executed.context)
+        assertSame(runtimeSuper, executed.context.getFunctionByName("super"))
+        assertEquals(
+            1,
+            context.attributes.sourceScopes
+                .scopesIn(source)
+                .size,
+        )
+    }
+
+    @Test
+    fun `repeated executions coalesce into a single recorded scope entry`() {
+        val source = Source.Generated("body")
+        val input = SourceInput.of(source)
+        val lambda = Lambda(context, source = LambdaSource(input, input)) { _, _ -> NoneValue }
+
+        repeat(10) { lambda.invokeDynamic(emptyList()) }
+
+        assertEquals(
+            1,
+            context.attributes.sourceScopes
+                .scopesIn(source)
+                .size,
+        )
+    }
+}

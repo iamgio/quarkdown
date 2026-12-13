@@ -39,6 +39,7 @@ import com.quarkdown.core.function.value.UnorderedCollectionValue
 import com.quarkdown.core.function.value.Value
 import com.quarkdown.core.function.value.data.EvaluableString
 import com.quarkdown.core.function.value.data.Lambda
+import com.quarkdown.core.function.value.data.LambdaSource
 import com.quarkdown.core.function.value.data.Range
 import com.quarkdown.core.function.value.factory.ValueFactory.eval
 import com.quarkdown.core.function.value.factory.ValueFactory.expression
@@ -525,10 +526,11 @@ object ValueFactory {
 
         // The `@lambda` prefix is no longer required, but is tolerated for backward compatibility.
         val input = raw.asSourceInput()
-        val (parameters, body) = LambdaParser.parse(input.removePrefix(EXPRESSION_FORCE_LAMBDA_PREFIX) ?: input)
+        val effective = input.removePrefix(EXPRESSION_FORCE_LAMBDA_PREFIX) ?: input
+        val (parameters, body) = LambdaParser.parse(effective)
 
         return LambdaValue(
-            Lambda(context, explicitParameters = parameters) { _, newContext ->
+            Lambda(context, explicitParameters = parameters, source = LambdaSource(effective, body)) { _, newContext ->
                 // The body (as a raw code snippet) is evaluated in the context of the lambda
                 // which is a fork of the original one.
                 // Parameters-arguments count match is checked later.

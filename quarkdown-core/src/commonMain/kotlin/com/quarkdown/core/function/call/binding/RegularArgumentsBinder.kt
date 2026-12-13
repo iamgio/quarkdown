@@ -100,7 +100,14 @@ class RegularArgumentsBinder(
         }
     }
 
-    override fun createBindings(parameters: List<FunctionParameter>): ArgumentBindings {
+    /**
+     * Matches each argument of the call to the parameter it binds to, without preparing or converting any argument.
+     * @param parameters parameters of the called function
+     * @return each argument with its parameter, in argument order
+     * @throws com.quarkdown.core.function.error.InvalidFunctionCallException if an argument matches no parameter,
+     *         or two arguments match the same one
+     */
+    fun match(parameters: List<FunctionParameter>): List<Pair<FunctionParameter, FunctionCallArgument>> {
         // A parameter is reserved for the body argument when it is explicitly marked as such  and the call provides a body argument.
         val bodyParameter: FunctionParameter? =
             when {
@@ -117,23 +124,22 @@ class RegularArgumentsBinder(
         // Parameters that have been already bound to arguments.
         val boundParameters = mutableSetOf<FunctionParameter>()
 
-        return call.arguments
-            .withIndex()
-            .associate { (index, argument) ->
-                // Corresponding parameter.
-                val parameter = findParameter(argument, index, bindable, byName, bodyParameter)
+        return call.arguments.mapIndexed { index, argument ->
+            // Corresponding parameter.
+            val parameter = findParameter(argument, index, bindable, byName, bodyParameter)
 
-                // Check if the parameter is already bound.
-                when {
-                    parameter in boundParameters -> throw ParameterAlreadyBoundException(call, parameter, argument)
-                    else -> boundParameters += parameter
-                }
-
-                // Arguments are prepared here, then converted by the called function itself.
-                val preparedArgument = prepare(parameter, argument)
-
-                // Push binding.
-                parameter to preparedArgument
+            // Check if the parameter is already bound.
+            when {
+                parameter in boundParameters -> throw ParameterAlreadyBoundException(call, parameter, argument)
+                else -> boundParameters += parameter
             }
+
+            parameter to argument
+        }
     }
+
+    override fun createBindings(parameters: List<FunctionParameter>): ArgumentBindings =
+        match(parameters).associate { (parameter, argument) ->
+            parameter to prepare(parameter, argument)
+        }
 }

@@ -1,5 +1,6 @@
 package com.quarkdown.core.ast.attributes.error
 
+import com.quarkdown.core.function.error.InvalidFunctionCallException
 import com.quarkdown.core.pipeline.error.PipelineErrorHandler
 import com.quarkdown.core.source.SourceLocation
 
@@ -14,4 +15,11 @@ data class NodeError(
     val throwable: Throwable,
     val handler: PipelineErrorHandler,
     val location: SourceLocation? = null,
-)
+) {
+    /**
+     * Where the error comes from: the location of the failing function call the error is about,
+     * which may be nested in the node's own call, or else [location].
+     */
+    val reportedLocation: SourceLocation?
+        get() = (throwable as? InvalidFunctionCallException)?.call?.location ?: location
+}

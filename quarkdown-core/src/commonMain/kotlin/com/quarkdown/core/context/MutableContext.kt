@@ -18,7 +18,7 @@ import com.quarkdown.core.pipeline.Pipeline
 /**
  * A mutable [Context] implementation, which allows registering new data to be looked up later.
  * @param flavor Markdown flavor used for this pipeline. It specifies how to produce the needed components
- * @param libraries loaded libraries to look up functions from
+ * @param libraries libraries to load in [functionScope]
  * @param attributes attributes of the node tree, which can be manipulated on demand
  * @param subdocument the subdocument this context is processing
  */
@@ -29,10 +29,9 @@ open class MutableContext(
     subdocument: Subdocument = Subdocument.Root,
     override val attributes: MutableAstAttributes = MutableAstAttributes(),
     override val options: MutableContextOptions = MutableContextOptions(),
-) : BaseContext(attributes, flavor, libraries, subdocument),
+    functionScope: FunctionScope = FunctionScope(),
+) : BaseContext(attributes, flavor, libraries, subdocument, functionScope),
     AutoCloseable {
-    override val libraries: MutableList<Library> = super.libraries.toMutableList()
-
     override var documentInfo: DocumentInfo = super.documentInfo
 
     override val loadableLibraries: MutableSet<Library> = (super.loadableLibraries + loadableLibraries).toMutableSet()
@@ -96,7 +95,7 @@ open class MutableContext(
 
     /**
      * Registers a library in the context, regardless of whether it appears in [loadableLibraries].
-     * The library is added to [libraries] and its [Library.onLoad] action, if any, is executed.
+     * The library is added to [functionScope] and its [Library.onLoad] action, if any, is executed.
      * @param library library to register
      * @return the value returned by the library's [Library.onLoad] action if it exists
      */
@@ -104,7 +103,7 @@ open class MutableContext(
 
     /**
      * Loads a loadable library by name and registers it in the context.
-     * After a successful load, the library is added to [libraries], with its [Library.onLoad] action executed.
+     * After a successful load, the library is added to [functionScope], with its [Library.onLoad] action executed.
      * @param name name of the library to load, case-sensitive
      * @return the loaded library, if it exists, paired with the value returned by its [Library.onLoad] action if it exists
      */

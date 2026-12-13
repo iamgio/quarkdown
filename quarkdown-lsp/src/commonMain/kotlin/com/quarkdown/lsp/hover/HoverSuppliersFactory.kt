@@ -1,6 +1,6 @@
 package com.quarkdown.lsp.hover
 
-import com.quarkdown.lsp.documentation.DocsIndexSource
+import com.quarkdown.lsp.catalogue.FunctionCatalogue
 import com.quarkdown.lsp.hover.function.FunctionDocumentationHoverSupplier
 
 /**
@@ -8,13 +8,13 @@ import com.quarkdown.lsp.hover.function.FunctionDocumentationHoverSupplier
  */
 object HoverSuppliersFactory {
     /**
-     * @param docs the source of the documentation index
+     * @param catalogue the functions that can be called
      * @return the default list of [HoverSupplier] instances
      */
-    fun default(docs: DocsIndexSource) =
+    fun default(catalogue: FunctionCatalogue) =
         listOf(
             FunctionDocumentationHoverSupplier(
-                docs = docs,
+                catalogue = catalogue,
             ),
         )
 }
