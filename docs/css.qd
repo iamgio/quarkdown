@@ -1,5 +1,4 @@
 .docname {CSS}
-.include {docs}
 
 The **`.css`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Html/css.html} function applies custom CSS styles to the document.
 Styles apply to the whole document, regardless of where the function is called, and take priority over the theme's styles.

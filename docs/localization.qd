@@ -1,5 +1,4 @@
 .docname {Localization}
-.include {docs}
 
 Quarkdown supports **string localization** out of the box.
 

@@ -1,5 +1,4 @@
 .docname {Numbering}
-.include {docs}
 
 The **`.numbering`** function sets how elements of the document are numbered, such as `1.2` for a section, or `Figure 3` for an image. The following elements can be numbered:
 - Headings and [table of contents](table-of-contents.qd) entries

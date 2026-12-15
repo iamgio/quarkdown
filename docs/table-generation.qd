@@ -1,5 +1,4 @@
 .docname {Table generation}
-.include {docs}
 
 Tables can be generated from data, rather than written by hand, either one column or one row at a time.
 

@@ -1,5 +1,4 @@
 .docname {Boolean}
-.include {docs}
 
 A boolean is either true or false. It is used for conditions, such as in [`.if`](conditional-statements.qd), and for options that can be turned on or off. It is written as one of the following, **case-insensitive**:
 

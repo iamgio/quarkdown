@@ -1,5 +1,4 @@
 .docname {Pipeline - Document decoration}
-.include {docs}
 
 > Main packages: .repolink {`core.document.decorator`} {tree/main/quarkdown-core/src/commonMain/kotlin/com/quarkdown/core/document/decorator}, .repolink {`core.pipeline.stages`} {tree/main/quarkdown-core/src/commonMain/kotlin/com/quarkdown/core/pipeline/stages}
 

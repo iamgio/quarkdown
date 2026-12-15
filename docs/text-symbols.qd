@@ -1,5 +1,4 @@
 .docname {Text symbols}
-.include {docs}
 
 Quarkdown automatically replaces some character sequences with typographic symbols, such as `->` with an arrow, and straight quotes with curly ones.
 

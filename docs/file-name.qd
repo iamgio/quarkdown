@@ -1,5 +1,4 @@
 .docname {File name}
-.include {docs}
 
 The **`.filename {path}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Data/filename.html} function returns the name of a file, without its directory. Set `extension:{no}` to also remove the extension. The file must exist.
 

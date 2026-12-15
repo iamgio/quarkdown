@@ -1,5 +1,4 @@
 .docname {CLI - Compiler}
-.include {docs}
 
 **`quarkdown c <file>`** compiles a Quarkdown source file. By default, it produces an HTML document in the `quarkdown-output` directory.
 

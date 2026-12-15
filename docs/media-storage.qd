@@ -1,5 +1,4 @@
 .docname {Media storage}
-.include {docs}
 
 **Media storage** copies the images and fonts your document uses into the output directory, so that the output works on its own.
 

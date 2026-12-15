@@ -1,5 +1,4 @@
 .docname {Document types}
-.include {docs}
 
 The [`.doctype`](document-metadata.qd) function sets the type of document. Each type is designed for a different use case, and affects the layout, the behavior of some elements, and the PDF output.
 

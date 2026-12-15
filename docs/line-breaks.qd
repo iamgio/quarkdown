@@ -1,5 +1,4 @@
 .docname {Line breaks}
-.include {docs}
 
 In Markdown, a single line break within a paragraph is ignored: the two lines are joined. To actually break the line, end it with two or more spaces:
 

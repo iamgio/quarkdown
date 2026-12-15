@@ -1,5 +1,4 @@
 .docname {Lambda}
-.include {docs}
 
 A **lambda** is a piece of content that receives some values, called parameters, and produces a result from them.
 It is the body of functions such as [`.foreach`](loops.qd), [`.function`](declaring-functions.qd), and [`.let`](let.qd).

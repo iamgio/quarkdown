@@ -1,5 +1,4 @@
 .docname {CLI - Doctor}
-.include {docs}
 
 **`quarkdown doctor`** groups commands that report information about your Quarkdown installation, useful to troubleshoot problems.
 

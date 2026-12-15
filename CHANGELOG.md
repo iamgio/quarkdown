@@ -9,11 +9,22 @@
 
 - Docs pages are automatically initialized, without the need of `.include {docs}`, which is now deprecated and will be removed in v3.1.0.
   
+  `mypage.qd`:
   ```diff
   .docname {My page}
   - .include {docs}
   
   My page content...
+  ```
+  
+  `main.qd`:
+  ```diff
+  .docname {My page}
+  .doclang {English}
+  - .incude {docs}
+  + .doctype {docs}
+  
+  My home page...
   ```
 
 - `_setup.qd` was removed. Your shared customizations and functions now belong to `main.qd` (the main file).

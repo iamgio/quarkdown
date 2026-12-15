@@ -1,5 +1,4 @@
 .docname {Custom figure}
-.include {docs}
 
 .numbering
     - figures: 1

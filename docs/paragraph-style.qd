@@ -1,5 +1,4 @@
 .docname {Paragraph style}
-.include {docs}
 
 The **`.paragraphstyle`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Document/paragraphstyle.html} function changes the style of all paragraphs in the document.
 

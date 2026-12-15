@@ -1,5 +1,4 @@
 .docname {Packages}
-.include {docs}
 
 A **package**, called an *atom*, is a reusable bundle of Quarkdown sources and assets published by the community, such as a set of functions, a theme, or a project template.
 

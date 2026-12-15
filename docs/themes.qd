@@ -1,5 +1,4 @@
 .docname {Themes}
-.include {docs}
 
 .css 
     figure { width: 200px; }

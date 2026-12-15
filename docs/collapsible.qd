@@ -1,5 +1,4 @@
 .docname {Collapsible}
-.include {docs}
 
 The **`.collapse`** function displays a block whose content can be shown or hidden by clicking its title.
 

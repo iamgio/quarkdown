@@ -1,5 +1,4 @@
 .docname {Cross references}
-.include {docs}
 
 A cross-reference points to another part of the document, such as a section, figure, table, or equation, and is displayed as its label and number, such as *Figure 1.2*.
 Unlike a hardcoded *Figure 1.2*, it stays correct as the document changes.

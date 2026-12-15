@@ -1,5 +1,4 @@
 .docname {Logging}
-.include {docs}
 
 The following functions print messages to the console while compiling. They are useful for inspecting values and reporting problems.
 `.log` and `.debug` display nothing in the document, while `.error` also displays an error box by default.

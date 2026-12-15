@@ -1,5 +1,4 @@
 .docname {Pipeline}
-.include {docs}
 
 This section explains how Quarkdown works internally, and is meant for contributors and curious readers.
 

@@ -1,5 +1,4 @@
 .docname {Table from CSV}
-.include {docs}
 
 The **`.csv {path}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Data/csv.html} function displays a table loaded from a CSV file. The first row of the file is the header row.
 

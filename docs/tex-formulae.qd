@@ -1,5 +1,4 @@
 .docname {TeX formulae}
-.include {docs}
 .include {latex-siunitx}
 
 Quarkdown supports math equations and formulae written in TeX, the notation used by LaTeX. In HTML and PDF output, they are displayed via [KaTeX](https://www.katex.org), which supports most LaTeX math commands.

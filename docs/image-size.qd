@@ -1,5 +1,4 @@
 .docname {Image size}
-.include {docs}
 
 Base Markdown has no way to set the size of an image without resorting to HTML. Quarkdown extends the image syntax with an optional size: `!(WIDTHxHEIGHT)[ALT](URL)`.
 

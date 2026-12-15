@@ -1,5 +1,4 @@
 .docname {Footnotes}
-.include {docs}
 
 Footnotes add side information to the text without cluttering it. Quarkdown supports two syntaxes: a compact one, which defines the footnote right where it is referenced, and the standard Markdown one.
 

@@ -1,5 +1,4 @@
 .docname {Paper library}
-.include {docs}
 .include {paper}
 
 The built-in .repolink {`paper`} {blob/main/quarkdown-libs/src/main/resources/paper.qd?} library adds typical elements of scientific papers, in the style of LaTeX.

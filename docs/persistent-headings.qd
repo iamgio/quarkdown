@@ -1,5 +1,4 @@
 .docname {Persistent headings}
-.include {docs}
 
 The **`.lastheading depth:{depth}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Document/lastheading.html} function displays the text of the last heading of a given depth, up to the current page or slide.
 

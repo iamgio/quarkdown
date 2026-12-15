@@ -1,5 +1,4 @@
 .docname {Slides fragment}
-.include {docs}
 
 A **fragment** reveals content step by step within a slide. When the presenter advances, the next fragment appears, or changes, before moving to the next slide.
 

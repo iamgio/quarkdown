@@ -1,5 +1,4 @@
 .docname {Inclusion vs subdocuments}
-.include {docs}
 
 Quarkdown offers two ways to split a document into multiple files: **inclusion** and **subdocuments**.
 

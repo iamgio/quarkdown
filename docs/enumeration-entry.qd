@@ -1,5 +1,4 @@
 .docname {Enumeration entry}
-.include {docs}
 
 Many parameters accept only a fixed set of values, called an **enumeration**. For instance, the `type` of a [box](box.qd) can only be `callout`, `tip`, `note`, `warning`, or `error`.
 

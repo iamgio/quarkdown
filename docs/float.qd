@@ -1,5 +1,4 @@
 .docname {Float}
-.include {docs}
 
 The **`.float {alignment}`** function moves content to one side, and lets the following content wrap around it, as is common with images within text.
 

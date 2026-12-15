@@ -1,5 +1,4 @@
 .docname {Primitive functions}
-.include {docs}
 
 A primitive function produces the same element as a piece of Markdown syntax: for instance, `.heading` produces the same heading as `#`.
 Primitives are useful in two ways:
@@ -25,3 +24,5 @@ For example, extending `.heading` affects every `#`, `##`, and so on. Extending 
 - [**`.code`**](code.qd) .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Primitives/code.html} backs fenced and indented code blocks.
 
 - [**`.pagebreak`**](page-break.qd) .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Primitives/pagebreak.html} backs `<<<`. Can be extended to decorate every forced page break in the document.
+
+- **`.document`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Primitives/document.html} backs the root of the document. Extending it wraps the entire document and every [subdocument](subdocuments.qd) it spawns, which is useful for shared [page margins](page-margin-content.qd) or per-page metadata rules.

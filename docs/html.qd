@@ -1,5 +1,4 @@
 .docname {HTML}
-.include {docs}
 
 Standard Markdown lets you freely mix Markdown and HTML, since it is usually converted to HTML:
 

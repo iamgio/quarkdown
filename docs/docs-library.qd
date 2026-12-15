@@ -1,5 +1,6 @@
 .docname {Docs library}
-.include {docs}
+
+> Note: `.doctype {docs}` now sets up the standard documentation layout (sidebar navigation from `_nav.qd`, table of contents, and page title) automatically across all subdocuments, without needing `.include {docs}` or `_setup.qd`. See [*Document types — Docs*](document-types.qd#docs-docs).
 
 The built-in .repolink {`docs`} {blob/main/quarkdown-libs/src/main/resources/docs.qd} library is written in Quarkdown and provides the standard structure for a [`docs` document](document-types.qd#docs-docs), with sidebars, navigation, and a table of contents.
 

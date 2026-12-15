@@ -1,5 +1,4 @@
 .docname {Element styling}
-.include {docs}
 
 You can change how every element of a kind looks, such as all headings or all links, from a single place.
 If you've used Typst, this is similar to its `#show` rules. It works through [function extensions](extending-functions.qd), so you can customize not only the appearance of elements, but also their behavior and content.

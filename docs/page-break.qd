@@ -1,5 +1,4 @@
 .docname {Page break}
-.include {docs}
 
 A page break makes the content that follows it start on a new page. In `slides` documents, it starts a new slide.
 Page breaks have no visible effect in `plain` and `docs` documents, except when printing.

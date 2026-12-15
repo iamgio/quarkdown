@@ -1,5 +1,4 @@
 .docname {CLI - Options}
-.include {docs}
 
 This page lists all the options of the [compiler](cli-compiler.qd).
 

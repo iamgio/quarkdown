@@ -1,5 +1,4 @@
 .docname {Pipeline - Function call expansion}
-.include {docs}
 
 > Main packages: .repolink {`core.function`} {tree/main/quarkdown-core/src/commonMain/kotlin/com/quarkdown/core/function}
 

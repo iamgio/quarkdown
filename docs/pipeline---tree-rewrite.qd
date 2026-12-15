@@ -1,5 +1,4 @@
 .docname {Pipeline - Tree rewrite}
-.include {docs}
 
 > Main packages: .repolink {`core.ast.iterator`} {tree/main/quarkdown-core/src/commonMain/kotlin/com/quarkdown/core/ast/iterator}, .repolink {`core.pipeline.stages`} {tree/main/quarkdown-core/src/commonMain/kotlin/com/quarkdown/core/pipeline/stages}
 

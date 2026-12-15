@@ -1,5 +1,4 @@
 .docname {Range}
-.include {docs}
 
 A range is a sequence of consecutive integers, written as **`a..b`**, such as `2..10`. Both ends are included.
 It is used, for instance, to iterate a number of times via [`.foreach`](loops.qd), or to select lines of a file via [`.read`](file-text-content.qd).

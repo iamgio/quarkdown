@@ -1,5 +1,4 @@
 .docname {Font configuration}
-.include {docs}
 
 The **`.font`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Document/font.html} function changes the fonts of the document, overriding those of the [theme](themes.qd).
 

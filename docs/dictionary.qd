@@ -1,5 +1,4 @@
 .docname {Dictionary}
-.include {docs}
 
 A dictionary associates keys with values, such as names with phone numbers. Each key appears only once. Keys are always text, while values can be of any type.
 

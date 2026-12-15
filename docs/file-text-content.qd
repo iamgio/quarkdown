@@ -1,5 +1,4 @@
 .docname {File text content}
-.include {docs}
 
 The **`.read {path}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Data/read.html} function reads the text content of a file.
 The result is plain text: to evaluate the content of a Quarkdown file, use [`.include`](including-other-quarkdown-files.qd) instead.

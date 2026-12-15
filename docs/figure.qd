@@ -1,5 +1,4 @@
 .docname {Figure}
-.include {docs}
 
 A **figure** is an image displayed as a standalone block, centered horizontally, with an optional caption. Base Markdown has no such concept.
 When an image is on its own, separated from other content by blank lines, Quarkdown automatically turns it into a figure. An image within text stays inline.

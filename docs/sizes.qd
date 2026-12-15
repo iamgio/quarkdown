@@ -1,5 +1,4 @@
 .docname {Sizes}
-.include {docs}
 
 Many functions accept sizes, such as widths and margins. This page explains how to write them.
 

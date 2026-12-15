@@ -1,5 +1,4 @@
 .docname {Pipeline - Post rendering}
-.include {docs}
 
 > Main packages: .repolink {`core.rendering`} {tree/main/quarkdown-core/src/commonMain/kotlin/com/quarkdown/core/rendering}, .repolink {`core.pipeline.output`} {tree/main/quarkdown-core/src/commonMain/kotlin/com/quarkdown/core/pipeline/output}
 >

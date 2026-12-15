@@ -1,5 +1,4 @@
 .docname {Bibliography}
-.include {docs}
 
 Quarkdown can display a bibliography, and cite its entries, from a file in any of the following formats:
 - [BibTeX](https://www.bibtex.org) (`.bib`)

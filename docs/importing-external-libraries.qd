@@ -1,5 +1,4 @@
 .docname {Importing external libraries}
-.include {docs}
 
 The **`.include`** function, seen in [*Including other Quarkdown files*](including-other-quarkdown-files.qd), can also load **libraries**: collections of functions written in Quarkdown, which come with your installation.
 

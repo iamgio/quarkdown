@@ -1,5 +1,4 @@
 .docname {Document metadata}
-.include {docs}
 
 The following functions set information about the document. Call them at the beginning of your main source file.
 

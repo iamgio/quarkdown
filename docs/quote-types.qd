@@ -1,5 +1,4 @@
 .docname {Quote types}
-.include {docs}
 
 A blockquote that begins with `Tip:`, `Note:`, `Warning:`, or `Important:` becomes an alert of that type, styled accordingly. The prefix is replaced by a label, which depends on the theme.
 

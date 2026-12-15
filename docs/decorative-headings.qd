@@ -1,5 +1,4 @@
 .docname {Decorative headings}
-.include {docs}
 
 A *decorative* heading is not numbered and does not appear in the [table of contents](table-of-contents.qd). It is useful for titles, such as the document title on a cover page.
 To make a heading decorative, append `!` to its `#` signs: `#!`, `##!`, `###!`, and so on.

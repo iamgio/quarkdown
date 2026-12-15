@@ -1,5 +1,4 @@
 .docname {Pipeline - Lexing}
-.include {docs}
 
 > Main packages: .repolink {`core.lexer`} {tree/main/quarkdown-core/src/commonMain/kotlin/com/quarkdown/core/lexer}
 
