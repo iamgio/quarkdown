@@ -14,6 +14,9 @@ import com.quarkdown.core.function.dsl.functionCallArguments
 private const val DOCS_NAV_FILE_NAME = "_nav.qd"
 private const val INCLUDE_FUNCTION_NAME = "include"
 
+private val PAGE_LIST_POSITION = PageMarginPosition.LEFT_TOP
+private val TABLE_OF_CONTENTS_POSITION = PageMarginPosition.RIGHT_TOP
+
 /**
  * Implicit [DocumentDecorator] for [com.quarkdown.core.document.DocumentType.DOCS] documents.
  *
@@ -58,14 +61,14 @@ object DocsDocumentDecorator : DocumentDecorator {
 
         return PageMarginContentInitializer(
             children = listOf(NavigationContainer(NavigationContainer.Role.PAGE_LIST, listOf(includeCall))),
-            position = PageMarginPosition.LEFT_TOP,
+            position = PAGE_LIST_POSITION,
         )
     }
 
     private fun tableOfContentsMargin(context: Context): PageMarginContentInitializer =
         PageMarginContentInitializer(
             children = listOf(TableOfContentsView.createSection(context)),
-            position = PageMarginPosition.RIGHT_TOP,
+            position = TABLE_OF_CONTENTS_POSITION,
         )
 
     private fun titleHeading(context: Context): Heading? {
