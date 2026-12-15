@@ -2,6 +2,9 @@ package com.quarkdown.core
 
 import com.quarkdown.core.context.Context
 import com.quarkdown.core.context.MutableContext
+import com.quarkdown.core.context.SubdocumentContext
+import com.quarkdown.core.document.DocumentInfo
+import com.quarkdown.core.document.sub.Subdocument
 import com.quarkdown.core.function.SimpleFunction
 import com.quarkdown.core.function.value.NoneValue
 import com.quarkdown.core.function.value.StringValue
@@ -79,5 +82,20 @@ class LambdaForkTest {
                 .scopesIn(source)
                 .size,
         )
+    }
+
+    @Test
+    fun `cross-subdocument fork uses calling subdocument document state`() {
+        val rootContext = MutableContext().apply { documentInfo = DocumentInfo(name = "Root") }
+        val sub = Subdocument.Resource(name = "page", path = "/page.qd", content = "")
+        val subContext = SubdocumentContext(rootContext, sub).apply { documentInfo = documentInfo.copy(name = "Page") }
+
+        val lambda = Lambda(rootContext) { _, _ -> NoneValue }
+        val fork = lambda.fork(callingContext = subContext)
+
+        assertEquals(sub, fork.subdocument)
+        assertEquals("Page", fork.documentInfo.name)
+        assertSame(subContext.attributes, fork.attributes)
+        assertSame(subContext.mediaStorage, fork.mediaStorage)
     }
 }

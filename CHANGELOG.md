@@ -4,6 +4,58 @@
 
 ### Added
 
+#### Simplified `docs` setup
+
+
+- Docs pages are automatically initialized, without the need of `.include {docs}`, which is now deprecated and will be removed in v3.1.0.
+  
+  ```diff
+  .docname {My page}
+  - .include {docs}
+  
+  My page content...
+  ```
+
+- `_setup.qd` was removed. Your shared customizations and functions now belong to `main.qd` (the main file).
+
+  > [!NOTE]
+  > Because `.pagemargin` doesn't automatically propagate to subdocuments, you'll need to wrap it in `.extend {document}`.
+
+  `main.qd`:
+  ```markdown
+  .docname {My docs}
+  .theme {...}
+  other metadata...
+  
+  .extend {document}
+      content:
+      .super
+          .pagemargin {topleft}
+              My docs
+  
+      .content
+  
+  .function {myfunction}
+      My shared logic...
+  
+  
+  ```
+
+#### [Extending the document root with `.extend {document}`](https://quarkdown.com/wiki/extending-functions)
+
+The new `.document` primitive function backs the document root. Extending it via `.extend {document}` wraps the entire document and every subdocument it spawns, making it easy to share per-page rules:
+
+```markdown
+.extend {document}
+    content:
+    .super
+        This is a header at the beginning of every page.
+
+        .content
+
+        This is a footer at the end of every page.
+```
+
 #### Language server: dynamic analysis
 
 The language server now:
@@ -16,7 +68,17 @@ The language server now:
 
 Error boxes and stderr now show the stacktrace of the failing function call and their coordinates, as `path:line:column`.
 
+### Changed
+
+#### [`quarkdown create`](https://quarkdown.com/wiki/cli-project-creator) for `docs` projects
+
+Newly created `docs` projects no longer generate `_setup.qd` or add `.include {docs}` to each page. Shared declarations, `.doctype {docs}`, and `.extend {document}` now live in `main.qd` and apply to all subdocuments automatically.
+
 ### Fixed
+
+#### Cross-subdocument context for `.function` and `.extend`
+
+Custom functions and `.extend` wrappers defined in a parent document now evaluate against the calling subdocument's context, so calls such as `.docname` and `.htmloptions` target the active subdocument rather than the parent.
 
 #### [LSP] Completions and warnings in chained function calls
 

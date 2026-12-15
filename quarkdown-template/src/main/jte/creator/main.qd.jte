@@ -11,13 +11,13 @@
 @param java.util.List<String> includes = java.util.Collections.emptyList()
 @param String initialContent = null
 
-@if(!docs && name != null)
+@if(name != null)
 .docname {${name}}
 @endif
 @if(description != null)
 .docdescription {${description}}
 @endif
-@if(!docs && type != null)
+@if(type != null)
 .doctype {${type}}
 @endif
 @if(lang != null)
@@ -49,13 +49,18 @@ ${""}
 @endif
 @if(docs && name != null)
 ${""}
-.ifnot {.docname::equals {${name}}}
-    .htmloptions title:{.docname | ${name}}
+.extend {document}
+    content:
+    .ifnot {.docname::equals {${name}}}
+        .htmloptions title:{.docname | ${name}}
 
-.pagemargin {topleft}
-    [${name}](@)
+    .super
+        .pagemargin {topleft}
+            [${name}](@)
+
+        .content
 @endif
-@if(!docs && initialContent != null)
+@if(initialContent != null)
 ${""}
 ${initialContent}
 @endif

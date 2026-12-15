@@ -20,6 +20,5 @@
 @else
 ## Structure
 
-- `_setup.qd`: global setup, included in each subdocument.
 - `_nav.qd`: navigation tree, displayed in the sidebar.
 @endif

@@ -7,9 +7,6 @@
     .repeat {20}
         .loremipsum
 
-.pagemargin {righttop}
-    .tableofcontents
-
 # Alpha
 
 First section content.

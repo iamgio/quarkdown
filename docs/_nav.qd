@@ -156,6 +156,7 @@
   - [Lexing](pipeline---lexing.qd)
   - [Parsing](pipeline---parsing.qd)
   - [Function call expansion](pipeline---function-call-expansion.qd)
+  - [Document decoration](pipeline---document-decoration.qd)
   - [Tree rewrite](pipeline---tree-rewrite.qd)
   - [Tree traversal](pipeline---tree-traversal.qd)
   - [Rendering](pipeline---rendering.qd)

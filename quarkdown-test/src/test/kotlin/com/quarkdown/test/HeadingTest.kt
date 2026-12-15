@@ -7,7 +7,9 @@ import com.quarkdown.test.util.execute
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 /**
  * Tests for headings, both Markdown-based and via the `.heading` primitive function.
@@ -115,10 +117,13 @@ class HeadingTest {
         val primitiveSource = ".heading {A} depth:{1}\n\n.heading {B} depth:{2}\n\n.heading {C} depth:{3}"
 
         listOf(markdownSource, primitiveSource).forEach { source ->
-            listOf("plain", "docs").forEach { type ->
-                execute(".doctype {$type}\n$source") {
-                    assertEquals("<h1>A</h1><h2>B</h2><h3>C</h3>", it)
-                }
+            execute(".doctype {plain}\n$source") {
+                assertEquals("<h1>A</h1><h2>B</h2><h3>C</h3>", it)
+            }
+
+            execute(".doctype {docs}\n$source") {
+                assertTrue(it.endsWith("<h1>A</h1><h2>B</h2><h3>C</h3>"))
+                assertFalse("page-break" in it)
             }
 
             // Depth=1

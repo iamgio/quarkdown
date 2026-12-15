@@ -2,6 +2,7 @@
 
 package com.quarkdown.stdlib
 
+import com.quarkdown.core.ast.AstGroup
 import com.quarkdown.core.ast.InlineMarkdownContent
 import com.quarkdown.core.ast.MarkdownContent
 import com.quarkdown.core.ast.base.block.Code
@@ -29,6 +30,28 @@ import com.quarkdown.processor.annotation.Name
 import com.quarkdown.processor.annotation.QFunction
 import com.quarkdown.processor.annotation.QModule
 import com.quarkdown.processor.annotation.Spread
+
+/**
+ * Wraps the root content of a document or subdocument.
+ *
+ * Extending this function via [extend] wraps the entire document and every subdocument it spawns:
+ *
+ * ```markdown
+ * .extend {document}
+ *     content:
+ *     .super
+ *         .footer {Copyright 2026}
+ *
+ *         .content
+ * ```
+ *
+ * @param content root content of the document
+ * @return the document content
+ */
+@QFunction
+fun document(
+    @Body content: MarkdownContent,
+): NodeValue = AstGroup(content.children).wrappedAsValue()
 
 /**
  * Creates a heading, like `#`, `##` and so on, with fine-grained control over its behavior:
