@@ -1,5 +1,4 @@
 .docname {TeX formulae}
-.include {latex-siunitx}
 
 Quarkdown supports math equations and formulae written in TeX, the notation used by LaTeX. In HTML and PDF output, they are displayed via [KaTeX](https://www.katex.org), which supports most LaTeX math commands.
 
@@ -99,14 +98,12 @@ You can define your own TeX commands via the `.texmacro` function. See [*TeX mac
 
 ## Extensions
 
-Quarkdown ships with built-in [libraries](importing-external-libraries.qd) that port popular LaTeX packages as sets of macros. To enable one, include it by name:
+External [packages](packages.qd) can port LaTeX packages as sets of TeX macros. For example, [`@atoms/siunitx`](https://studio.quarkdown.com/atoms/@atoms/siunitx) provides the commands of LaTeX's [siunitx](https://ctan.org/pkg/siunitx) package:
 
 ```markdown
-.include {latex-siunitx}
+.include {@atoms/siunitx:1.0.0}
+
+$ \qty{9.81}{\meter\per\second\squared} $
 ```
 
-Its commands are then available in every formula of the document.
-
-| Name | Description | Example |
-|------|-------------|---------|
-| .repolink {`latex-siunitx`} {blob/main/quarkdown-libs/src/main/resources/latex-siunitx.qd} | Quantities and units from [siunitx](https://ctan.org/pkg/siunitx): `\qty`, `\unit`, `\num`, `\ang`, ranges, SI prefixes, units, and powers. | `\qty{9.81}{\meter\per\second\squared}` $ \qty{9.81}{\meter\per\second\squared} $ |
+Renders as $ 9.81\,\mathrm{m/s^2} $.

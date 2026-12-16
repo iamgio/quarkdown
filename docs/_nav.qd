@@ -78,7 +78,6 @@
 - [Subdocuments](subdocuments.qd)
   - [Including vs. subdocuments](inclusion-vs-subdocuments.qd)
 - [Shared setup](shared-setup.qd)
-- [Importing libraries](importing-external-libraries.qd)
 - [Packages](packages.qd)
   - [Publishing packages](publishing-packages.qd)
 
@@ -135,9 +134,6 @@
 - [Lambda](lambda.qd)
 - [Size(s)](sizes.qd)
 - [Color](color.qd)
-
-###! Built-in libraries
-- [Paper: abstract, definitions, theorems](paper-library.qd)
 
 ###! Environment & resources
 - [Environment variables](environment.qd)
