@@ -34,3 +34,12 @@ interface ChildContext<C : Context> : Context {
             else -> (parent as? ChildContext<*>)?.lastParentOrNull(predicate)
         }
 }
+
+/**
+ * Walks upwards through each [ChildContext.parent] until the root of the scope tree is reached.
+ * @param includeSelf whether to include this context as the first element of the sequence
+ * @return sequence of ancestor contexts, ordered from nearest to root
+ */
+fun Context.ancestors(includeSelf: Boolean = false): Sequence<Context> =
+    generateSequence(this) { (it as? ChildContext<*>)?.parent }
+        .let { if (includeSelf) it else it.drop(1) }

@@ -5,6 +5,7 @@ import com.quarkdown.core.ast.quarkdown.FunctionCallNode
 import com.quarkdown.core.context.options.MutableContextOptions
 import com.quarkdown.core.document.DocumentInfo
 import com.quarkdown.core.document.sub.Subdocument
+import com.quarkdown.core.filesystem.FileSystem
 import com.quarkdown.core.flavor.MarkdownFlavor
 import com.quarkdown.core.flavor.quarkdown.QuarkdownFlavor
 import com.quarkdown.core.function.call.FunctionCall
@@ -91,7 +92,7 @@ open class MutableContext(
             it.onComplete = { attributes.functionCalls.remove(call) }
         }
 
-    override fun fork(): ScopeContext = ScopeContext(parent = this)
+    override fun fork(fileSystem: FileSystem): ScopeContext = ScopeContext(parent = this, fileSystem = fileSystem)
 
     /**
      * Registers a library in the context, regardless of whether it appears in [loadableLibraries].
@@ -120,6 +121,21 @@ open class MutableContext(
         attributes.functionCalls.toList().also {
             attributes.functionCalls.clear()
         }
+
+    /**
+     * Temporarily drains the function call execution queue, runs [block] on a clean queue,
+     * and restores the previously queued calls afterward.
+     * @param block action to execute with an isolated function call queue
+     * @return the result of [block]
+     */
+    inline fun <T> withIsolatedFunctionCallQueue(block: () -> T): T {
+        val pendingCalls = dequeueAllFunctionCalls()
+        return try {
+            block()
+        } finally {
+            pendingCalls.forEach(::register)
+        }
+    }
 
     /**
      * Performs an action locking the enqueuing of function calls.

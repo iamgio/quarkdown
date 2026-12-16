@@ -63,7 +63,9 @@ open class Lambda(
         callingContext: Context? = null,
         additionalFunctions: Set<Function<*>> = emptySet(),
     ): ScopeContext {
-        val context = (callingContext ?: parentContext).fork()
+        // Preserve the declaration context's filesystem so relative paths in imported/package functions
+        // continue resolving from the file where the lambda was declared, while using the caller's document state.
+        val context = (callingContext ?: parentContext).fork(fileSystem = parentContext.fileSystem)
         // Lambda parameters are registered last so they shadow any same-named declarations from the calling context.
         context.functionScope.add(createLambdaParametersLibrary(arguments, additionalFunctions))
         return context

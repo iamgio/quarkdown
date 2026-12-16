@@ -1,0 +1,7 @@
+.docname {Pipeline - Document setup}
+
+> Main package: .repolink {`core.pipeline.stages`} {tree/main/quarkdown-core/src/commonMain/kotlin/com/quarkdown/core/pipeline/stages}
+
+Before [function call expansion](pipeline---function-call-expansion.qd) runs on the document's own AST, the document setup stage collects every `_setup.qd` file along the path from the project root down to the current document's directory (outermost first).
+
+For each one, it expands an automatic `.include` and prepends its output to the AST.

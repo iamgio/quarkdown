@@ -9,10 +9,9 @@ import com.quarkdown.core.ast.quarkdown.block.toc.TableOfContentsView
 import com.quarkdown.core.ast.quarkdown.invisible.PageMarginContentInitializer
 import com.quarkdown.core.context.Context
 import com.quarkdown.core.document.layout.page.PageMarginPosition
-import com.quarkdown.core.function.dsl.functionCallArguments
+import com.quarkdown.core.function.call.includeCall
 
 private const val DOCS_NAV_FILE_NAME = "_nav.qd"
-private const val INCLUDE_FUNCTION_NAME = "include"
 
 private val PAGE_LIST_POSITION = PageMarginPosition.LEFT_TOP
 private val TABLE_OF_CONTENTS_POSITION = PageMarginPosition.RIGHT_TOP
@@ -48,16 +47,10 @@ object DocsDocumentDecorator : DocumentDecorator {
             context.rootFileSystem
                 ?.workingDirectory
                 ?.resolve(DOCS_NAV_FILE_NAME)
-                ?.takeIf { it.exists && !it.isDirectory }
+                ?.takeIf { it.isFile }
                 ?: return null
 
-        val includeCall =
-            FunctionCallNode(
-                context = context,
-                name = INCLUDE_FUNCTION_NAME,
-                arguments = functionCallArguments { arg("path", string(navFile.fullPath)) },
-                isBlock = true,
-            ).also(expand)
+        val includeCall = includeCall(context, navFile)?.also(expand) ?: return null
 
         return PageMarginContentInitializer(
             children = listOf(NavigationContainer(NavigationContainer.Role.PAGE_LIST, listOf(includeCall))),

@@ -171,9 +171,10 @@ interface Context : PermissionHolder {
     ): String
 
     /**
+     * @param fileSystem file system to use in the forked scope, defaulting to this context's [fileSystem]
      * @return a new scope context, forked from this context, that shares several base properties
      */
-    fun fork(): ScopeContext
+    fun fork(fileSystem: FileSystem = this.fileSystem): ScopeContext
 }
 
 /**

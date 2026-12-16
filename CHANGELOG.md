@@ -4,53 +4,41 @@
 
 ### Added
 
-#### Simplified `docs` setup
+#### Language server: dynamic analysis
 
+The language server, powering Quarkdown Studio and the VS Code extension, now:
+- suggests functions and variables declared with `.function` and `.var`;
+- suggests parameters inside a `.function`'s body;
+- autocompletes `.super` calls inside `.extend`'s body;
+- shows compilation errors in code.
 
-- Docs pages are automatically initialized, without the need of `.include {docs}`, which is now deprecated and will be removed in v3.1.0.
-  
-  `mypage.qd`:
-  ```diff
-  .docname {My page}
-  - .include {docs}
-  
-  My page content...
-  ```
-  
-  `main.qd`:
-  ```diff
-  .docname {My page}
-  .doclang {English}
-  - .incude {docs}
-  + .doctype {docs}
-  
-  My home page...
-  ```
+#### [`_setup.qd` is now doctype-agnostic and repeatable](https://quarkdown.com/wiki/shared-setup)
 
-- `_setup.qd` was removed. Your shared customizations and functions now belong to `main.qd` (the main file).
+The optional `_setup.qd` file is now a built-in feature applied to all Quarkdown documents, rather than being `docs`-only.
 
-  > [!NOTE]
-  > Because `.pagemargin` doesn't automatically propagate to subdocuments, you'll need to wrap it in `.extend {document}`.
+A `_setup.qd` file can be placed at the project root as well as in any subdirectory. Every document automatically includes all `_setup.qd` files along the path from the project root down to its own directory, making it easy to share layout, styling, and function declarations across the whole project or customize specific subtrees:
 
-  `main.qd`:
-  ```markdown
-  .docname {My docs}
-  .theme {...}
-  other metadata...
-  
-  .extend {document}
-      content:
-      .super
-          .pagemargin {topleft}
-              My docs
-  
-      .content
-  
-  .function {myfunction}
-      My shared logic...
-  
-  
-  ```
+```text
+main.qd
+_setup.qd        # applied to every page
+guides/
+ |  _setup.qd    # applied to pages in guides/ (after root _setup.qd)
+ |  page-1.qd
+ |  page-2.qd
+```
+
+> `_setup.qd`:
+>
+> ```markdown
+> .cssproperties
+>     - link-color: purple
+>
+> .pagemargin {topleft}
+>     My docs
+>
+> .function {myfunction}
+>     My shared logic...
+> ```
 
 #### [Extending the document root with `.extend {document}`](https://quarkdown.com/wiki/extending-functions)
 
@@ -67,29 +55,43 @@ The new `.document` primitive function backs the document root. Extending it via
         This is a footer at the end of every page.
 ```
 
-#### Language server: dynamic analysis
-
-The language server now:
-- suggests functions declared with `.function` and variables with `.var`;
-- suggests parameters inside a `.function`'s body;
-- autocompletes `.super` calls inside `.extend`'s body;
-- shows compilation errors in code.
-
 #### [Error positions](https://quarkdown.com/wiki/logging)
 
 Error boxes and stderr now show the stacktrace of the failing function call and their coordinates, as `path:line:column`.
 
-### Changed
+### Deprecated
 
-#### [`quarkdown create`](https://quarkdown.com/wiki/cli-project-creator) for `docs` projects
+#### `.include {docs}` (breaking change)
 
-Newly created `docs` projects no longer generate `_setup.qd` or add `.include {docs}` to each page. Shared declarations, `.doctype {docs}`, and `.extend {document}` now live in `main.qd` and apply to all subdocuments automatically.
+`.include {docs}` is now deprecated and will be removed in v3.1.0.
+
+- In `main.qd`, replace `.include {docs}` with `.doctype {docs}`
+- On subdocuments, remove `.include {docs}`
+
+>
+>  `main.qd`:
+>  ```diff
+>  .docname {My page}
+>  .doclang {English}
+>  - .include {docs}
+>  + .doctype {docs}
+>  
+>  My home page...
+>  ```
+>
+>  `mypage.qd`:
+>  ```diff
+>  .docname {My page}
+>  - .include {docs}
+>
+>  My page content...
+>  ```
 
 ### Fixed
 
 #### Cross-subdocument context for `.function` and `.extend`
 
-Custom functions and `.extend` wrappers defined in a parent document now evaluate against the calling subdocument's context, so calls such as `.docname` and `.htmloptions` target the active subdocument rather than the parent.
+Custom functions and `.extend` wrappers defined in a parent document now evaluate correctly against the calling subdocument's context. Calls such as `.docname` now target the active subdocument instead of the parent.
 
 #### [LSP] Completions and warnings in chained function calls
 

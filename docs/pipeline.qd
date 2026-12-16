@@ -6,12 +6,13 @@ When you compile a source file, Quarkdown transforms it into an output, such as 
 
 1. [**Lexing**](pipeline---lexing.qd)
 2. [**Parsing**](pipeline---parsing.qd)
-3. [**Function call expansion**](pipeline---function-call-expansion.qd)
-4. [**Document decoration**](pipeline---document-decoration.qd)
-5. [**Tree rewrite**](pipeline---tree-rewrite.qd)
-6. [**Tree traversal**](pipeline---tree-traversal.qd)
-7. [**Rendering**](pipeline---rendering.qd)
-8. [**Post-rendering**](pipeline---post-rendering.qd)
+3. [**Document setup**](pipeline---document-setup.qd)
+4. [**Function call expansion**](pipeline---function-call-expansion.qd)
+5. [**Document decoration**](pipeline---document-decoration.qd)
+6. [**Tree rewrite**](pipeline---tree-rewrite.qd)
+7. [**Tree traversal**](pipeline---tree-traversal.qd)
+8. [**Rendering**](pipeline---rendering.qd)
+9. [**Post-rendering**](pipeline---post-rendering.qd)
 
 
 

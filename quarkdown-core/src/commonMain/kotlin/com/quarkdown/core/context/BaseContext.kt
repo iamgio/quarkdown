@@ -117,5 +117,5 @@ open class BaseContext(
             ?: throw LocalizationKeyNotFoundException(tableName, locale, key)
     }
 
-    override fun fork(): ScopeContext = throw UnsupportedOperationException("Forking is not supported in BaseContext")
+    override fun fork(fileSystem: FileSystem): ScopeContext = throw UnsupportedOperationException("Forking is not supported in BaseContext")
 }

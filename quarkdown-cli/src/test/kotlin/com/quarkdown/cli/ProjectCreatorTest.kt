@@ -8,6 +8,7 @@ import com.quarkdown.cli.creator.content.PackageTemplateInitialContentSupplier
 import com.quarkdown.cli.creator.content.ProjectCreatorInitialContentSupplier
 import com.quarkdown.cli.creator.content.SlidesProjectCreatorInitialContentSupplier
 import com.quarkdown.cli.creator.template.DefaultProjectCreatorTemplateProcessorFactory
+import com.quarkdown.cli.creator.template.DocsProjectCreatorTemplateProcessorFactory
 import com.quarkdown.core.document.DocumentAuthor
 import com.quarkdown.core.document.DocumentInfo
 import com.quarkdown.core.document.DocumentTheme
@@ -48,7 +49,7 @@ class ProjectCreatorTest {
         info: DocumentInfo,
         includeInitialContent: Boolean = false,
     ) = ProjectCreator(
-        DefaultProjectCreatorTemplateProcessorFactory(info),
+        DocsProjectCreatorTemplateProcessorFactory(info),
         if (includeInitialContent) DocsProjectCreatorInitialContentSupplier() else EmptyProjectCreatorInitialContentSupplier(),
         mainFileName = "main",
     )
@@ -322,15 +323,21 @@ class ProjectCreatorTest {
     fun `docs with name`() {
         val creator = docsProjectCreator(DocumentInfo(name = "Test", type = DocumentType.DOCS))
         val resources = creator.createResources()
-        assertEquals(1, resources.size)
+        assertEquals(2, resources.size)
 
-        val main = resources.single().textContent
-        assertContains(main, ".docname {Test}")
-        assertContains(main, ".doctype {docs}")
-        assertContains(main, ".extend {document}")
-        assertContains(main, ".pagemargin {topleft}")
-        assertContains(main, ".htmloptions title:{.docname | Test}")
+        val setup = resources.first { it.name == "_setup" }.textContent
+        val main = resources.first { it.name == "main" }.textContent
+
+        assertEquals(".docname {Test}", main)
         assertFalse(".include {docs}" in main)
+        assertFalse("_setup.qd" in main)
+
+        assertContains(setup, ".doctype {docs}")
+        assertContains(setup, ".extend {document}")
+        assertContains(setup, ".htmloptions title:{.docname | Test}")
+        assertContains(setup, ".pagemargin {topleft}")
+        assertContains(setup, "[Test](@)")
+        assertFalse(".docname {Test}" in setup)
     }
 
     @Test
@@ -340,13 +347,15 @@ class ProjectCreatorTest {
                 DocumentInfo(name = "Test", description = "A test document", type = DocumentType.DOCS),
             )
         val resources = creator.createResources()
-        assertEquals(1, resources.size)
+        assertEquals(2, resources.size)
 
-        val main = resources.single().textContent
-        assertContains(main, ".docname {Test}")
-        assertContains(main, ".docdescription {A test document}")
-        assertContains(main, ".doctype {docs}")
-        assertContains(main, ".pagemargin {topleft}")
+        val setup = resources.first { it.name == "_setup" }.textContent
+        val main = resources.first { it.name == "main" }.textContent
+
+        assertEquals(".docname {Test}", main)
+        assertContains(setup, ".docdescription {A test document}")
+        assertContains(setup, ".doctype {docs}")
+        assertContains(setup, ".pagemargin {topleft}")
     }
 
     @Test
@@ -361,17 +370,19 @@ class ProjectCreatorTest {
                 ),
             )
         val resources = creator.createResources()
-        assertEquals(1, resources.size)
+        assertEquals(2, resources.size)
 
-        val main = resources.single().textContent
-        assertContains(main, ".docname {Test}")
-        assertContains(main, ".doctype {docs}")
-        assertContains(main, ".docauthors")
-        assertContains(main, "- Giorgio")
-        assertContains(main, ".dockeywords")
-        assertContains(main, "- kotlin")
-        assertContains(main, "- docs")
-        assertContains(main, ".pagemargin {topleft}")
+        val setup = resources.first { it.name == "_setup" }.textContent
+        val main = resources.first { it.name == "main" }.textContent
+
+        assertEquals(".docname {Test}", main)
+        assertContains(setup, ".doctype {docs}")
+        assertContains(setup, ".docauthors")
+        assertContains(setup, "- Giorgio")
+        assertContains(setup, ".dockeywords")
+        assertContains(setup, "- kotlin")
+        assertContains(setup, "- docs")
+        assertContains(setup, ".pagemargin {topleft}")
     }
 
     @Test
@@ -383,26 +394,30 @@ class ProjectCreatorTest {
             )
         val resources = creator.createResources()
 
-        // main + 4 docs resource files.
-        assertEquals(5, resources.size)
+        // main + _setup + 4 docs resource files.
+        assertEquals(6, resources.size)
 
         val main = resources.first { it.name == "main" }
-        assertContains(main.textContent, ".docname {Test}")
-        assertContains(main.textContent, ".doctype {docs}")
+        assertTrue(main.textContent.startsWith(".docname {Test}\n\n"))
         assertFalse(".include {docs}" in main.textContent)
+        assertFalse("_setup.qd" in main.textContent.toString().substringBefore("## Structure"))
+
+        val setup = resources.first { it.name == "_setup" }
+        assertContains(setup.textContent, ".doctype {docs}")
 
         // Initial content for docs has specific sections.
         assertContains(main.textContent, "\n## Compiling\n")
         assertContains(main.textContent, "quarkdown c main.qd")
         assertContains(main.textContent, "\n## Structure\n")
+        assertContains(main.textContent, "_setup.qd")
         assertContains(main.textContent, "_nav.qd")
-        assertFalse("_setup.qd" in main.textContent)
 
         // Initial content for docs does not have a heading or an image.
         assertTrue("# Test" !in main.textContent)
         assertTrue("logo.png" !in main.textContent)
 
         // The docs resource files.
+        assertTrue(resources.any { it.name == "_setup" })
         assertTrue(resources.any { it.name == "_nav.qd" })
         assertTrue(resources.any { it.name == "page-1.qd" })
         assertTrue(resources.any { it.name == "page-2.qd" })
@@ -486,19 +501,22 @@ class ProjectCreatorTest {
     }
 
     @Test
-    fun `docs includes render in main file`() {
+    fun `docs includes render in setup file`() {
         val creator =
             ProjectCreator(
-                DefaultProjectCreatorTemplateProcessorFactory(
+                DocsProjectCreatorTemplateProcessorFactory(
                     DocumentInfo(name = "Test", type = DocumentType.DOCS),
                     includes = listOf("@atoms/cv:1.0.0"),
                 ),
                 EmptyProjectCreatorInitialContentSupplier(),
                 mainFileName = "main",
             )
-        val main = creator.createResources().single().textContent
-        assertContains(main, ".doctype {docs}")
-        assertContains(main, ".include {@atoms/cv:1.0.0}")
+        val resources = creator.createResources()
+        val main = resources.first { it.name == "main" }.textContent
+        val setup = resources.first { it.name == "_setup" }.textContent
+        assertContains(setup, ".doctype {docs}")
+        assertContains(setup, ".include {@atoms/cv:1.0.0}")
+        assertFalse("@atoms" in main)
     }
 
     private fun packageTemplateCreator(

@@ -21,6 +21,7 @@ import com.quarkdown.cli.creator.content.EmptyProjectCreatorInitialContentSuppli
 import com.quarkdown.cli.creator.content.PackageTemplateInitialContentSupplier
 import com.quarkdown.cli.creator.content.SlidesProjectCreatorInitialContentSupplier
 import com.quarkdown.cli.creator.template.DefaultProjectCreatorTemplateProcessorFactory
+import com.quarkdown.cli.creator.template.DocsProjectCreatorTemplateProcessorFactory
 import com.quarkdown.cli.util.promptOrDefault
 import com.quarkdown.cli.util.promptUnless
 import com.quarkdown.core.document.DocumentAuthor
@@ -169,7 +170,11 @@ class CreateProjectCommand(
         val isSlides = documentInfo.type == DocumentType.SLIDES
         val isDocs = documentInfo.type == DocumentType.DOCS
         return ProjectCreator(
-            templateProcessorFactory = DefaultProjectCreatorTemplateProcessorFactory(documentInfo, includes = includes),
+            templateProcessorFactory =
+                when {
+                    isDocs -> DocsProjectCreatorTemplateProcessorFactory(documentInfo, includes)
+                    else -> DefaultProjectCreatorTemplateProcessorFactory(documentInfo, includes = includes)
+                },
             initialContentSupplier =
                 when {
                     noInitialContent -> {

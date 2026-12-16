@@ -1,15 +1,1 @@
-.doctype {docs}
-
-.var {pagelistposition} {lefttop}
-.var {tocposition} {righttop}
-
-.include {.pathtoroot/_setup.qd}
-
-.pagemargin {.pagelistposition}
-    .navigation role:{pagelist}
-        .include {.pathtoroot/_nav.qd}
-
-.pagemargin {.tocposition}
-    .tableofcontents
-
-#! .docname
+.error {The `docs` library is deprecated and will be removed in v3.1. Use `\.doctype {docs}` in your main file instead, and remove `\.include {docs}` from all pages (see https://github.com/iamgio/quarkdown/releases/tag/v3.0.0).}

@@ -11,6 +11,7 @@ import com.quarkdown.core.pipeline.stages.AfterAllRenderingPeek
 import com.quarkdown.core.pipeline.stages.AttachmentStage
 import com.quarkdown.core.pipeline.stages.AttributesUpdateStage
 import com.quarkdown.core.pipeline.stages.DocumentDecorationStage
+import com.quarkdown.core.pipeline.stages.DocumentSetupStage
 import com.quarkdown.core.pipeline.stages.FunctionCallExpansionStage
 import com.quarkdown.core.pipeline.stages.LexingStage
 import com.quarkdown.core.pipeline.stages.LibrariesRegistrationStage
@@ -39,6 +40,7 @@ object PipelineChainFactory {
             LexingStage(input) then
             ParsingStage then
             AttributesUpdateStage(preferredMediaStorageOptions = preferredMediaStorageOptions) then
+            DocumentSetupStage then
             FunctionCallExpansionStage then
             DocumentDecorationStage then
             TreeRewriteStage

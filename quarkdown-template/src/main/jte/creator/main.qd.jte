@@ -11,7 +11,7 @@
 @param java.util.List<String> includes = java.util.Collections.emptyList()
 @param String initialContent = null
 
-@if(name != null)
+@if(!docs && name != null)
 .docname {${name}}
 @endif
 @if(description != null)
@@ -50,17 +50,15 @@ ${""}
 @if(docs && name != null)
 ${""}
 .extend {document}
-    content:
     .ifnot {.docname::equals {${name}}}
         .htmloptions title:{.docname | ${name}}
 
     .super
-        .pagemargin {topleft}
-            [${name}](@)
 
-        .content
+.pagemargin {topleft}
+    [${name}](@)
 @endif
-@if(initialContent != null)
+@if(!docs && initialContent != null)
 ${""}
 ${initialContent}
 @endif

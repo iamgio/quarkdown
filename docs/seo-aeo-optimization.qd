@@ -94,19 +94,14 @@ The **`.llmstxt`** function:
 1. generates the `llms.txt` file at the site root, linking to every page;
 2. adds a pointer to `llms.txt` to the page it is called in, invisible to readers, so that agents landing on that page can find it.
 
-Place the call inside [`.extend {document}`](primitives.qd) in `main.qd` so both effects apply to every page:
+Place the call in [`_setup.qd`](shared-setup.qd) at the project root (automatically included in every page) so both effects apply across the whole site:
 
 .example
-    > `main.qd`
+    > `_setup.qd`
 
     ```markdown
-    .extend {document}
-        content:
-        .super
-            .llmstxt markdownavailable:{yes}
-                A short summary of what this site is about, used as the blockquote at the top of llms.txt.
-
-            .content
+    .llmstxt markdownavailable:{yes}
+        A short summary of what this site is about, used as the blockquote at the top of llms.txt.
     ```
 
 Set `markdownavailable` to `yes` if the site also ships `.md` files (see [Shipping a Markdown copy](#shipping-a-markdown-copy)). In that case, each page also points agents to its Markdown version.
@@ -124,7 +119,7 @@ By default, each page displays its own name, set via [`.docname`](document-metad
     .docname {My document}
     ```
 
-We recommend combining the page name with the site name inside [`.extend {document}`](primitives.qd) in `main.qd`, which runs for every subdocument:
+We recommend combining the page name with the site name in [`_setup.qd`](shared-setup.qd) using [`.extend {document}`](extending-functions.qd), which runs after each page's `.docname` has been evaluated:
 
 .example
     The HTML title will be *Subdocument name | My site* for non-root pages:

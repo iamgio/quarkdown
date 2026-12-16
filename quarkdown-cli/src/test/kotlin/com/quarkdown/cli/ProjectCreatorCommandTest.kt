@@ -252,20 +252,24 @@ class ProjectCreatorCommandTest : TempDirectory() {
 
         val fileNames = directory.listFiles()!!.map { it.name }
 
-        // Docs projects create: main.qd, _nav.qd, page-1.qd, page-2.qd, page-3.qd
+        // Docs projects create: main.qd, _setup.qd, _nav.qd, page-1.qd, page-2.qd, page-3.qd
         assertTrue("main.qd" in fileNames)
-        assertFalse("_setup.qd" in fileNames)
+        assertTrue("_setup.qd" in fileNames)
         assertTrue("_nav.qd" in fileNames)
         assertTrue("page-1.qd" in fileNames)
         assertTrue("page-2.qd" in fileNames)
         assertTrue("page-3.qd" in fileNames)
 
+        val setup = directory.resolve("_setup.qd").readText()
+        assertContains(setup, ".doctype {docs}")
+        assertContains(setup, ".extend {document}")
+        assertContains(setup, ".pagemargin {topleft}")
+        assertContains(setup, ".htmloptions title:{.docname | test}")
+
         val main = directory.resolve("main.qd").readText()
         assertContains(main, ".docname {test}")
-        assertContains(main, ".doctype {docs}")
-        assertContains(main, ".extend {document}")
-        assertContains(main, ".pagemargin {topleft}")
         assertFalse(".include {docs}" in main)
+        assertFalse(".include {.pathtoroot/_setup.qd}" in main)
 
         // Pages inherit the docs setup automatically without `.include {docs}`.
         for (i in 1..3) {
@@ -425,12 +429,14 @@ class ProjectCreatorCommandTest : TempDirectory() {
                 "main",
             )
         assertEquals(0, result.statusCode, result.stderr)
-        assertFalse(directory.resolve("_setup.qd").exists())
+        assertTrue(directory.resolve("_setup.qd").exists())
+        val setup = directory.resolve("_setup.qd").readText()
+        assertContains(setup, ".doctype {docs}")
+        assertContains(setup, ".include {@atoms/wiki:1.0.0}")
         val main = mainFile()
-        assertContains(main, ".doctype {docs}")
-        assertContains(main, ".include {@atoms/wiki:1.0.0}")
         assertContains(main, "Welcome to the wiki.")
         assertFalse(".include {docs}" in main)
+        assertFalse(".include {@atoms/wiki:1.0.0}" in main)
     }
 
     @Test

@@ -1,0 +1,56 @@
+.docname {Shared setup}
+
+When a project has multiple [subdocuments](subdocuments.qd), such as a [`docs`](document-types.qd#docs-docs) wiki, you often want common configuration, helpers, and page elements to apply across every page.
+
+If a file named **`_setup.qd`** exists in the project root or any ancestor directory down to a page's folder, Quarkdown automatically includes each `_setup.qd` along that path, from outermost to innermost.
+
+.filetree
+    - main.qd
+    - _setup.qd
+    - guides
+      - _setup.qd
+      - page-1.qd
+      - page-2.qd
+
+In the example above:
+- `main.qd` loads the root `_setup.qd`
+- `guides/page-1.qd` and `guides/page-2.qd` load the root `_setup.qd` followed by `guides/_setup.qd`
+
+.example
+    > `_setup.qd`
+    > ```markdown
+    > .function {badge}
+    >     label:
+    >     **.label**
+    >
+    > .pagemargin {topleft}
+    >     My Docs
+    > ```
+
+    > `page-1.qd`
+    > ```markdown
+    > .docname {Getting started}
+    > .doctype {docs}
+    > .doclang {English}
+    > .theme {paperwhite} layout:{minimal}
+    >
+    > Welcome to .badge {v1}!
+    > ```
+
+## Relative paths
+
+Paths inside a `_setup.qd` file (such as `.read {assets/style.css}` or `.include {helpers.qd}`) always resolve relative to that `_setup.qd` file's own directory, even when compiling a subdocument in a deeper subdirectory.
+
+## Reacting to a page's own metadata
+
+Because `_setup.qd` runs *before* a page's body expands, page-specific metadata (such as `.docname`) is not evaluated yet.
+
+For rules that depend on each page's final metadata or headings, wrap them in [`.extend {document}`](extending-functions.qd), which runs after each page has been expanded:
+
+```markdown
+.extend {document}
+    .ifnot {.docname::equals {My Docs}}
+        .htmloptions title:{.docname | My Docs}
+
+    .super
+```

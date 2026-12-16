@@ -119,17 +119,19 @@ class TableOfContentsTest {
             """
             .doctype {docs}
             .doclang {english}
-            .tableofcontents
 
             # ABC
             """.trimIndent(),
             DEFAULT_OPTIONS.copy(enableAutomaticIdentifiers = true),
         ) {
             assertEquals(
-                "<h3 id=\"table-of-contents\">On this page</h3>" + // Localized name
+                "<div class=\"page-margin-content page-margin-right-top\" " +
+                    "data-on-left-page=\"right-top\" data-on-right-page=\"right-top\">" +
+                    "<h3 id=\"table-of-contents\">On this page</h3>" + // Localized name
                     "<nav role=\"table-of-contents\" data-role=\"table-of-contents\"><ol>" +
                     "<li data-target-id=\"abc\" data-depth=\"1\"><a href=\"#abc\">ABC</a></li>" +
                     "</ol></nav>" +
+                    "</div>" +
                     "<h1 id=\"abc\">ABC</h1>",
                 it,
             )
