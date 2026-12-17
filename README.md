@@ -1,6 +1,9 @@
 <p align="center">
-  <img alt="Logo" src="https://raw.githubusercontent.com/iamgio/quarkdown/project-files/images/tbanner-light.svg#gh-light-mode-only"/>
-  <img alt="Logo" src="https://raw.githubusercontent.com/iamgio/quarkdown/project-files/images/tbanner-dark.svg#gh-dark-mode-only"/>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/iamgio/quarkdown/project-files/images/tbanner-light.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/iamgio/quarkdown/project-files/images/tbanner-dark.svg">
+    <img alt="Quarkdown banner" src="https://github.com/user-attachments/assets/68dfb3bf-9466-44f3-b220-7067322c4887">
+  </picture>
   <br>
   <a href="https://quarkdown.com/wiki"><img alt="Wiki" src="https://img.shields.io/badge/wiki-read-darkcyan"></a>
   <a href="https://quarkdown.com/docs"><img alt="Docs" src="https://img.shields.io/badge/docs-read-blue"></a>
