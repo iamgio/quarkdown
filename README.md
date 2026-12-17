@@ -19,12 +19,14 @@
   <br>
 </p>
 
-  <p align="center">
-  <strong>Releases</strong>
+<p align="center">
   <br>
-  <a href="https://github.com/iamgio/quarkdown/releases/tag/latest">Latest</a>
-  &nbsp; | &nbsp;
-  <strong><a href="https://github.com/iamgio/quarkdown/releases/latest">Stable</a></strong>&nbsp;
+  <strong>Quarkdown on the cloud</strong>
+  • Get early access now at <a href=https://quarkdown.com/studio>quarkdown.com/studio</a>
+</p>
+
+<p align="center">
+  <img alt="Quarkdown Studio" src="https://raw.githubusercontent.com/iamgio/quarkdown/project-files/video/studio-3x2.gif" height="360">
   <br>
   <hr>
 </p>
