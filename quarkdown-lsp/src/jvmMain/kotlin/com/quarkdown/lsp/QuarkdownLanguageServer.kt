@@ -11,6 +11,7 @@ import com.quarkdown.lsp.catalogue.DocsFunctionCatalogue
 import com.quarkdown.lsp.catalogue.FunctionCatalogue
 import com.quarkdown.lsp.catalogue.plus
 import com.quarkdown.lsp.completion.CompletionSuppliersFactory
+import com.quarkdown.lsp.definition.DefinitionSuppliersFactory
 import com.quarkdown.lsp.diagnostics.DiagnosticsSuppliersFactory
 import com.quarkdown.lsp.documentation.DirectoryDocsIndexSource
 import com.quarkdown.lsp.documentation.DocsIndexSource
@@ -111,6 +112,7 @@ class QuarkdownLanguageServer(
             CompletionSuppliersFactory.default(interactiveCatalogue),
             SemanticTokensSuppliersFactory.default(),
             HoverSuppliersFactory.default(interactiveCatalogue),
+            DefinitionSuppliersFactory.default(),
             DiagnosticsSuppliersFactory.default(diagnosticsCatalogue),
             OnTypeFormattingSuppliersFactory.default(),
             analysisScheduler,
@@ -145,6 +147,7 @@ class QuarkdownLanguageServer(
                 textDocumentSync = Either.forLeft(TextDocumentSyncKind.Full)
                 completionProvider = CompletionOptions(true, completionTriggers)
                 hoverProvider = Either.forLeft(true)
+                definitionProvider = Either.forLeft(true)
                 semanticTokensProvider = SemanticTokensWithRegistrationOptions(legend, true, null)
                 documentOnTypeFormattingProvider = onTypeFormattingOptions
             }
