@@ -1,3 +1,8 @@
+@use "sass:string";
+
+$system-sans-font: string.unquote('ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"');
+$system-mono-font: string.unquote('ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace');
+
 // Returns a CSS value for font-family, with fallbacks. Hierarchy of fallbacks:
 // 1. Custom font (set by user): `--qd-<kind>-custom-font`
 // 2. Localized font (set by locale): `--qd-<kind>-localized-font`

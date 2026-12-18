@@ -43,8 +43,8 @@
     }
 
     kbd {
-      font-family: inherit;
-      font-size: 0.85em;
+      font-family: var(--qd-kbd-font);
+      font-size: 0.8em;
       padding: 2px 8px;
       border-radius: 4px;
       border: 1px solid var(--qd-docs-search-border-color);

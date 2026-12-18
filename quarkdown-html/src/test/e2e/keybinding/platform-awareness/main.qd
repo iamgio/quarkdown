@@ -1,3 +1,9 @@
-.keybinding {Cmd+Shift+K}
+.keybinding {Mod+Shift+K}
+
+.keybinding {Cmd+C}
 
 .keybinding {Alt+F4}
+
+.keybinding {Mod+Shift+K} platform:{pc}
+
+.keybinding {Mod+Shift+K} platform:{macos}

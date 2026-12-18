@@ -495,6 +495,29 @@ class GfmNodeRendererTest {
     }
 
     @Test
+    fun `keybinding, cmd modifier`() {
+        assertEquals(
+            "<kbd>⌘</kbd>+<kbd>C</kbd>",
+            Keybinding(
+                listOf(Keybinding.CmdModifier, Keybinding.Key("C")),
+            ).render(),
+        )
+    }
+
+    @Test
+    fun `keybinding, explicit platforms`() {
+        val parts = listOf(Keybinding.PrimaryModifier, Keybinding.ShiftModifier, Keybinding.Key("K"))
+        assertEquals(
+            "<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd>",
+            Keybinding(parts, platform = Keybinding.Platform.PC).render(),
+        )
+        assertEquals(
+            "<kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>K</kbd>",
+            Keybinding(parts, platform = Keybinding.Platform.MACOS).render(),
+        )
+    }
+
+    @Test
     fun `table of contents`() {
         val toc =
             TableOfContents(

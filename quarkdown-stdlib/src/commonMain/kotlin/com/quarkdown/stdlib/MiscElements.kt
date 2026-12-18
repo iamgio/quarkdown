@@ -54,7 +54,8 @@ fun fileTree(
  * Keys are separated by `+`, `,`, or `-`.
  *
  * Recognized modifiers, case-insensitive:
- * - `cmd`, `command`, `meta`, `mod`: the primary modifier, which is `⌘` on macOS and `Ctrl` elsewhere.
+ * - `mod`, `meta`: the primary modifier, which is `⌘` on macOS and `Ctrl` elsewhere.
+ * - `cmd`, `command`: `⌘` (macOS Command key) on all platforms.
  * - `ctrl`, `control`: Ctrl, or `⌃` on macOS.
  * - `alt`, `option`: Alt, or `⌥` on macOS.
  * - `shift`: Shift.
@@ -70,15 +71,22 @@ fun fileTree(
  *
  * Press .keybinding {Cmd+C} to copy.
  *
+ * Press .keybinding {Mod+C} platform:{macos} to always display macOS symbols.
+ *
  * Press .keybinding {Ctrl+plus} to zoom in.
  * ```
  *
  * @param input keys to press, separated by `+`, `,`, or `-`
+ * @param platform target platform that determines how modifier keys are displayed:
+ *                 `auto` (adapts to the reader's OS), `pc` (always Windows/Linux labels), or `macos` (always macOS symbols)
  * @return the keyboard shortcut
  * @throws IllegalArgumentException if the input does not contain any key
  */
 @QFunction
-fun keybinding(input: String): NodeValue {
+fun keybinding(
+    input: String,
+    platform: Keybinding.Platform = Keybinding.Platform.AUTO,
+): NodeValue {
     val keys = input.split(Regex("[+,-]")).trimEntries()
 
     require(keys.isNotEmpty()) { "At least one key must be specified." }
@@ -86,7 +94,8 @@ fun keybinding(input: String): NodeValue {
     val parts: List<Keybinding.Part> =
         keys.map {
             when (it.lowercase()) {
-                "cmd", "command", "meta", "mod" -> Keybinding.PrimaryModifier
+                "meta", "mod" -> Keybinding.PrimaryModifier
+                "cmd", "command" -> Keybinding.CmdModifier
                 "ctrl", "control" -> Keybinding.CtrlModifier
                 "alt", "option" -> Keybinding.AltModifier
                 "shift" -> Keybinding.ShiftModifier
@@ -97,5 +106,5 @@ fun keybinding(input: String): NodeValue {
                 else -> Keybinding.Key(it.replaceFirstChar(Char::titlecase))
             }
         }
-    return Keybinding(parts).wrappedAsValue()
+    return Keybinding(parts, platform).wrappedAsValue()
 }

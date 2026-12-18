@@ -61,9 +61,15 @@ Error boxes and stderr now show the stacktrace of the failing function call and 
 
 ### Changed
 
-#### Slimmer formula font
+#### Slimmer math font
 
 Math formulas now use a slimmer font weight that mirrors LaTeX's rendering.
+
+#### [`.keybinding`](https://quarkdown.com/wiki/keybindings)
+
+- Added the `platform` parameter (`auto`, `pc`, `macos`) to force PC or macOS modifier labels.
+- Keybinding labels now use a system sans-serif font instead of monospace.
+- `cmd` and `command` now always display `⌘` on all platforms. Use `mod` or `meta` for platform-aware primary modifiers.
 
 ### Deprecated
 
