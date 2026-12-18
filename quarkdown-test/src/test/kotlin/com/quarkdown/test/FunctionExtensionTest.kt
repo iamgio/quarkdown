@@ -24,7 +24,6 @@ class FunctionExtensionTest {
             
             .test
             """.trimIndent(),
-            forbidFunctionOverwriting = true,
         ) {
             assertTrue((this as MutableContext).isFunctionExtended("test"))
             assertEquals("<p>Hi</p>", it)
