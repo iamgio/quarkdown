@@ -1,5 +1,4 @@
 .docname {Code caption}
-.include {docs}
 
 To add a caption to a code block, write it on the opening fence, after the language, wrapped in double quotes, single quotes, or parentheses, like the caption of [figures](figure.qd) and [tables](table-caption.qd).
 

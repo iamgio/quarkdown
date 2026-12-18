@@ -1,5 +1,4 @@
 .docname {Box}
-.include {docs}
 
 The **`.box`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Layout/box.html} function displays content in a highlighted box, with an optional title. Boxes are useful for tips, warnings, and side notes.
 

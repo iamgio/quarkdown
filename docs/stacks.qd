@@ -1,5 +1,4 @@
 .docname {Stacks}
-.include {docs}
 
 Stack functions arrange a group of elements next to each other. There are three of them:
 - **`.row`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Layout/row.html} places elements horizontally, from left to right.

@@ -1,5 +1,7 @@
 package com.quarkdown.core.document
 
+import com.quarkdown.core.document.decorator.DocsDocumentDecorator
+import com.quarkdown.core.document.decorator.DocumentDecorator
 import com.quarkdown.core.document.layout.page.PageFormatInfo
 import com.quarkdown.core.document.layout.page.PageOrientation
 import com.quarkdown.core.document.layout.page.PageSizeFormat
@@ -13,12 +15,14 @@ import com.quarkdown.core.document.numbering.NumberingFormat
  *                                              If `null`, no page break is forced by default
  * @param defaultPageFormat the default page format to apply, if not overridden by the user
  * @param defaultNumbering the default numbering formats to apply, if not overridden by the user
+ * @param decorator optional [DocumentDecorator] bound to this document type
  */
 enum class DocumentType(
     val preferredOrientation: PageOrientation,
     val preferredAutoPageBreakHeadingMaxDepth: Int?,
     val defaultPageFormat: PageFormatInfo? = null,
     val defaultNumbering: DocumentNumbering? = null,
+    val decorator: DocumentDecorator? = null,
 ) {
     /**
      * A document whose rendered content is not altered by the post-rendering stage.
@@ -69,5 +73,6 @@ enum class DocumentType(
     DOCS(
         PageOrientation.PORTRAIT,
         preferredAutoPageBreakHeadingMaxDepth = null,
+        decorator = DocsDocumentDecorator,
     ),
 }

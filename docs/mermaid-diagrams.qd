@@ -1,5 +1,4 @@
 .docname {Mermaid diagrams}
-.include {docs}
 
 The **`.mermaid`** function displays diagrams written in [Mermaid](https://mermaid.js.org/intro/), a text-based syntax for flowcharts, pie charts, class and sequence diagrams, and much more.
 

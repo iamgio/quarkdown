@@ -1,5 +1,4 @@
 .docname {Let}
-.include {docs}
 
 The **`.let`** function gives a temporary name to a value, available only within its body. This is useful to avoid repeating a long expression. It accepts two arguments:
 1. The value, of [any type](typing.qd).

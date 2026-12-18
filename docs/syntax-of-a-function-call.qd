@@ -1,5 +1,4 @@
 .docname {Syntax of a function call}
-.include {docs}
 
 **Functions** are the key feature of Quarkdown, distinguishing it from other Markdown dialects and many other markup languages.
 They come from libraries, such as the .repolink {standard library} {tree/main/quarkdown-stdlib/src/commonMain/kotlin/com/quarkdown/stdlib}, or are [defined by you](declaring-functions.qd), and serve many purposes:

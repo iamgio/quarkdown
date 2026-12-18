@@ -1,5 +1,4 @@
 .docname {Including other Quarkdown files}
-.include {docs}
 
 The **`.include {file}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Ecosystem/include.html} function inserts the content of another Quarkdown file, as if it were written in place of the function call.
 This is the common way to split a large document into smaller files, such as one per chapter.

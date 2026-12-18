@@ -1,7 +1,6 @@
 package com.quarkdown.core.function.value.data
 
 import com.quarkdown.core.context.Context
-import com.quarkdown.core.context.MutableContext
 import com.quarkdown.core.context.ScopeContext
 import com.quarkdown.core.function.Function
 import com.quarkdown.core.function.SimpleFunction
@@ -56,18 +55,17 @@ open class Lambda(
     val action: (List<Value<*>>, Context) -> OutputValue<*>,
 ) {
     /**
-     * Creates a forked [ScopeContext] from [parentContext] populated with this lambda's parameters
-     * and [additionalFunctions].
+     * Creates a forked [ScopeContext] from [callingContext] (or [parentContext] if omitted),
+     * populated with this lambda's parameters and [additionalFunctions].
      */
     fun fork(
         arguments: List<Value<*>> = List(explicitParameters.size) { NoneValue },
         callingContext: Context? = null,
         additionalFunctions: Set<Function<*>> = emptySet(),
     ): ScopeContext {
-        val context = parentContext.fork()
-        if (callingContext is MutableContext) {
-            context.functionScope.include(callingContext.functionScope)
-        }
+        // Preserve the declaration context's filesystem so relative paths in imported/package functions
+        // continue resolving from the file where the lambda was declared, while using the caller's document state.
+        val context = (callingContext ?: parentContext).fork(fileSystem = parentContext.fileSystem)
         // Lambda parameters are registered last so they shadow any same-named declarations from the calling context.
         context.functionScope.add(createLambdaParametersLibrary(arguments, additionalFunctions))
         return context
@@ -198,10 +196,11 @@ open class Lambda(
      */
     inline fun <reified T, reified V : Value<T>> invoke(
         values: List<Value<*>>,
+        callingContext: Context? = null,
         noinline factory: (Any) -> Value<*>? = { null },
     ): V {
         var result: Value<*> =
-            when (val raw = invokeDynamic(values)) {
+            when (val raw = invokeDynamic(values, callingContext)) {
                 is DynamicValue -> raw.unwrappedValue?.let(factory) ?: raw
                 else -> raw
             }
@@ -222,5 +221,5 @@ open class Lambda(
     inline fun <reified T, reified V : Value<T>> invoke(
         vararg values: Value<*>,
         noinline factory: (Any) -> Value<*>? = { null },
-    ): V = invoke<T, V>(values.toList(), factory)
+    ): V = invoke<T, V>(values.toList(), factory = factory)
 }

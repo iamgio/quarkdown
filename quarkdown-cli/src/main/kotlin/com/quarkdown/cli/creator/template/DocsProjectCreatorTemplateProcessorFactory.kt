@@ -7,8 +7,8 @@ private const val TEMPLATE = "creator/docs/main.qd.jte"
 
 /**
  * Implementation of [ProjectCreatorTemplateProcessorFactory] for `docs` projects,
- * which relies on [DefaultProjectCreatorTemplateProcessorFactory], but saved to `_setup.qd`,
- * plus an additional mapping for the main file that uses some example content.
+ * which relies on [DefaultProjectCreatorTemplateProcessorFactory], but saved to `_setup.qd`
+ * (automatically included in every page by the pipeline), plus a minimal main file template.
  * @param info document information to inject into the template
  * @param includes references the setup file includes, one `.include` call each, so that every page receives them
  * @see DefaultProjectCreatorTemplateProcessorFactory

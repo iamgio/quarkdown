@@ -1,5 +1,4 @@
 .docname {Listing files}
-.include {docs}
 
 The **`.listfiles {path}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Data/listfiles.html} function lists the files and directories inside a directory, as an [iterable](iterable.qd).
 Combined with [loops](loops.qd), it can display or include files automatically, such as all the images of a gallery or all the chapters of a book.

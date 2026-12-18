@@ -1,5 +1,4 @@
 .docname {Typing}
-.include {docs}
 
 Quarkdown is **dynamically typed**: you never declare the type of a value.
 Instead, each function expects its arguments to be of a certain type, such as a [number](math.qd) or a [boolean](boolean.qd),

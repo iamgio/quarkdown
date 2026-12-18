@@ -1,4 +1,4 @@
-import {suite} from "../../../quarkdown";
+import {suite} from "../../quarkdown";
 
 const {test, expect} = suite(__dirname);
 

@@ -1,5 +1,4 @@
 .docname {Pipeline - Tree traversal}
-.include {docs}
 
 > Main packages: .repolink {`core.ast.iterator`} {tree/main/quarkdown-core/src/commonMain/kotlin/com/quarkdown/core/ast/iterator}, .repolink {`core.context.hooks`} {tree/main/quarkdown-core/src/commonMain/kotlin/com/quarkdown/core/context/hooks}
 

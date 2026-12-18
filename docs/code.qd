@@ -1,5 +1,4 @@
 .docname {Code}
-.include {docs}
 
 You can create code blocks with the standard Markdown syntax: either fenced by three backticks or tildes, or indented by 4 spaces or 1 tab.
 

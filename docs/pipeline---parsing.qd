@@ -1,5 +1,4 @@
 .docname {Pipeline - Parsing}
-.include {docs}
 
 > Main packages: .repolink {`core.parser`} {tree/main/quarkdown-core/src/commonMain/kotlin/com/quarkdown/core/parser}, .repolink {`core.ast`} {tree/main/quarkdown-core/src/commonMain/kotlin/com/quarkdown/core/ast}
 

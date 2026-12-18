@@ -1,5 +1,4 @@
 .docname {File Tree}
-.include {docs}
 
 The **`.filetree`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.MiscElements/fileTree.html} function displays a file tree, such as a project structure, from a Markdown list.
 An item with nested items is displayed as a directory, and any other item as a file.

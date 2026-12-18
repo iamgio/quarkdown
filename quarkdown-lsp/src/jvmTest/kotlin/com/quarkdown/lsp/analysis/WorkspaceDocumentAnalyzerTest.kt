@@ -87,4 +87,45 @@ class WorkspaceDocumentAnalyzerTest {
         analyzer.analyze(Source.Generated(".sum {3} {4}"))
         assertEquals(1, exports)
     }
+
+    @Test
+    fun `a subdocument in a workspace automatically sees declarations from _setup`() {
+        File(directory, "_setup.qd").writeText(".function {badge}\n    label:\n    **[.label]**\n")
+        val sub = File(directory, "guides").apply { mkdirs() }
+        val text = ".badge {v1}\n"
+        val source = Source.File(File(sub, "page.qd").absolutePath, text)
+        val analysis = analyzer(workspaceRoots = listOf(directory.canonicalFile)).analyze(source)
+        assertEquals(emptyList(), analysis.errors)
+        assertTrue(analysis.documentFunctionsAt(0).any { it.function.name == "badge" })
+    }
+
+    @Test
+    fun `a nested project inside a larger workspace applies nested _setup files from outermost to innermost`() {
+        val docsDir = File(directory, "docs").apply { mkdirs() }
+        File(docsDir, "_setup.qd").writeText(".function {roothelper}\n    r\n")
+        val guidesDir = File(docsDir, "guides").apply { mkdirs() }
+        File(guidesDir, "_setup.qd").writeText(".function {guidehelper}\n    .roothelper\n")
+        val source = Source.File(File(guidesDir, "page.qd").absolutePath, ".guidehelper\n")
+        val analysis = analyzer(workspaceRoots = listOf(directory.canonicalFile)).analyze(source)
+        assertEquals(emptyList(), analysis.errors)
+        val names = analysis.documentFunctionsAt(0).map { it.function.name }.toSet()
+        assertTrue("roothelper" in names)
+        assertTrue("guidehelper" in names)
+    }
+
+    @Test
+    fun `analyzing an unsaved _setup buffer skips itself on disk while still loading outer _setup`() {
+        File(directory, "_setup.qd").writeText(".function {roothelper}\n    r\n")
+        val guidesDir = File(directory, "guides").apply { mkdirs() }
+        val nestedSetup = File(guidesDir, "_setup.qd").apply { writeText(".function {oldhelper}\n    old\n") }
+        val unsavedText = ".function {newhelper}\n    .roothelper\n"
+        val analysis =
+            analyzer(workspaceRoots = listOf(directory.canonicalFile))
+                .analyze(Source.File(nestedSetup.absolutePath, unsavedText))
+        assertEquals(emptyList(), analysis.errors)
+        val names = analysis.documentFunctionsAt(unsavedText.length).map { it.function.name }.toSet()
+        assertTrue("roothelper" in names)
+        assertTrue("newhelper" in names)
+        assertTrue("oldhelper" !in names)
+    }
 }

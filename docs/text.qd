@@ -1,5 +1,4 @@
 .docname {Text}
-.include {docs}
 
 The **`.text`** function formats a piece of text in ways that Markdown syntax does not allow, such as changing its size or color.
 

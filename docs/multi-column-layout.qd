@@ -1,5 +1,4 @@
 .docname {Multi-column layout}
-.include {docs}
 
 The `columns` parameter of [**`.pageformat`**](page-format.qd) splits the content of each page into multiple columns, like in a newspaper or a scientific paper.
 Content flows from the bottom of one column to the top of the next.

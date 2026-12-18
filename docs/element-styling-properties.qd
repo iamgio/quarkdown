@@ -1,5 +1,4 @@
 .docname {Element styling properties}
-.include {docs}
 
 Several functions, such as [`.container`](container.qd), the [stack functions](stacks.qd), and [primitives](primitives.qd) like [`.heading`](headings.qd), share a common set of styling parameters to customize the colors, spacing, borders, and text of the element they produce.
 The parameters available for each function are listed in its documentation.

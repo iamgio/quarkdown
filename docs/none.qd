@@ -1,5 +1,4 @@
 .docname {None}
-.include {docs}
 
 *None* is a special value that represents the absence of a value, similar to `null` in many programming languages.
 Some functions return it when they have no result, such as `.first` on an empty list, and it is the value of [optional parameters](declaring-functions.qd#optional-parameters) that were not passed.

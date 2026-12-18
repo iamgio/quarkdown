@@ -37,9 +37,9 @@ class AstRewriter(
     private val expander = FunctionCallNodeExpander(context, errorHandler)
 
     override fun traverse(root: AstRoot): AstRoot {
-        val rewritten = rewrite(root) as AstRoot
+        val rewritten = rewrite(root)
         expander.expandAll()
-        return rewritten
+        return rewritten as? AstRoot ?: AstRoot(listOf(rewritten))
     }
 
     /**

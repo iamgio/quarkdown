@@ -1,5 +1,4 @@
 .docname {Data from JSON}
-.include {docs}
 
 The **`.json {path}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Data/json.html} function loads data from a JSON file, to display or process in your document.
 

@@ -174,4 +174,35 @@ class AstRewriterTest {
         assertEquals(heading.depth, rewritten.depth)
         assertEquals(heading.text.toPlainText(), rewritten.text.toPlainText())
     }
+
+    @Test
+    fun `extended document wraps root children`() {
+        context.markFunctionAsExtended("document")
+
+        val original = AstRoot(listOf(Paragraph(listOf(Text("Body")))))
+        val result = rewriter.traverse(original)
+
+        val call = assertIs<FunctionCallNode>(result.children.single())
+        assertEquals("document", call.name)
+        val container = assertIs<Container>(call.children.single())
+        val paragraph = assertIs<Paragraph>(container.children.single())
+        assertEquals("Body", paragraph.text.toPlainText())
+    }
+
+    @Test
+    fun `extended document composes with extended inner primitives`() {
+        context.markFunctionAsExtended("document")
+        context.markFunctionAsExtended("heading")
+
+        val original = AstRoot(listOf(newHeading()))
+        val result = rewriter.traverse(original)
+
+        val documentCall = assertIs<FunctionCallNode>(result.children.single())
+        assertEquals("document", documentCall.name)
+        val container = assertIs<Container>(documentCall.children.single())
+        val headingCall = assertIs<FunctionCallNode>(container.children.single())
+        assertEquals("heading", headingCall.name)
+        val expanded = assertIs<BlockQuote>(headingCall.children.single())
+        assertIs<Heading>(expanded.content.single())
+    }
 }

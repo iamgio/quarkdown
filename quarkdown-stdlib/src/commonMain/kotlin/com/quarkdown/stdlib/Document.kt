@@ -2,12 +2,10 @@
 
 package com.quarkdown.stdlib
 
-import com.quarkdown.core.ast.AstGroup
 import com.quarkdown.core.ast.InlineMarkdownContent
 import com.quarkdown.core.ast.MarkdownContent
 import com.quarkdown.core.ast.attributes.style.NodeStyle
 import com.quarkdown.core.ast.base.block.Heading
-import com.quarkdown.core.ast.base.block.createSectionHeading
 import com.quarkdown.core.ast.base.block.marker
 import com.quarkdown.core.ast.quarkdown.block.NavigationContainer
 import com.quarkdown.core.ast.quarkdown.block.toc.TableOfContentsView
@@ -1087,25 +1085,15 @@ fun tableOfContents(
     @Name("numberheading") trackHeadingLocation: Boolean = false,
     @Name("indexheading") indexHeading: Boolean = false,
     @Name("focus") focusedItem: InlineMarkdownContent? = null,
-): NodeValue {
-    val isDocs = context.documentInfo.type == DocumentType.DOCS
-
-    return AstGroup(
-        listOfNotNull(
-            Heading.createSectionHeading(
-                title?.children,
-                localizationKey = if (isDocs) "tableofcontents/docs" else "tableofcontents",
-                context,
-                depth = headingDepth ?: if (isDocs) 3 else 1,
-                customId = "table-of-contents",
-                canBreakPage = breakPage,
-                canTrackLocation = trackHeadingLocation,
-                includeInTableOfContents = indexHeading,
-            ),
-            TableOfContentsView(
-                maxDepth,
-                focusedItem?.children,
-            ),
-        ),
-    ).wrappedAsValue()
-}
+): NodeValue =
+    TableOfContentsView
+        .createSection(
+            context = context,
+            title = title?.children,
+            maxDepth = maxDepth,
+            canBreakPage = breakPage,
+            headingDepth = headingDepth,
+            canTrackLocation = trackHeadingLocation,
+            includeInTableOfContents = indexHeading,
+            focusedItem = focusedItem?.children,
+        ).wrappedAsValue()

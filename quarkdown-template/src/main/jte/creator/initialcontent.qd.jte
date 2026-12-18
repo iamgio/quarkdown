@@ -20,6 +20,6 @@
 @else
 ## Structure
 
-- `_setup.qd`: global setup, included in each subdocument.
+- `_setup.qd`: shared project setup (doctype, theme, functions, margins), automatically applied to every page.
 - `_nav.qd`: navigation tree, displayed in the sidebar.
 @endif

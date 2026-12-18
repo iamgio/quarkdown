@@ -1,5 +1,4 @@
 .docname {Headings}
-.include {docs}
 
 The **`.heading {content} depth:{depth}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Primitives/heading.html} function creates a heading, like `#`, `##`, and so on, with fine-grained control over its numbering, page breaks, presence in the table of contents, and cross-reference ID.
 

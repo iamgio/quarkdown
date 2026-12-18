@@ -1,5 +1,4 @@
 .docname {Conditional statements}
-.include {docs}
 
 The **`.if`** function displays content only if a condition is met:
 

@@ -1,5 +1,4 @@
 .docname {Inside live preview}
-.include {docs}
 
 Quarkdown's [webserver](cli-webserver.qd) connects the compiler and the browser, which makes live preview possible: every time the document is recompiled, the browser shows the new version.
 

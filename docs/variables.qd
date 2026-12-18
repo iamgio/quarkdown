@@ -1,5 +1,4 @@
 .docname {Variables}
-.include {docs}
 
 Variables store values to reuse throughout your document, avoiding repetition and enabling dynamic content.
 

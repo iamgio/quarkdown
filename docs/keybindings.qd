@@ -1,5 +1,4 @@
 .docname {Keybindings}
-.include {docs}
 
 The **`.keybinding {keys}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.MiscElements/keybinding.html} function displays a keyboard shortcut, adapted to the reader's operating system.
 

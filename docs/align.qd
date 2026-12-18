@@ -1,5 +1,4 @@
 .docname {Align}
-.include {docs}
 
 The **`.align`** function aligns content horizontally, including the text within it.
 

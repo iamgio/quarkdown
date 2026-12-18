@@ -1,10 +1,14 @@
+.doctype {docs}
 .doclang {English}
 .theme {galactic} layout:{hyperlegible}
 
 .htmloptions baseurl:{https://quarkdown.com/wiki}
 
-.ifnot {.docname::equals {Quarkdown Wiki}}
-    .htmloptions title:{.docname | Quarkdown Wiki}
+.extend {document}
+    .ifnot {.docname::equals {Quarkdown Wiki}}
+        .htmloptions title:{.docname | Quarkdown Wiki}
+
+    .super
 
 .numbering
     - example: 1

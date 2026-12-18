@@ -1,5 +1,4 @@
 .docname {Table of contents}
-.include {docs}
 
 A table of contents lists the headings of your document as a nested list. Readers can click on any entry to jump directly to that section. You can see one right now in the right sidebar, or at the end of the page on mobile devices.
 

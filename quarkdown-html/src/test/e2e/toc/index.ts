@@ -1,6 +1,7 @@
 import {expect, Page} from "@playwright/test";
 
-export const TOC_SELECTOR = "nav[data-role='table-of-contents']";
+// Exclude the implicit sidebar ToC rendered inside `.page-margin-content` on `docs` pages.
+export const TOC_SELECTOR = ":not(.page-margin-content) > nav[data-role='table-of-contents']";
 export const EXPECTED_NUMBERS = ["1", "2", "2.1", "2.1.1", "3", "3.1", "3.2"];
 
 export async function assertTocStructure(page: Page, itemCount: number = 7) {

@@ -1,5 +1,4 @@
 .docname {HTML static assets}
-.include {docs}
 
 Static assets are files that are copied as-is into the HTML output, such as `robots.txt` for search engines, `CNAME` for a custom domain on GitHub Pages, or downloadable files.
 

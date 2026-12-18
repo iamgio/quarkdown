@@ -1,5 +1,4 @@
 .docname {Publishing packages}
-.include {docs}
 
 A package, called an ***atom***, is a directory of Quarkdown sources and assets that other documents can load, as described in [*Installing and importing packages*](packages.qd).
 This page explains how to create and publish your own.

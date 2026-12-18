@@ -1,5 +1,4 @@
 .docname {Subdocuments}
-.include {docs}
 
 A Quarkdown document can consist of multiple pages, each compiled separately and linked to the others, as in this wiki. Each page is a ***subdocument***.
 

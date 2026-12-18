@@ -1,5 +1,4 @@
 .docname {Iterable}
-.include {docs}
 
 An iterable is a group of values, such as a list, that you can go through one by one with a [loop](loops.qd).
 

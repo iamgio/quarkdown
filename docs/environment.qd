@@ -1,5 +1,4 @@
 .docname {Environment}
-.include {docs}
 
 Quarkdown can read the environment variables of the system that compiles the document, so that the document can adapt to it. For instance, a variable set by your build pipeline can include a version number in the document.
 

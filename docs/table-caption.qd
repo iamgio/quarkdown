@@ -1,5 +1,4 @@
 .docname {Table caption}
-.include {docs}
 
 To add a caption to a table, write it on the line right below the table, wrapped in double quotes, single quotes, or parentheses, like the caption of [figures](figure.qd) and [code blocks](code-caption.qd).
 

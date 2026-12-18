@@ -1,5 +1,4 @@
 .docname {PDF export}
-.include {docs}
 
 To export a document to PDF, add the **`--pdf`** option to the [compile command](cli-compiler.qd):
 

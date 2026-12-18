@@ -1,5 +1,4 @@
 .docname {Emojis}
-.include {docs}
 
 You can add emojis to your document either by typing them directly, or by their name via the `.emoji` function.
 

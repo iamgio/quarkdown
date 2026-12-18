@@ -1,5 +1,4 @@
 .docname {Quarkdown Wiki}
-.include {docs}
 
 .css
     h1 { opacity: 0; height: 0; margin: 0; padding: 0; }

@@ -1,5 +1,4 @@
 .docname {Container}
-.include {docs}
 
 The **`.container`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Layout/container.html} function groups content into a single block, which can be sized and styled.
 Inside it, the layout rules of its parent, such as those of a [row](stacks.qd), no longer apply: content flows normally, as in the rest of the document.

@@ -8,8 +8,8 @@ private const val RESOURCES_PATH = "/creator/docs/"
 private val RESOURCES = arrayOf("_nav.qd", "page-1.qd", "page-2.qd", "page-3.qd")
 
 /**
- * A [ProjectCreatorInitialContentSupplier] that provides a template for a documentation project via the `docs` library.
- * The template includes a navigation file and three page files, with some example content.
+ * A [ProjectCreatorInitialContentSupplier] that provides initial resources for a documentation project:
+ * a navigation file and three page files with example content.
  */
 class DocsProjectCreatorInitialContentSupplier : ProjectCreatorInitialContentSupplier {
     override fun createInitialContent(template: TemplateProcessor) =

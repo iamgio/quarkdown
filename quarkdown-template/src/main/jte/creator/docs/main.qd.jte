@@ -4,8 +4,9 @@
 @if(name != null)
 .docname {${name}}
 @endif
-.include {docs}
-
+@if(name != null && initialContent != null)
+${""}
+@endif
 @if(initialContent != null)
 ${initialContent}
 @endif

@@ -21,7 +21,10 @@ testMatrix(
                 const suffix = MARGIN_SUFFIX[marginName];
                 const containerSelector = DOCS_CONTAINERS[suffix];
                 const container = page.locator(containerSelector);
-                const marginContent = container.locator(`.page-margin-${suffix}.page-margin-content`);
+                // Docs automatically inserts a ToC in the right-top margin; exclude it to target the user-defined margin.
+                const marginContent = container
+                    .locator(`.page-margin-${suffix}.page-margin-content`)
+                    .filter({hasNot: page.locator("nav[data-role='table-of-contents']")});
                 await assertMarginContent(marginContent, marginName);
             }
             return;

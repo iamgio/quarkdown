@@ -1,5 +1,4 @@
 .docname {Regex-based styling}
-.include {docs}
 
 The **`.match {content} {pattern} {replacement}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Text/match.html} function finds each part of a text that matches a [regular expression](https://regexone.com), and replaces it with new content, such as a highlighted version of the match.
 

@@ -1,5 +1,4 @@
 .docname {Page counter}
-.include {docs}
 
 The **`.currentpage`** and **`.totalpages`** functions display, respectively, the number of the page or slide they appear in, starting from 1, and the total number of pages or slides.
 

@@ -1,5 +1,4 @@
 .docname {Quotation source}
-.include {docs}
 
 A blockquote can display its source, such as the author of a quotation.
 

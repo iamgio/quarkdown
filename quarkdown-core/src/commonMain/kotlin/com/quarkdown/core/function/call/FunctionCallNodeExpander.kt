@@ -32,7 +32,7 @@ class FunctionCallNodeExpander(
      * Resolves, executes and stores the result of [node]'s referenced function.
      * @param node AST function call node to expand
      */
-    private fun expand(node: FunctionCallNode) {
+    fun expand(node: FunctionCallNode) {
         if (node.children.isNotEmpty() || node.error != null) {
             // The function call has already been expanded: do nothing.
             return

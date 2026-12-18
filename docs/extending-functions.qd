@@ -1,5 +1,4 @@
 .docname {Extending functions}
-.include {docs}
 
 Extending a function lets you transform, decorate, or replace its behavior, while keeping access to the original.
 

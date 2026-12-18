@@ -3,8 +3,10 @@
 package com.quarkdown.core.fixtures
 
 import com.quarkdown.core.ast.InlineMarkdownContent
+import com.quarkdown.core.ast.MarkdownContent
 import com.quarkdown.core.ast.base.block.BlockQuote
 import com.quarkdown.core.ast.base.block.Heading
+import com.quarkdown.core.ast.quarkdown.block.Container
 import com.quarkdown.core.function.reflect.annotation.Body
 import com.quarkdown.core.function.value.NodeValue
 import com.quarkdown.processor.annotation.QFunction
@@ -39,3 +41,8 @@ fun heading(
                 ),
         ),
     )
+
+@QFunction
+fun document(
+    @Body content: MarkdownContent,
+): NodeValue = NodeValue(Container(children = content.children))

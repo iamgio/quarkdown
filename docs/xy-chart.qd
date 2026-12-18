@@ -1,5 +1,4 @@
 .docname {XY chart}
-.include {docs}
 
 The **`.xychart`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Mermaid/xychart.html} function plots line and bar charts from a list of values, which can be written by hand or loaded from data. Charts are drawn via [Mermaid](mermaid-diagrams.qd).
 

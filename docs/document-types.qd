@@ -1,5 +1,4 @@
 .docname {Document types}
-.include {docs}
 
 The [`.doctype`](document-metadata.qd) function sets the type of document. Each type is designed for a different use case, and affects the layout, the behavior of some elements, and the PDF output.
 
@@ -72,10 +71,17 @@ When you export to PDF:
 
 ## Docs (`docs`)
 
-A docs document is designed for technical documentation, with sidebars for navigation, a header with a search bar, and buttons to the previous and next pages in the footer. It is ideal for wikis, guides, and reference material. The wiki you are currently reading is a docs document.
+A docs document is designed for technical documentation, with:
+- the navigation sidebar, loaded from `_nav.qd`;
+- the page's table of contents sidebar;
+- a header with a search bar;
+- buttons to the previous and next pages in the footer.
 
-Each page is a [subdocument](subdocuments.qd), and the search bar finds content across all pages.
-Search requires the document to be served over HTTP, such as via [live preview](cli-options.qd#preview-and-watch) or a website: it does not work when opening the HTML file directly from disk.
+It is ideal for wikis, guides, and reference material. The wiki you are currently reading is a docs document.
+
+Each page is a [subdocument](subdocuments.qd), and the search bar finds content across all pages. Shared configuration and layout elements can be placed in [`_setup.qd`](shared-setup.qd).
+
+> Note: Search requires the document to be served over HTTP, such as via [live preview](cli-options.qd#preview-and-watch) or a website. It does not work when opening the HTML file directly from disk.
 
 ### Margin content
 

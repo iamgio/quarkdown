@@ -1,5 +1,4 @@
 .docname {Math}
-.include {docs}
 
 Math functions perform calculations on numbers, such as `.sum`, `.multiply`, `.pow`, `.sqrt`, and `.round`.
 

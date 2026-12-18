@@ -1,5 +1,4 @@
 .docname {Page format}
-.include {docs}
 
 The **`.pageformat`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Document/pageformat.html} function configures the size, margins, and other properties of each page.
 All its parameters are **optional**: the ones you leave unset keep the default of the document type and theme.

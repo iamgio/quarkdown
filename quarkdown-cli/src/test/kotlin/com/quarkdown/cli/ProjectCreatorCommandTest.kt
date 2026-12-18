@@ -261,16 +261,21 @@ class ProjectCreatorCommandTest : TempDirectory() {
         assertTrue("page-3.qd" in fileNames)
 
         val setup = directory.resolve("_setup.qd").readText()
+        assertContains(setup, ".doctype {docs}")
+        assertContains(setup, ".extend {document}")
         assertContains(setup, ".pagemargin {topleft}")
-        assertTrue(".doctype" !in setup) // .include {docs} is used on each page instead.
+        assertContains(setup, ".htmloptions title:{.docname | test}")
 
         val main = directory.resolve("main.qd").readText()
         assertContains(main, ".docname {test}")
-        assertContains(main, ".include {docs}")
+        assertFalse(".include {docs}" in main)
+        assertFalse(".include {.pathtoroot/_setup.qd}" in main)
 
-        // Each page includes the `docs` library.
+        // Pages inherit the docs setup automatically without `.include {docs}`.
         for (i in 1..3) {
-            assertContains(directory.resolve("page-$i.qd").readText(), ".include {docs}")
+            val page = directory.resolve("page-$i.qd").readText()
+            assertContains(page, ".docname {Page $i}")
+            assertFalse(".include {docs}" in page)
         }
     }
 
@@ -424,11 +429,14 @@ class ProjectCreatorCommandTest : TempDirectory() {
                 "main",
             )
         assertEquals(0, result.statusCode, result.stderr)
-        assertContains(directory.resolve("_setup.qd").readText(), ".include {@atoms/wiki:1.0.0}")
+        assertTrue(directory.resolve("_setup.qd").exists())
+        val setup = directory.resolve("_setup.qd").readText()
+        assertContains(setup, ".doctype {docs}")
+        assertContains(setup, ".include {@atoms/wiki:1.0.0}")
         val main = mainFile()
-        assertContains(main, ".include {docs}")
         assertContains(main, "Welcome to the wiki.")
-        assertFalse("@atoms" in main)
+        assertFalse(".include {docs}" in main)
+        assertFalse(".include {@atoms/wiki:1.0.0}" in main)
     }
 
     @Test

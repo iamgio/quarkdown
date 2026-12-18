@@ -1,5 +1,4 @@
 .docname {Book cover}
-.include {docs}
 
 Books and reports often start with a cover page, where an image fills the entire first page. In [`paged` documents](document-types.qd), this is achieved by combining:
 - [`.pageformat`](page-format.qd) with `pages:{..1}` to remove the margins of the first page only;

@@ -17,7 +17,7 @@
 @if(description != null)
 .docdescription {${description}}
 @endif
-@if(!docs && type != null)
+@if(type != null)
 .doctype {${type}}
 @endif
 @if(lang != null)
@@ -49,8 +49,11 @@ ${""}
 @endif
 @if(docs && name != null)
 ${""}
-.ifnot {.docname::equals {${name}}}
-    .htmloptions title:{.docname | ${name}}
+.extend {document}
+    .ifnot {.docname::equals {${name}}}
+        .htmloptions title:{.docname | ${name}}
+
+    .super
 
 .pagemargin {topleft}
     [${name}](@)

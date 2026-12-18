@@ -1,5 +1,4 @@
 .docname {Markdown content}
-.include {docs}
 
 Many functions accept Markdown content as an argument, such as the body of a [box](box.qd) or its title. There are two kinds of content: *block* and *inline*.
 

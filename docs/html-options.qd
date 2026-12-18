@@ -1,5 +1,4 @@
 .docname {HTML options}
-.include {docs}
 
 The **`.htmloptions`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Html/htmlOptions.html} function configures options specific to HTML output, typically for publishing the document as a website.
 Calling it again only changes the options it sets.

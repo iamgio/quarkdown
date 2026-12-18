@@ -70,7 +70,7 @@ private class ExtensionFunction(
 
         when {
             // Condition not met: transparently fall through to the current `.super`.
-            condition != null && !condition.test(args) -> {
+            condition != null && !condition.test(args, callingContext = call.context) -> {
                 call.executeAs(superFunction, arguments = emptyList())
             }
 

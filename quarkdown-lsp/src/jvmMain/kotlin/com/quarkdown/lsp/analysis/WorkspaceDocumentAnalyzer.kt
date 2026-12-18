@@ -7,6 +7,7 @@ import com.quarkdown.core.packages.PackageResolver
 import com.quarkdown.core.pipeline.analysis.DocumentAnalysis
 import com.quarkdown.core.pipeline.analysis.DocumentAnalyzer
 import com.quarkdown.core.pipeline.guard.ExecutionGuard
+import com.quarkdown.core.pipeline.stages.DocumentSetupStage
 import com.quarkdown.core.source.Source
 import java.io.File
 import kotlin.time.Duration
@@ -78,9 +79,23 @@ class WorkspaceDocumentAnalyzer(
         ).analyze(source, subdocument)
     }
 
-    private fun projectRootOf(directory: File): File =
-        workspaceRoots
-            .filter { directory.startsWith(it) }
-            .maxByOrNull { it.path.length }
-            ?: directory
+    /**
+     * Determines the project root for a file in [directory]: if any ancestor between [directory]
+     * and the innermost matching workspace root contains [DocumentSetupStage.SETUP_FILE_NAME],
+     * the outermost such directory is treated as the project root (supporting projects nested inside
+     * a larger workspace while still loading nested `_setup.qd` chains); otherwise falls back to the
+     * workspace root or [directory].
+     */
+    private fun projectRootOf(directory: File): File {
+        val workspaceRoot =
+            workspaceRoots
+                .filter { directory.startsWith(it) }
+                .maxByOrNull { it.path.length }
+                ?: return directory
+
+        return generateSequence(directory) { current ->
+            current.parentFile?.takeIf { it.startsWith(workspaceRoot) }
+        }.lastOrNull { File(it, DocumentSetupStage.SETUP_FILE_NAME).isFile }
+            ?: workspaceRoot
+    }
 }

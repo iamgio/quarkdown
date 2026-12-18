@@ -1,5 +1,4 @@
 .docname {Page margin content}
-.include {docs}
 
 The **`.pagemargin`** function displays content on each page, in a fixed position along its [margins](page-format.qd#content-area). Common uses are headers, footers, and [page numbers](page-counter.qd).
 

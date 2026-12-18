@@ -1,5 +1,4 @@
 .docname {TeX macros}
-.include {docs}
 
 A macro is a custom TeX command, which saves you from repeating long expressions in [TeX formulae](tex-formulae.qd).
 
