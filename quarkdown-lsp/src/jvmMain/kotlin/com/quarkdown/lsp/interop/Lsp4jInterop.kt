@@ -4,6 +4,7 @@ import com.quarkdown.lsp.diagnostics.SimpleDiagnostic
 import com.quarkdown.lsp.model.Completion
 import com.quarkdown.lsp.model.CompletionKind
 import com.quarkdown.lsp.model.CursorPosition
+import com.quarkdown.lsp.model.DefinitionLocation
 import com.quarkdown.lsp.model.HoverInfo
 import com.quarkdown.lsp.model.Severity
 import com.quarkdown.lsp.model.TextPatch
@@ -14,12 +15,14 @@ import org.eclipse.lsp4j.Diagnostic
 import org.eclipse.lsp4j.DiagnosticSeverity
 import org.eclipse.lsp4j.Hover
 import org.eclipse.lsp4j.InsertTextFormat
+import org.eclipse.lsp4j.Location
 import org.eclipse.lsp4j.MarkupContent
 import org.eclipse.lsp4j.MarkupKind
 import org.eclipse.lsp4j.Position
 import org.eclipse.lsp4j.Range
 import org.eclipse.lsp4j.TextEdit
 import org.eclipse.lsp4j.jsonrpc.messages.Either
+import java.io.File
 
 /**
  * @return [this] LSP4J position as a [CursorPosition]
@@ -60,6 +63,16 @@ private fun CompletionKind.toLsp4j(): CompletionItemKind =
  * @return [this] hover information as an LSP4J [Hover]
  */
 fun HoverInfo.toLsp4j(): Hover = Hover(contentMarkdown.toMarkdownMarkup())
+
+/**
+ * @param fallbackUri URI of the current document, used when [DefinitionLocation.path] is `null`
+ * @return [this] definition location as an LSP4J [Location]
+ */
+fun DefinitionLocation.toLsp4j(fallbackUri: String): Location =
+    Location(
+        path?.let { File(it).toURI().toString() } ?: fallbackUri,
+        Range(start.toLsp4j(), end.toLsp4j()),
+    )
 
 /**
  * @return [this] patch as an LSP4J [TextEdit]

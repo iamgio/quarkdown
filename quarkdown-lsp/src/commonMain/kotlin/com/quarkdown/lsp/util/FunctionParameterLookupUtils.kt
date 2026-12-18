@@ -27,6 +27,22 @@ data class ChainedFunctionCall(
 }
 
 /**
+ * Checks whether [argument] binds to the parameter named [parameterName] at 0-based [position]
+ * in this chained call, either explicitly by name or positionally (accounting for chained implicit arguments).
+ */
+fun ChainedFunctionCall.isArgumentFor(
+    argument: WalkedFunctionArgument,
+    parameterName: String,
+    position: Int,
+): Boolean {
+    if (argument.name != null) return argument.name == parameterName
+    val expectedIndex = position - implicitParameterCount
+    if (expectedIndex < 0) return false
+    val preceding = call.arguments.take(expectedIndex)
+    return preceding.none { it.name != null } && call.arguments.getOrNull(expectedIndex) === argument
+}
+
+/**
  * Finds the call of the chain that the given source index belongs to,
  * which is the one whose name is the last one appearing at or before the index.
  * If the call is not chained, the call itself is returned.

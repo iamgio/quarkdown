@@ -2,8 +2,11 @@ package com.quarkdown.core
 
 import com.quarkdown.core.function.value.data.LambdaParameter
 import com.quarkdown.core.parser.walker.lambda.LambdaParser
+import com.quarkdown.core.source.SourceInput
+import com.quarkdown.core.source.slice
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 
 /**
  * Tests for [LambdaParser].
@@ -69,5 +72,21 @@ class LambdaParserTest {
         val result = LambdaParser.parse("n\\: not a lambda")
         assertEquals(emptyList(), result.parameters)
         assertEquals("n\\: not a lambda", result.body.text)
+    }
+
+    @Test
+    fun `parameter locations track each identifier in the original source`() {
+        val full = SourceInput.of("prefix   first second?: body")
+        val sliced = full.slice(9, full.end)
+        val result = LambdaParser.parse(sliced)
+
+        val first = assertNotNull(result.parameterLocations["first"])
+        val second = assertNotNull(result.parameterLocations["second"])
+        assertEquals("first", first.readableText)
+        assertEquals(9, first.start)
+        assertEquals(14, first.endExclusive)
+        assertEquals("second", second.readableText)
+        assertEquals(15, second.start)
+        assertEquals(21, second.endExclusive)
     }
 }
