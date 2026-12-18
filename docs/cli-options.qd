@@ -58,7 +58,6 @@ This page lists all the options of the [compiler](cli-compiler.qd).
 ### Libraries
 
 - `-l <dir>` or `--libs <dir>`: sets the directory where external libraries can be loaded from. Defaults to `<install dir>/lib/qd`.
-  Learn more in the [external libraries](importing-external-libraries.qd) page.
 
 ### Other options
 

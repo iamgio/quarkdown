@@ -12,9 +12,7 @@ Quarkdown translates the text of its own elements, such as [quote types](quote-t
 
 > Note: The currently supported locales are **Chinese, English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Ukrainian**.
 >
-> Contributions to support new locales are welcome:
-> - [stdlib](https://github.com/iamgio/quarkdown/blob/main/quarkdown-stdlib/src/commonMain/kotlin/com/quarkdown/stdlib/localization/LocalizationTable.kt)
-> - [paperlib](https://github.com/iamgio/quarkdown/blob/main/quarkdown-libs/src/main/resources/paper.qd?)
+> Contributions to support new locales are welcome [(link)](https://github.com/iamgio/quarkdown/blob/main/quarkdown-stdlib/src/commonMain/kotlin/com/quarkdown/stdlib/localization/LocalizationTable.kt).
 
 ## Creating your own localized strings
 

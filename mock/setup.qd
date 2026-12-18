@@ -2,7 +2,7 @@
 .docauthor {Giorgio Garofalo}
 .doclang {English}
 .pageformat borderbottom:{1px} bordercolor:{grey}
-.include {paper}
+.include {@atoms/simple-paper-blocks:1.0.0}
 
 .function {conditionalpagebreak}
 	ontype:

@@ -87,6 +87,20 @@ Error boxes and stderr now show the stacktrace of the failing function call and 
 >  My page content...
 >  ```
 
+#### `.include {paper}` and `.include {latex-siunitx}` (breaking change)
+
+The built-in `paper` and `latex-siunitx` library implementations have been removed and replaced by official `@atoms` packages. Existing `.include {paper}` and `.include {latex-siunitx}` calls now emit a deprecation error, and the stub library files will be removed in v3.1.0:
+
+```diff
+- .include {paper}
++ .include {@atoms/simple-paper-blocks:1.0.0}
+```
+
+```diff
+- .include {latex-siunitx}
++ .include {@atoms/siunitx:1.0.0}
+```
+
 ### Fixed
 
 #### Cross-subdocument context for `.function` and `.extend`
