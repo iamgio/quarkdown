@@ -101,6 +101,12 @@ The built-in `paper` and `latex-siunitx` library implementations have been remov
 + .include {@atoms/siunitx:1.0.0}
 ```
 
+### Removed
+
+#### `--forbid-function-overwriting` (breaking change)
+
+The `--forbid-function-overwriting` CLI option has been removed.
+
 ### Fixed
 
 #### Cross-subdocument context for `.function` and `.extend`

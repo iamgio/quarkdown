@@ -119,5 +119,3 @@ A function can be declared again with the same name at any point. The new defini
         .text::lowercase
 
     .uppercase {Quarkdown}
-
-To prevent accidental overwrites, the [`--forbid-function-overwriting`](cli-options.qd#other-options) command-line option raises an error when a function is declared with a name that is already in use.

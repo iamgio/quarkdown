@@ -14,7 +14,6 @@ import com.quarkdown.core.function.reflect.annotation.Injected
 import com.quarkdown.core.function.reflect.annotation.LikelyBody
 import com.quarkdown.core.function.reflect.annotation.LikelyChained
 import com.quarkdown.core.function.reflect.annotation.LikelyNamed
-import com.quarkdown.core.function.signatureAsString
 import com.quarkdown.core.function.value.DynamicValue
 import com.quarkdown.core.function.value.GeneralCollectionValue
 import com.quarkdown.core.function.value.IterableValue
@@ -347,12 +346,10 @@ fun repeat(
  *    **Hello .to::otherwise {world}** from .from
  * ```
  *
- * Defining a function with the name of an existing one replaces it,
- * unless overwriting is disabled via the `--forbid-function-overwriting` command-line option.
+ * Defining a function with the name of an existing one replaces it.
  *
  * @param name name of the function, used to call it
  * @param body content of the function. Its parameters, if any, must be declared by name in its first line
- * @throws IllegalStateException if a function with the same name already exists and overwriting is disabled
  * @wiki declaring-functions
  */
 @QFunction
@@ -361,15 +358,6 @@ fun function(
     name: String,
     @Body body: Lambda,
 ): VoidValue {
-    if (context.attachedPipeline?.options?.forbidFunctionOverwriting == true) {
-        val existingFunction = context.getFunctionByName(name)
-        if (existingFunction != null) {
-            throw IllegalStateException(
-                "Function ${existingFunction.signatureAsString()} already exists and function overwriting is turned off.",
-            )
-        }
-    }
-
     body.recordDeclaredScope()
 
     declareFunctionFromLambda(context, name, body.explicitParameters) { call, args, _ ->
