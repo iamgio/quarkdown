@@ -315,13 +315,7 @@ class GfmNodeRenderer(
 
     override fun visit(node: Keybinding) =
         node.parts.joinToString(separator = "+") { part ->
-            val label =
-                when {
-                    part.displayName == part.macDisplayName -> part.displayName
-                    part is Keybinding.ShiftModifier -> part.displayName
-                    else -> "${part.displayName}/${part.macDisplayName}"
-                }
-            "<kbd>$label</kbd>"
+            "<kbd>${node.platform.staticDisplayName(part)}</kbd>"
         }
 
     companion object {

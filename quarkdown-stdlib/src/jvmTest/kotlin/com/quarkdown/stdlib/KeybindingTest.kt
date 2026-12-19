@@ -46,9 +46,17 @@ class KeybindingTest {
 
     @Test
     fun `primary modifier aliases`() {
-        for (alias in listOf("cmd", "command", "meta", "mod", "Cmd", "CMD")) {
+        for (alias in listOf("meta", "mod", "Mod", "MOD")) {
             val kb = parse(alias)
             assertEquals(listOf(Keybinding.PrimaryModifier), kb.parts)
+        }
+    }
+
+    @Test
+    fun `cmd modifier aliases`() {
+        for (alias in listOf("cmd", "command", "Cmd", "CMD", "Command")) {
+            val kb = parse(alias)
+            assertEquals(listOf(Keybinding.CmdModifier), kb.parts)
         }
     }
 
@@ -70,9 +78,18 @@ class KeybindingTest {
 
     @Test
     fun `full combination`() {
-        val kb = parse("Cmd+Shift+K")
+        val kb = parse("Mod+Shift+K")
         assertEquals(
             listOf(Keybinding.PrimaryModifier, Keybinding.ShiftModifier, Keybinding.Key("K")),
+            kb.parts,
+        )
+    }
+
+    @Test
+    fun `cmd combination`() {
+        val kb = parse("Cmd+Shift+K")
+        assertEquals(
+            listOf(Keybinding.CmdModifier, Keybinding.ShiftModifier, Keybinding.Key("K")),
             kb.parts,
         )
     }
@@ -126,6 +143,21 @@ class KeybindingTest {
             listOf(Keybinding.CtrlModifier, Keybinding.Key(".")),
             kb.parts,
         )
+    }
+
+    @Test
+    fun `default platform is auto`() {
+        val kb = parse("Mod+K")
+        assertEquals(Keybinding.Platform.AUTO, kb.platform)
+    }
+
+    @Test
+    fun `explicit platform`() {
+        val pc = keybinding("Mod+K", Keybinding.Platform.PC).unwrappedValue as Keybinding
+        assertEquals(Keybinding.Platform.PC, pc.platform)
+
+        val macos = keybinding("Mod+K", Keybinding.Platform.MACOS).unwrappedValue as Keybinding
+        assertEquals(Keybinding.Platform.MACOS, macos.platform)
     }
 
     @Test

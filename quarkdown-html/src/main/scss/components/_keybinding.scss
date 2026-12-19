@@ -1,8 +1,8 @@
 .quarkdown .keybinding kbd {
   position: relative;
   top: -1px;
-  font-family: var(--qd-code-font), monospace;
-  font-size: calc(var(--qd-code-span-font-size) * 0.85);
+  font-family: var(--qd-kbd-font);
+  font-size: 0.8em;
   background-color: var(--qd-kbd-background-color);
   border: 1px solid var(--qd-kbd-border-color);
   border-bottom-width: 2px;

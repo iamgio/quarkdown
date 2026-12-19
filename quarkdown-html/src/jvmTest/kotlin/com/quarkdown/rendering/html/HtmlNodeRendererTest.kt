@@ -1084,6 +1084,32 @@ class HtmlNodeRendererTest {
                 listOf(Keybinding.CtrlModifier, Keybinding.Key("C")),
             ).render(),
         )
+
+        // Cmd (macOS-only symbol) + Key
+        assertEquals(
+            out.next(),
+            Keybinding(
+                listOf(Keybinding.CmdModifier, Keybinding.Key("C")),
+            ).render(),
+        )
+
+        // Explicit PC platform
+        assertEquals(
+            out.next(),
+            Keybinding(
+                listOf(Keybinding.PrimaryModifier, Keybinding.ShiftModifier, Keybinding.Key("K")),
+                platform = Keybinding.Platform.PC,
+            ).render(),
+        )
+
+        // Explicit macOS platform
+        assertEquals(
+            out.next(),
+            Keybinding(
+                listOf(Keybinding.PrimaryModifier, Keybinding.ShiftModifier, Keybinding.Key("K")),
+                platform = Keybinding.Platform.MACOS,
+            ).render(),
+        )
     }
 
     @Test

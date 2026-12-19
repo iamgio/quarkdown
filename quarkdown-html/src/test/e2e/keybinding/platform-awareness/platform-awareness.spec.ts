@@ -30,14 +30,25 @@ test("displays default key names on Windows/Linux", async ({browser}) => {
     await navigateAndWaitForReady(page);
 
     const kbds = page.locator(".keybinding kbd");
-    await expect(kbds).toHaveCount(5);
-    // Cmd+Shift+K
+    await expect(kbds).toHaveCount(13);
+    // Mod+Shift+K (auto)
     await expect(kbds.nth(0)).toHaveText("Ctrl");
     await expect(kbds.nth(1)).toHaveText("Shift");
     await expect(kbds.nth(2)).toHaveText("K");
-    // Alt+F4
-    await expect(kbds.nth(3)).toHaveText("Alt");
-    await expect(kbds.nth(4)).toHaveText("F4");
+    // Cmd+C (always macOS symbol)
+    await expect(kbds.nth(3)).toHaveText("\u2318");  // ⌘
+    await expect(kbds.nth(4)).toHaveText("C");
+    // Alt+F4 (auto)
+    await expect(kbds.nth(5)).toHaveText("Alt");
+    await expect(kbds.nth(6)).toHaveText("F4");
+    // Mod+Shift+K (platform: pc)
+    await expect(kbds.nth(7)).toHaveText("Ctrl");
+    await expect(kbds.nth(8)).toHaveText("Shift");
+    await expect(kbds.nth(9)).toHaveText("K");
+    // Mod+Shift+K (platform: macos)
+    await expect(kbds.nth(10)).toHaveText("\u2318");  // ⌘
+    await expect(kbds.nth(11)).toHaveText("\u21E7");  // ⇧
+    await expect(kbds.nth(12)).toHaveText("K");
 
     await context.close();
 });
@@ -49,14 +60,25 @@ test("displays macOS key symbols on Mac", async ({browser}) => {
     await navigateAndWaitForReady(page);
 
     const kbds = page.locator(".keybinding kbd");
-    await expect(kbds).toHaveCount(5);
-    // Cmd+Shift+K
+    await expect(kbds).toHaveCount(13);
+    // Mod+Shift+K (auto)
     await expect(kbds.nth(0)).toHaveText("\u2318");  // ⌘
     await expect(kbds.nth(1)).toHaveText("\u21E7");  // ⇧
     await expect(kbds.nth(2)).toHaveText("K");
-    // Alt+F4
-    await expect(kbds.nth(3)).toHaveText("\u2325");  // ⌥
-    await expect(kbds.nth(4)).toHaveText("F4");
+    // Cmd+C
+    await expect(kbds.nth(3)).toHaveText("\u2318");  // ⌘
+    await expect(kbds.nth(4)).toHaveText("C");
+    // Alt+F4 (auto)
+    await expect(kbds.nth(5)).toHaveText("\u2325");  // ⌥
+    await expect(kbds.nth(6)).toHaveText("F4");
+    // Mod+Shift+K (platform: pc)
+    await expect(kbds.nth(7)).toHaveText("Ctrl");
+    await expect(kbds.nth(8)).toHaveText("Shift");
+    await expect(kbds.nth(9)).toHaveText("K");
+    // Mod+Shift+K (platform: macos)
+    await expect(kbds.nth(10)).toHaveText("\u2318");  // ⌘
+    await expect(kbds.nth(11)).toHaveText("\u21E7");  // ⇧
+    await expect(kbds.nth(12)).toHaveText("K");
 
     await context.close();
 });

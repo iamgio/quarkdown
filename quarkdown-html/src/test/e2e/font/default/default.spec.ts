@@ -13,6 +13,7 @@ testMatrix(
         const headingFont = await getCssVar(page, "--qd-heading-font");
         const boxHeadingFont = await getCssVar(page, "--qd-box-heading-font");
         const codeFont = await getCssVar(page, "--qd-code-font");
+        const kbdFont = await getCssVar(page, "--qd-kbd-font");
 
         // Paragraph uses main font
         const paragraph = page.locator("p").first();
@@ -49,10 +50,10 @@ testMatrix(
         const codeBlockStyle = await evaluateComputedStyle(codeBlock);
         expect(fontFamilyMatches(codeBlockStyle.fontFamily, codeFont)).toBe(true);
 
-        // Keybinding uses code font
+        // Keybinding uses kbd font
         const kbd = page.locator(".keybinding kbd").first();
         const kbdStyle = await evaluateComputedStyle(kbd);
-        expect(fontFamilyMatches(kbdStyle.fontFamily, codeFont)).toBe(true);
+        expect(fontFamilyMatches(kbdStyle.fontFamily, kbdFont)).toBe(true);
     }
 );
 

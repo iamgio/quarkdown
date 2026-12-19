@@ -492,6 +492,29 @@ class PlainTextNodeRendererTest {
     }
 
     @Test
+    fun `keybinding, cmd modifier`() {
+        assertEquals(
+            "⌘+C",
+            Keybinding(
+                listOf(Keybinding.CmdModifier, Keybinding.Key("C")),
+            ).render(),
+        )
+    }
+
+    @Test
+    fun `keybinding, explicit platforms`() {
+        val parts = listOf(Keybinding.PrimaryModifier, Keybinding.ShiftModifier, Keybinding.Key("K"))
+        assertEquals(
+            "Ctrl+Shift+K",
+            Keybinding(parts, platform = Keybinding.Platform.PC).render(),
+        )
+        assertEquals(
+            "⌘+⇧+K",
+            Keybinding(parts, platform = Keybinding.Platform.MACOS).render(),
+        )
+    }
+
+    @Test
     fun `table of contents`() {
         val toc =
             TableOfContents(

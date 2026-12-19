@@ -462,11 +462,8 @@ class QuarkdownHtmlNodeRenderer(
             className("keybinding")
             node.parts.forEach { part ->
                 +buildTag("kbd") {
-                    +part.displayName
-                    optionalAttribute(
-                        "data-mac",
-                        part.macDisplayName.takeIf { it != part.displayName },
-                    )
+                    +node.platform.displayName(part)
+                    optionalAttribute("data-mac", node.platform.macOverride(part))
                 }
             }
         }

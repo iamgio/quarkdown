@@ -1,6 +1,6 @@
 .docname {Keybindings}
 
-The **`.keybinding {keys}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.MiscElements/keybinding.html} function displays a keyboard shortcut, adapted to the reader's operating system.
+The **`.keybinding {keys} {platform?}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.MiscElements/keybinding.html} function displays a keyboard shortcut, adapted to the reader's operating system.
 
 .examplemirror
     Press .keybinding {Mod+K} to trigger the action.
@@ -15,12 +15,13 @@ On macOS, modifier keys are displayed with their native symbols, such as `⌘` f
 
 The following modifier names are recognized (case-insensitive):
 
-| Input                           | Default display | macOS display |
-|---------------------------------|-----------------|---------------|
-| `cmd`, `command`, `meta`, `mod` | Ctrl            | ⌘             |
-| `ctrl`, `control`               | Ctrl            | ⌃             |
-| `alt`, `option`                 | Alt             | ⌥             |
-| `shift`                         | Shift           | ⇧             |
+| Input             | Default display | macOS display |
+|-------------------|-----------------|---------------|
+| `mod`, `meta`     | Ctrl            | ⌘             |
+| `cmd`, `command`  | ⌘               | ⌘             |
+| `ctrl`, `control` | Ctrl            | ⌃             |
+| `alt`, `option`   | Alt             | ⌥             |
+| `shift`           | Shift           | ⇧             |
 
 Any other key is displayed as written, with its first letter capitalized.
 
@@ -46,3 +47,18 @@ Since `+`, `,`, and `-` separate keys, write the following names to display them
 
 .examplemirror
     .keybinding {Ctrl+dot}
+
+## Platform
+
+The optional `platform` parameter adapts labels to the reader's operating system.
+
+| Value   | Behavior                                                   |
+|---------|------------------------------------------------------------|
+| `auto`  | Adapts to the reader's OS (default)                        |
+| `pc`    | Always displays Windows/Linux labels                       |
+| `macos` | Always displays macOS symbols                              |
+
+.examplemirror
+    .keybinding {Mod+Shift+K} platform:{pc}
+
+    .keybinding {Mod+Shift+K} platform:{macos}

@@ -130,11 +130,7 @@ class PlainTextNodeRenderer(
 
     override fun visit(node: Keybinding) =
         node.parts.joinToString(separator = "+") {
-            when {
-                it.displayName == it.macDisplayName -> it.displayName
-                it is Keybinding.ShiftModifier -> it.displayName
-                else -> "${it.displayName}/${it.macDisplayName}"
-            }
+            node.platform.staticDisplayName(it)
         }
 
     override fun visit(node: SlidesFragment) = ""
