@@ -59,6 +59,12 @@ The new `.document` primitive function backs the document root. Extending it via
 
 Error boxes and stderr now show the stacktrace of the failing function call and their coordinates, as `path:line:column`.
 
+### Changed
+
+#### Slimmer formula font
+
+Math formulas now use a slimmer font weight that mirrors LaTeX's rendering.
+
 ### Deprecated
 
 #### `.include {docs}` (breaking change)

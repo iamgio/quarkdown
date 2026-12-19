@@ -81,7 +81,7 @@ val librariesToBundle =
         LibrarySpec(
             "katex",
             "katex/dist",
-            listOf("katex.min.css", "katex.min.js", "fonts/*.woff2"),
+            listOf("katex.min.js"), // katex.min.css is copied in bundleThirdParty
         ),
         LibrarySpec(
             "mermaid",
@@ -324,6 +324,22 @@ val bundleThirdParty =
                     }
                     into(installOutDir.resolve("lib/$target"))
                 }
+            }
+
+            // Replace KaTeX's blacker=15 fonts with authentic Type 1 Computer Modern outlines,
+            // renamed to ComputerModern_* per SIL OFL 1.1 (see src/main/fonts/katex/README.md).
+            copy {
+                from(nodeModules.resolve("katex/dist")) {
+                    include("katex.min.css")
+                    filter { line -> line.replace("KaTeX_", "ComputerModern_") }
+                }
+                into(installOutDir.resolve("lib/katex"))
+            }
+            sync {
+                from(projectDir.resolve("src/main/fonts/katex")) {
+                    include("*.woff2", "OFL.txt")
+                }
+                into(installOutDir.resolve("lib/katex/fonts"))
             }
         }
     }
