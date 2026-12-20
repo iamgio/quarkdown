@@ -5,6 +5,7 @@ import com.quarkdown.core.document.DocumentType
 import com.quarkdown.core.document.sub.Subdocument
 import com.quarkdown.core.document.sub.getOutputFileName
 import com.quarkdown.core.util.Escape
+import com.quarkdown.rendering.html.post.document.body.HtmlDocumentBodyBuilder
 import com.quarkdown.rendering.html.post.resources.HTML_LIBRARY_OUTPUT_PATH
 import com.quarkdown.rendering.html.post.resources.HTML_SCRIPT_FILE_NAME
 import com.quarkdown.rendering.html.post.resources.HTML_SCRIPT_OUTPUT_PATH
@@ -12,21 +13,11 @@ import com.quarkdown.rendering.html.post.thirdparty.HeadContribution
 import com.quarkdown.rendering.html.post.thirdparty.ThirdPartyLibrary
 import kotlinx.html.BODY
 import kotlinx.html.HEAD
-import kotlinx.html.InputType
-import kotlinx.html.aside
 import kotlinx.html.body
-import kotlinx.html.div
-import kotlinx.html.footer
 import kotlinx.html.head
-import kotlinx.html.header
 import kotlinx.html.html
-import kotlinx.html.i
-import kotlinx.html.id
-import kotlinx.html.input
-import kotlinx.html.kbd
 import kotlinx.html.lang
 import kotlinx.html.link
-import kotlinx.html.main
 import kotlinx.html.meta
 import kotlinx.html.nav
 import kotlinx.html.script
@@ -263,80 +254,10 @@ class HtmlDocumentBuilder(
             }
         }
 
-    /** Dispatches to the appropriate body builder for the current document type. */
+    /** Dispatches to the appropriate [HtmlDocumentBodyBuilder] for the current document type. */
     private fun BODY.buildBody(content: CharSequence) {
-        when (document.type) {
-            DocumentType.PLAIN -> plainBody(content)
-            DocumentType.SLIDES -> slidesBody(content)
-            DocumentType.PAGED -> pagedBody(content)
-            DocumentType.DOCS -> docsBody(content)
-        }
-    }
-
-    private fun BODY.plainBody(content: CharSequence) {
-        aside("margin-area") { id = "margin-area-left" }
-        main { unsafe { raw(content.toString()) } }
-        aside("margin-area") { id = "margin-area-right" }
-    }
-
-    private fun BODY.slidesBody(content: CharSequence) {
-        div("reveal") {
-            div("slides") {
-                unsafe { raw(content.toString()) }
-            }
-        }
-    }
-
-    private fun BODY.pagedBody(content: CharSequence) {
-        div("paged-content-wrapper") {
-            unsafe { raw(content.toString()) }
-        }
-    }
-
-    private fun BODY.docsBody(content: CharSequence) {
-        header {
-            aside("margin-area")
-            main {
-                div("search-wrapper") {
-                    div("search-field") {
-                        i("bi bi-search")
-                        input(type = InputType.text) {
-                            id = "search-input"
-                            placeholder = "Search"
-                            attributes["autocomplete"] = "off"
-                        }
-                        kbd { +"/" }
-                    }
-                }
-            }
-            aside("margin-area")
-        }
-        div("content-wrapper") {
-            aside("margin-area") {
-                id = "margin-area-left"
-                div("position-top")
-                div("position-middle")
-                div("position-bottom")
-            }
-            main {
-                unsafe { raw(content.toString()) }
-                div {
-                    id = "footnote-area"
-                    div("footnote-rule")
-                }
-                div { id = "sibling-pages-button-area" }
-                footer {
-                    div("position-left")
-                    div("position-center")
-                    div("position-right")
-                }
-            }
-            aside("margin-area") {
-                id = "margin-area-right"
-                div("position-top")
-                div("position-middle")
-                div("position-bottom")
-            }
+        with(HtmlDocumentBodyBuilder.forDocumentType(document.type)) {
+            build(content)
         }
     }
 }

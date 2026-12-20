@@ -1,0 +1,35 @@
+// Shared color-mix functions and layout mixins for docs UI components (_docs.scss, _search.scss).
+
+@function mix-bg($color, $percent) {
+  @return color-mix(in srgb, #{$color} #{$percent}, var(--qd-background-color));
+}
+
+@function muted($percent) {
+  @return mix-bg(var(--qd-main-color), $percent);
+}
+
+@function alpha($color, $percent) {
+  @return color-mix(in srgb, #{$color} #{$percent}, transparent);
+}
+
+@mixin backdrop-blur($filter) {
+  backdrop-filter: $filter;
+  -webkit-backdrop-filter: $filter;
+}
+
+@mixin thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: alpha(var(--qd-main-color), 18%) transparent;
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin reset-list {
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}

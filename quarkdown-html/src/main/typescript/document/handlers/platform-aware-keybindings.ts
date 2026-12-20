@@ -1,4 +1,5 @@
 import {DocumentHandler} from "../document-handler";
+import {isMac} from "../../util/browser";
 
 /**
  * Handler that adapts keybinding labels for macOS platforms.
@@ -11,8 +12,7 @@ export class PlatformAwareKeybindings extends DocumentHandler {
         const keybindings = document.querySelectorAll<HTMLElement>('.keybinding kbd');
         if (keybindings.length === 0) return;
 
-        const isMac = (navigator as any).userAgentData?.platform === "macOS" || /Mac/.test(navigator.userAgent);
-        if (!isMac) return;
+        if (!isMac()) return;
 
         keybindings.forEach((kbd) => {
             const macName = kbd.dataset.mac;

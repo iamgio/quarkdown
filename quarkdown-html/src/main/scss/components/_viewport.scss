@@ -25,16 +25,18 @@ body.quarkdown {
     background-color: var(--qd-background-color);
   }
 
-  // Plain & docs viewport
-  &.quarkdown-plain,
-  &.quarkdown-docs :is(header, .content-wrapper) {
+  // Plain viewport
+  &.quarkdown-plain {
     display: flex;
     flex-direction: row;
+    margin: 32px 0;
 
     > main {
       $width: min(100%, var(--qd-content-width));
       min-width: $width;
       max-width: $width;
+      @include content-area-border;
+      @include content-area-padding;
     }
 
     > aside {
@@ -54,40 +56,22 @@ body.quarkdown {
         margin-left: var(--aside-inner-margin);
       }
     }
-  }
-
-  // Plain & docs viewport responsive adjustments
-  // Plain reflows at sm breakpoint, docs at md
-  @mixin reflow-plain-like-viewport {
-    flex-direction: column;
-    padding-left: 16px;
-    padding-right: 16px;
-
-    > main {
-      min-width: 100% !important;
-      max-width: 100% !important;
-    }
-
-    @include media-queries.sm-down($print: false) {
-      > * {
-        font-size: 1.1em;
-      }
-    }
-  }
-
-  &.quarkdown-plain {
-    margin: 32px 0;
-
-    > main {
-      @include content-area-border;
-      @include content-area-padding;
-    }
 
     @include media-queries.sm-down($print: true) {
-      @include reflow-plain-like-viewport;
+      flex-direction: column;
+      padding-left: 16px;
+      padding-right: 16px;
 
       > main {
+        min-width: 100% !important;
+        max-width: 100% !important;
         border: none;
+      }
+
+      @include media-queries.sm-down($print: false) {
+        > * {
+          font-size: 1.1em;
+        }
       }
 
       > aside:first-child {
@@ -108,35 +92,83 @@ body.quarkdown {
     }
   }
 
-  // Docs viewport
+  // Docs viewport (Starlight-inspired 3-tier responsive shell)
   &.quarkdown-docs {
     --header-height: calc(var(--qd-docs-header-height) + var(--qd-docs-header-vertical-padding) * 2);
     --content-padding-top: 32px;
+    --content-padding-x: clamp(24px, 4vw, 56px);
 
     margin: 0;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
 
+    > header,
+    > .content-wrapper {
+      display: flex;
+      flex-direction: row;
+      gap: var(--content-padding-x);
+      width: 100%;
+      box-sizing: border-box;
+
+      > aside {
+        flex-shrink: 0;
+        box-sizing: border-box;
+
+        &:first-child {
+          width: var(--qd-docs-sidebar-width);
+        }
+
+        &:last-child {
+          width: var(--qd-docs-toc-width);
+        }
+      }
+
+      > main {
+        flex: 1;
+        min-width: 0;
+        max-width: var(--qd-content-width);
+        margin: 0 auto;
+        box-sizing: border-box;
+      }
+    }
+
     > header {
-      height: var(--qd-docs-header-height);
+      height: var(--header-height);
       padding: var(--qd-docs-header-vertical-padding) 0;
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      z-index: 10;
+      z-index: 20;
+      align-items: center;
 
       > aside {
         display: flex;
         align-items: center;
+        gap: 10px;
+        height: 100%;
+        padding: 0 24px;
+
+        &:last-child {
+          justify-content: flex-end;
+        }
+      }
+
+      > main {
+        display: flex;
+        align-items: center;
+        padding: 0;
       }
     }
 
     > .content-wrapper {
+      flex: 1;
       margin-top: var(--header-height);
+      min-height: calc(100dvh - var(--header-height));
 
       > main {
-        margin-bottom: 16px;
+        padding: var(--content-padding-top) 0 72px;
 
         // Offset anchor scroll position to account for the fixed header.
         :target {
@@ -146,68 +178,150 @@ body.quarkdown {
 
       > aside {
         overflow-y: auto;
+        overscroll-behavior: contain;
         position: sticky;
         top: var(--header-height);
-        max-height: calc(100vh - var(--header-height));
-        padding-top: var(--content-padding-top);
+        height: calc(100dvh - var(--header-height));
+        padding: 20px 14px 40px;
+
+        &:last-child {
+          padding: 24px 18px 40px;
+        }
       }
     }
 
-    > :is(header, .content-wrapper) > aside {
-      --aside-width: 20vw;
-      --aside-outer-margin: 32px;
-
-      padding-left: 20px;
-
-      &:first-child {
-        margin-left: 0;
+    // Tablet (<= 1200px): keep sticky left sidebar, collapse right ToC into inline bar at top of main.
+    @include media-queries.md-down($print: false) {
+      > header > aside:last-child {
+        width: auto;
+        min-width: 0;
       }
-    }
 
-    // Higher specificity for responsive adjustments.
-    &.quarkdown-docs {
-      @include media-queries.md-down($print: true) {
-        margin-bottom: 32px;
+      > .content-wrapper {
+        flex-wrap: wrap;
+        padding-right: var(--content-padding-x);
 
-        > header, > .content-wrapper {
-          @include reflow-plain-like-viewport;
-        }
-
-        > header {
-          flex-direction: row;
-        }
-
-        > .content-wrapper > aside {
+        > aside:last-child {
+          // ToC is replaced by .mobile-toc; keep any other custom page-margin content reflowed below main.
           position: static;
-          width: auto;
-          max-width: none;
-          margin: 16px 0 0 0;
-          padding-left: 0;
-          padding-right: 0;
-          border: none;
-          order: 2;
+          height: auto;
+          width: 100%;
+          flex-basis: 100%;
+          padding: 0;
 
-          &:first-child {
-            border-top: 1px solid var(--qd-docs-separator-border-color);
+          .page-margin-content {
+            padding: 16px var(--content-padding-x);
+
+            &:has(nav[data-role="table-of-contents"]) {
+              display: none;
+            }
+          }
+        }
+
+        > main {
+          flex: 1 1 calc(100% - var(--qd-docs-sidebar-width) - var(--content-padding-x));
+          padding-top: 0;
+
+          :target {
+            scroll-margin-top: calc(var(--header-height) + 72px);
           }
         }
       }
+    }
 
-      @include media-queries.md-down($print: false) {
-        > header > aside {
+    // Mobile (<= 800px): single column, header compact with menu toggle + search icon, left sidebar becomes slide-over drawer.
+    @include media-queries.sm-down($print: false) {
+      --content-padding-x: 18px;
+
+      > header {
+        padding: 0 var(--content-padding-x);
+        gap: 8px;
+
+        > aside:first-child,
+        > aside:last-child {
+          width: auto;
+          padding: 0;
+        }
+
+        > aside:first-child {
+          flex: 1;
+          min-width: 0;
+        }
+
+        > main {
+          flex: 0 0 auto;
+          padding: 0;
+        }
+      }
+
+      > .content-wrapper {
+        flex-direction: column;
+        gap: 0;
+        padding: 0 var(--content-padding-x);
+
+        > main {
+          flex: 0 0 auto;
+          width: 100%;
+        }
+
+        > aside:first-child {
+          position: fixed;
+          top: var(--header-height);
+          left: 0;
+          bottom: 0;
+          height: calc(100dvh - var(--header-height));
+          width: min(300px, 85vw);
+          z-index: 30;
+          transform: translateX(-100%);
+          visibility: hidden;
+        }
+      }
+
+      &.docs-nav-open {
+        overflow: hidden;
+
+        > .content-wrapper > aside:first-child {
+          transform: translateX(0);
+          visibility: visible;
+        }
+      }
+    }
+
+    @include media-queries.print {
+      > header {
+        position: static;
+
+        &:not(:has(> aside .page-margin-content)) {
           display: none;
         }
       }
 
-      @include media-queries.print {
-        > header {
-          .search-wrapper {
-            display: none;
-          }
+      > .content-wrapper {
+        margin-top: 0;
+        min-height: 0;
+        padding: 0;
+        gap: 0;
+        display: block;
 
-          &:has(> aside:first-child:empty):has(> aside:last-child:empty) {
-            display: none;
+        > aside {
+          position: static;
+          height: auto;
+          width: auto;
+          padding: 0;
+
+          .page-margin-content {
+            padding-top: 16px;
+
+            &:has(nav[data-role="page-list"]),
+            &:has(nav[data-role="table-of-contents"]) {
+              display: none;
+            }
           }
+        }
+
+        > main {
+          max-width: 100%;
+          padding: 0;
         }
       }
     }

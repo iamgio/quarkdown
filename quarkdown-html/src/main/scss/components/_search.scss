@@ -1,118 +1,289 @@
+@use "util/docs" as docs;
 @use "util/icon" as *;
+@use "util/media-queries" as media-queries;
+
+@mixin kbd-badge($font-size, $padding, $radius: 5px, $bg: docs.muted(4%)) {
+  font-family: var(--qd-kbd-font);
+  font-size: $font-size;
+  padding: $padding;
+  border-radius: $radius;
+  border: 1px solid var(--qd-docs-separator-border-color);
+  background-color: $bg;
+  color: docs.muted(70%);
+}
 
 .quarkdown .search-wrapper {
-  display: grid;
-  position: relative;
+  width: 100%;
+  max-width: var(--qd-content-width);
+  display: flex;
+  align-items: center;
 
+  // Compact header trigger button (desktop pill, mobile icon button)
   .search-field {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    align-self: center;
-    gap: 8px;
-    max-width: 400px;
-    padding: 8px 12px;
-    border: 1px solid var(--qd-docs-search-border-color);
+    gap: 10px;
+    width: 100%;
+    max-width: 380px;
+    height: 36px;
+    padding: 0 10px 0 12px;
+    border: 1px solid docs.alpha(var(--qd-docs-search-border-color), 65%);
     border-radius: 8px;
-    background-color: var(--qd-background-color);
-    transition: border-color 0.2s;
+    background-color: docs.alpha(var(--qd-background-color), 78%);
+    color: var(--qd-main-color);
+    font-family: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+    text-align: start;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 
-    &:focus-within {
+    &:hover {
+      border-color: color-mix(in srgb, var(--qd-docs-search-focused-border) 60%, var(--qd-docs-search-border-color));
+      background-color: docs.alpha(var(--qd-background-color), 78%);
+    }
+
+    &:focus-visible {
       border-color: var(--qd-docs-search-focused-border);
-
-      i {
-        color: var(--qd-docs-search-focused-border);
-      }
     }
 
-    i {
-      margin-left: 2px;
-      opacity: 0.7;
+    > i {
+      font-size: 0.9rem;
+      opacity: 0.65;
+      flex-shrink: 0;
     }
 
-    input {
+    .search-placeholder {
+      @include docs.truncate;
       flex: 1;
-      border: none;
-      outline: none;
-      background: transparent;
-      font-size: 0.95em;
-      color: var(--qd-main-color);
-
-      &::placeholder {
-        opacity: 0.7;
-      }
+      opacity: 0.62;
     }
 
-    kbd {
-      font-family: var(--qd-kbd-font);
-      font-size: 0.8em;
-      padding: 2px 8px;
-      border-radius: 4px;
-      border: 1px solid var(--qd-docs-search-border-color);
+    .search-shortcut {
+      @include kbd-badge(0.72rem, 2px 6px);
+      font-weight: 500;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    @include media-queries.sm-down($print: false) {
+      width: 34px;
+      height: 34px;
+      max-width: none;
+      padding: 0;
+      justify-content: center;
+      border-color: var(--qd-docs-separator-border-color);
+
+      .search-placeholder,
+      .search-shortcut {
+        display: none;
+      }
     }
   }
 
-  #search-results {
-    position: absolute;
-    top: calc(100% - 4px);
-    left: 0;
-    right: 0;
-    max-height: clamp(200px, 50vh, 500px);
-    overflow-y: auto;
-    padding: 6px;
+  // Native <dialog> command palette
+  .search-dialog {
+    width: min(600px, calc(100vw - 24px));
+    max-width: none;
+    max-height: min(76vh, 620px);
+    margin: min(11vh, 88px) auto auto;
+    padding: 0;
+    border: 1px solid var(--qd-docs-search-border-color);
+    border-radius: 12px;
     background-color: var(--qd-background-color);
-    border: 1px solid var(--qd-docs-separator-border-color);
-    border-radius: 8px;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.1);
-    z-index: 100;
+    color: var(--qd-main-color);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), 0 4px 16px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
 
-    .search-result {
-      display: block;
-      padding: 12px 14px;
-      text-decoration: none;
-      color: inherit;
-      transition: background-color 0.15s;
+    &[open] {
+      display: flex;
+      flex-direction: column;
+      animation: qd-search-dialog-in 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-      &:hover,
-      &.selected {
-        background-color: var(--qd-selected-background-color);
+    &::backdrop {
+      background-color: rgba(0, 0, 0, 0.5);
+      @include docs.backdrop-blur(blur(4px));
+    }
+
+    .search-dialog-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      height: 52px;
+      box-sizing: border-box;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--qd-docs-separator-border-color);
+
+      &:focus-within > i {
+        color: var(--qd-link-color);
+        opacity: 1;
       }
 
-      &:first-child {
-        border-top-left-radius: 6px;
-        border-top-right-radius: 6px;
+      > i {
+        font-size: 1rem;
+        opacity: 0.65;
+        flex-shrink: 0;
+        transition: color 0.15s ease, opacity 0.15s ease;
       }
 
-      &:last-child {
-        border-bottom-left-radius: 6px;
-        border-bottom-right-radius: 6px;
-      }
+      input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-family: inherit;
+        font-size: 1rem;
+        color: var(--qd-main-color);
 
-      & + .search-result {
-        padding-top: 14px;
-        border-top: 1px solid var(--qd-docs-separator-border-color);
-      }
+        &::placeholder {
+          color: docs.muted(62%);
+        }
 
-      &-title {
-        font-weight: bold;
-      }
-
-      &-chevron {
-        &::before {
-          @include icon("\f285"); // 'chevron-right' icon
-          font-size: 0.75em;
-          margin: 0 8px;
-          opacity: 0.5;
+        // Hide browser default search cancel icon since we render #search-clear
+        &::-webkit-search-cancel-button {
+          -webkit-appearance: none;
         }
       }
 
-      &-description {
-        margin-top: 8px;
-        font-size: 0.85em;
-        line-height: 1.5;
-        white-space: pre-line;
-        opacity: 0.7;
-        overflow: hidden;
+      #search-clear {
+        width: 26px;
+        height: 26px;
+        flex-shrink: 0;
+
+        .bi {
+          font-size: 0.8rem;
+        }
+
+        &[hidden] {
+          display: inline-flex;
+          visibility: hidden;
+          pointer-events: none;
+        }
+      }
+
+      .search-close {
+        display: inline-flex;
+        align-items: center;
+        padding: 0;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        color: inherit;
+
+        kbd {
+          @include kbd-badge(0.72rem, 3px 6px);
+        }
+
+        &:hover kbd {
+          border-color: var(--qd-docs-search-border-color);
+          color: var(--qd-main-color);
+        }
       }
     }
+
+    #search-results {
+      @include docs.thin-scrollbar;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px;
+
+      .search-result {
+        display: block;
+        padding: 10px 12px;
+        border-radius: 8px;
+        text-decoration: none;
+        color: inherit;
+        transition: background-color 0.12s ease;
+
+        & + .search-result {
+          margin-top: 2px;
+        }
+
+        &:hover,
+        &.selected {
+          background-color: docs.mix-bg(var(--qd-link-color), 11%);
+
+          .search-result-title {
+            color: var(--qd-link-color);
+          }
+        }
+
+        &-title {
+          font-weight: 600;
+          font-size: 0.925rem;
+          transition: color 0.12s ease;
+        }
+
+        &-chevron::before {
+          @include icon("\f285"); // 'chevron-right' icon
+          font-size: 0.72em;
+          margin: 0 7px;
+          opacity: 0.5;
+        }
+
+        &-description {
+          margin-top: 4px;
+          font-size: 0.825rem;
+          line-height: 1.5;
+          white-space: pre-line;
+          color: docs.muted(70%);
+          overflow: hidden;
+
+          mark {
+            background-color: docs.alpha(var(--qd-link-color), 20%);
+            color: var(--qd-main-color);
+            border-radius: 3px;
+            padding: 0 2px;
+          }
+        }
+      }
+    }
+
+    .search-empty {
+      padding: 36px 20px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: docs.muted(65%);
+    }
+
+    .search-dialog-footer {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      gap: 16px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--qd-docs-separator-border-color);
+      background-color: docs.mix-bg(var(--qd-docs-header-background-color), 40%);
+      font-size: 0.75rem;
+      color: docs.muted(65%);
+
+      > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      kbd {
+        @include kbd-badge(0.7rem, 1px 5px, 4px, var(--qd-background-color));
+      }
+
+      @include media-queries.sm-down($print: false) {
+        display: none;
+      }
+    }
+  }
+}
+
+@keyframes qd-search-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }

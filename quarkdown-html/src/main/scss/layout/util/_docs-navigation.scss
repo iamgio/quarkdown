@@ -1,23 +1,10 @@
 // Utility mixin that detects components that handle navigation in docs documents,
-// and applies a background color to the selected navigation item.
-// Non-selected items are applied the same padding to avoid layout shift when selecting items.
+// and applies a solid accent background to the selected navigation item.
 @mixin selected-docs-nav-item-background {
-  $horizontal-padding: 0.4em;
-
   &.quarkdown-docs {
-    aside nav[data-role="page-list"] {
-      margin-left: $horizontal-padding;
-
-      a {
-        padding: 0.2em $horizontal-padding;
-        transform: translateX(-$horizontal-padding);
-        border-radius: 4px;
-
-        &[aria-current] {
-          background-color: var(--qd-link-color);
-          color: var(--qd-background-color);
-        }
-      }
+    aside nav[data-role="page-list"] a[aria-current]:not([href*="#"]) {
+      background-color: var(--qd-link-color);
+      color: var(--qd-background-color);
     }
   }
 }
