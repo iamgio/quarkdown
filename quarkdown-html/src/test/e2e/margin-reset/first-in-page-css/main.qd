@@ -1,0 +1,18 @@
+.theme layout:{latex}
+
+.css
+    h1 {
+        margin-top: 60px;
+    }
+
+# First
+
+Content under first heading.
+
+# Second
+
+Content under second heading.
+
+<<<
+
+## Unstyled subheading

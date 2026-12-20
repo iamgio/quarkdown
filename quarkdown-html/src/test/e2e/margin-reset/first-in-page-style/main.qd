@@ -1,0 +1,22 @@
+.theme layout:{latex}
+
+.heading depth:{1} margin:{40px 0 0 0}
+    Styled heading
+
+Content under styled heading.
+
+# Unstyled heading
+
+Content under unstyled heading.
+
+.heading depth:{1} foreground:{red}
+    Non-margin styled heading
+
+Content under non-margin styled heading.
+
+<<<
+
+.row
+    A
+
+    B

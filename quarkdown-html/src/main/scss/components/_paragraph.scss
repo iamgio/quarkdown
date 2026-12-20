@@ -1,7 +1,11 @@
+:where(.quarkdown) p,
+.quarkdown.quarkdown-slides p {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
 .quarkdown.quarkdown {
   p {
-    margin-top: 0;
-    margin-bottom: 0;
     text-indent: var(--qd-paragraph-text-indent);
   }
 
@@ -29,7 +33,7 @@ p, .container:has(> p:last-child) {
   + .float + #{$valid-paragraph-type-2},
     // Spacing between the paragraph and its floating element sibling
   + .float:has(+ #{$valid-paragraph-type-1}) {
-    margin-top: var(--qd-paragraph-vertical-margin) !important;
+    margin-top: var(--qd-paragraph-vertical-margin);
   }
 }
 
