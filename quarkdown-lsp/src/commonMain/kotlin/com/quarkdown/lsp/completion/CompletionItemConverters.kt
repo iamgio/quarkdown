@@ -1,6 +1,7 @@
 package com.quarkdown.lsp.completion
 
 import com.quarkdown.lsp.cache.DocumentedFunction
+import com.quarkdown.lsp.completion.function.CallInsertionContext
 import com.quarkdown.lsp.completion.function.FunctionCallInsertionSnippet
 import com.quarkdown.lsp.model.Completion
 import com.quarkdown.lsp.model.CompletionKind
@@ -10,15 +11,15 @@ import com.quarkdown.quarkdoc.reader.DocsParameter
 
 /**
  * Converts a [DocumentedFunction] to a [Completion] for use in function name completion.
- * @param chained whether the function is a chained call, hence the first parameter should not be included in the snippet
+ * @param context surrounding call context controlling the insertion snippet
  */
-fun DocumentedFunction.toCompletionItem(chained: Boolean) =
+fun DocumentedFunction.toCompletionItem(context: CallInsertionContext = CallInsertionContext()) =
     Completion(
         label = name,
         kind = CompletionKind.FUNCTION,
         detail = moduleName,
         documentationMarkdown = documentationMarkdown,
-        insertionSnippet = FunctionCallInsertionSnippet.forFunction(data, chained),
+        insertionSnippet = FunctionCallInsertionSnippet.forFunction(data, context),
     )
 
 /**

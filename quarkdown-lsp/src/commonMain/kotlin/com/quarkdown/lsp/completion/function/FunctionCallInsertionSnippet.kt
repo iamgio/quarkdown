@@ -8,90 +8,147 @@ import com.quarkdown.quarkdoc.reader.DocsParameter
 private const val INSERTION_START = "\${"
 private const val INSERTION_DELIMITER = ":"
 private const val INSERTION_END = "}"
+private const val CHOICE_DELIMITER = "|"
+private const val CHOICE_SEPARATOR = ","
 
 /**
- * Suffix after each inline argument.
+ * Separator between adjacent inline arguments.
  */
-private const val INLINE_ARGUMENT_SUFFIX = " "
+private const val INLINE_ARGUMENT_SEPARATOR = " "
 
 /**
- * If the inserted function is a chained call, the parameter with this index is ignored in the snippet.
- */
-private const val SKIPPED_PARAMETER_INDEX_IN_CHAINED_CALL = 0
-
-/**
- * Provider of function call snippets for completion, supported by the LSP.
- * @param function the function to generate the snippet from
+ * Provider of function call snippets for completion, following the LSP snippet grammar.
  */
 object FunctionCallInsertionSnippet {
     /**
-     * Filters the parameters of a function to include only:
-     * - Those that are non-optional (except for the body argument)
-     * - The first parameter in a chained call
-     */
-    private fun filterParameters(
-        parameters: List<DocsParameter>,
-        chained: Boolean,
-    ): List<DocsParameter> =
-        parameters.filterIndexed { index, param ->
-            if (index == SKIPPED_PARAMETER_INDEX_IN_CHAINED_CALL && chained) {
-                // Skips the first parameter if it's a chaining separator.
-                return@filterIndexed false
-            }
-            !param.isOptional || param.isLikelyBody
-        }
-
-    /**
-     * Generates a snippet for the function call in the accepted format by the LSP.
-     * The snippet includes the function name and its non-optional parameters.
+     * Generates a snippet for a function call in the format accepted by LSP.
+     *
+     * Adapts to [context]:
+     * - Emits only the bare name when [CallInsertionContext.hasFollowingContent] is set or when no parameters are emitted.
+     * - In block context, emits inline parameters before the body parameter (with an optional-params tabstop before the newline
+     *   if any non-body parameter is optional).
+     * - In inline context, emits all required/body parameters inline in declaration order, naming any parameter
+     *   preceded by a skipped optional or named parameter.
+     *
      * @param function the function to generate the snippet from
+     * @param context surrounding call context controlling snippet shape
      * @return the function call snippet
      */
     fun forFunction(
         function: DocsFunction,
-        chained: Boolean,
+        context: CallInsertionContext = CallInsertionContext(),
     ): String {
-        val params = filterParameters(function.parameters, chained)
+        if (context.hasFollowingContent) return function.name
+
+        val baseParams = if (context.chained) function.parameters.drop(1) else function.parameters
+        if (baseParams.none { !it.isOptional || it.isLikelyBody }) return function.name
+
+        return if (context.inline) {
+            buildInlineFunctionSnippet(function.name, baseParams)
+        } else {
+            buildBlockFunctionSnippet(function.name, baseParams)
+        }
+    }
+
+    private fun buildBlockFunctionSnippet(
+        name: String,
+        baseParams: List<DocsParameter>,
+    ): String {
+        val bodyParam = baseParams.firstOrNull { it.isLikelyBody }
+        val nonBodyParams = if (bodyParam != null) baseParams.filter { it !== bodyParam } else baseParams
+
         var insertionIndex = 1
+        var hasSkippedOptional = false
+        var hasEmittedNamed = false
+        val inlineArgs = mutableListOf<String>()
+
+        for (param in nonBodyParams) {
+            if (param.isOptional) {
+                hasSkippedOptional = true
+                continue
+            }
+            val named = param.isLikelyNamed || hasSkippedOptional || hasEmittedNamed
+            if (named) hasEmittedNamed = true
+            inlineArgs +=
+                forParameter(
+                    param,
+                    alwaysNamed = named,
+                    insertionIndex = insertionIndex++,
+                    insertionPlaceholder = param.name,
+                )
+        }
 
         return buildString {
-            append(function.name)
-            append(" ")
-            params.forEachIndexed { index, param ->
-                // If the parameter is a body parameter, but at least one inline parameter is optional,
-                // an additional insertion point is added to improve the user experience,
-                // allowing the user to continue typing inline parameters and then switch to the body parameter.
-                if (param.isLikelyBody && index != function.parameters.lastIndex) {
+            append(name)
+            if (inlineArgs.isNotEmpty()) {
+                append(INLINE_ARGUMENT_SEPARATOR)
+                append(inlineArgs.joinToString(separator = INLINE_ARGUMENT_SEPARATOR))
+            }
+            if (bodyParam != null) {
+                if (nonBodyParams.any { it.isOptional }) {
                     append(INSERTION_START)
-                    append(insertionIndex)
+                    append(insertionIndex++)
                     append(INSERTION_DELIMITER)
                     append(INSERTION_END)
-                    insertionIndex++
                 }
                 append(
                     forParameter(
-                        param,
+                        bodyParam,
                         alwaysNamed = false,
                         insertionIndex = insertionIndex,
-                        insertionPlaceholder = param.name,
+                        insertionPlaceholder = bodyParam.name,
+                        allowBodySyntax = true,
                     ),
                 )
-                insertionIndex++
+            }
+        }
+    }
+
+    private fun buildInlineFunctionSnippet(
+        name: String,
+        baseParams: List<DocsParameter>,
+    ): String {
+        var insertionIndex = 1
+        var hasSkippedOptional = false
+        var hasEmittedNamed = false
+        val inlineArgs = mutableListOf<String>()
+
+        for (param in baseParams) {
+            if (param.isOptional && !param.isLikelyBody) {
+                hasSkippedOptional = true
+                continue
+            }
+            val named = param.isLikelyNamed || hasSkippedOptional || hasEmittedNamed
+            if (named) hasEmittedNamed = true
+            inlineArgs +=
+                forParameter(
+                    param,
+                    alwaysNamed = named,
+                    insertionIndex = insertionIndex++,
+                    insertionPlaceholder = param.name,
+                )
+        }
+
+        return buildString {
+            append(name)
+            if (inlineArgs.isNotEmpty()) {
+                append(INLINE_ARGUMENT_SEPARATOR)
+                append(inlineArgs.joinToString(separator = INLINE_ARGUMENT_SEPARATOR))
             }
         }
     }
 
     /**
-     * Generates a snippet for a function parameter in the accepted format by the LSP.
-     * The snippet handles three cases:
-     * - Inline, likely unnamed
-     * - Inline, likely named
-     * - Body
+     * Generates a snippet for a function parameter in the format accepted by LSP.
+     *
+     * Uses LSP choice syntax (`${n|a,b,c|}`) when [DocsParameter.allowedValues] is non-empty,
+     * and placeholder syntax (`${n:placeholder}`) otherwise.
      *
      * @param parameter the parameter to generate the snippet from
      * @param alwaysNamed whether the parameter should always be treated as named if inline
      * @param insertionIndex the index of the insertion point in the snippet
      * @param insertionPlaceholder the placeholder text to insert at the insertion point
+     * @param allowBodySyntax whether a [DocsParameter.isLikelyBody] parameter may emit indented body syntax
      * @return the function parameter snippet
      */
     fun forParameter(
@@ -99,44 +156,59 @@ object FunctionCallInsertionSnippet {
         alwaysNamed: Boolean,
         insertionIndex: Int = 1,
         insertionPlaceholder: String = "",
+        allowBodySyntax: Boolean = false,
     ): String =
         with(QuarkdownPatterns.FunctionCall) {
-            // If the parameter has fixed values, generates a snippet with a|b|c as the placeholder.
-            val valuesPlaceholder: String? = parameter.allowedValues?.joinToString(separator = "|")
-            // The actual insertion.
-            // If there are fixed values, the result will be `a|b|c` if the placeholder is empty,
-            // or `placeholder (a|b|c)` otherwise.
+            val allowedValues = parameter.allowedValues?.takeIf { it.isNotEmpty() }
             val insertion =
-                buildString {
-                    append(INSERTION_START)
-                    append(insertionIndex)
-                    append(INSERTION_DELIMITER)
-                    append(insertionPlaceholder)
-                    valuesPlaceholder?.let {
-                        if (insertionPlaceholder.isEmpty()) {
-                            append(it)
-                        } else {
-                            append(" (")
-                            append(it)
-                            append(")")
-                        }
-                    }
-                    append(INSERTION_END)
+                if (allowedValues != null) {
+                    val choices = allowedValues.joinToString(separator = CHOICE_SEPARATOR, transform = ::escapeChoiceValue)
+                    "$INSERTION_START$insertionIndex$CHOICE_DELIMITER$choices$CHOICE_DELIMITER$INSERTION_END"
+                } else {
+                    val escapedPlaceholder = escapePlaceholder(insertionPlaceholder)
+                    "$INSERTION_START$insertionIndex$INSERTION_DELIMITER$escapedPlaceholder$INSERTION_END"
                 }
 
-            // {abc}
-            val inlineArgument = ARGUMENT_BEGIN + insertion + ARGUMENT_END + INLINE_ARGUMENT_SUFFIX
+            val inlineArgument = ARGUMENT_BEGIN + insertion + ARGUMENT_END
 
             when {
-                parameter.isLikelyBody ->
+                allowBodySyntax && parameter.isLikelyBody -> {
                     "\n" + CONVENTIONAL_BODY_INDENT + insertion
+                }
 
-                // name:{abc}
-                alwaysNamed || parameter.isLikelyNamed ->
+                alwaysNamed || parameter.isLikelyNamed -> {
                     parameter.name + NAMED_ARGUMENT_DELIMITER + inlineArgument
+                }
 
-                else ->
+                else -> {
                     inlineArgument
+                }
+            }
+        }
+
+    /**
+     * Escapes `\`, `|`, and `,` for LSP snippet choice elements (`${n|a,b|}`).
+     */
+    private fun escapeChoiceValue(value: String): String =
+        buildString(value.length) {
+            for (ch in value) {
+                if (ch == '\\' || ch == '|' || ch == ',') {
+                    append('\\')
+                }
+                append(ch)
+            }
+        }
+
+    /**
+     * Escapes `\`, `}`, and `$` for LSP snippet placeholders (`${n:text}`).
+     */
+    private fun escapePlaceholder(value: String): String =
+        buildString(value.length) {
+            for (ch in value) {
+                if (ch == '\\' || ch == '}' || ch == '$') {
+                    append('\\')
+                }
+                append(ch)
             }
         }
 }

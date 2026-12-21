@@ -3,6 +3,7 @@ package com.quarkdown.lsp.completion.function.name
 import com.quarkdown.lsp.TextDocument
 import com.quarkdown.lsp.catalogue.FunctionCatalogue
 import com.quarkdown.lsp.completion.CompletionSupplier
+import com.quarkdown.lsp.completion.function.CallInsertionContext
 import com.quarkdown.lsp.completion.toCompletionItem
 import com.quarkdown.lsp.model.Completion
 import com.quarkdown.lsp.model.CursorPosition
@@ -35,10 +36,13 @@ class RegularFunctionNameCompletionSupplier(
 
         // The name of the function call at the cursor position to complete.
         val snippet: String = callPattern.find(line)?.value ?: return emptyList()
+        val offset = position.toOffset(text)
+        val callStartOffset = offset - snippet.length - QuarkdownPatterns.FunctionCall.BEGIN.length
+        val context = CallInsertionContext.forPosition(text, callStartOffset, offset, chained = false)
 
         return catalogue
-            .search(document, position.toOffset(text), snippet)
-            .map { it.toCompletionItem(chained = false) }
+            .search(document, offset, snippet)
+            .map { it.toCompletionItem(context) }
             .toList()
     }
 }

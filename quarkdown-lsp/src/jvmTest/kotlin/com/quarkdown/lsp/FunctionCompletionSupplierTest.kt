@@ -1,12 +1,16 @@
 package com.quarkdown.lsp
 
 import com.quarkdown.core.filesystem.toFsEntry
+import com.quarkdown.lsp.cache.DocumentedFunction
 import com.quarkdown.lsp.catalogue.DocsFunctionCatalogue
+import com.quarkdown.lsp.catalogue.FunctionCatalogue
 import com.quarkdown.lsp.completion.CompletionSuppliersFactory
 import com.quarkdown.lsp.documentation.DirectoryDocsIndexSource
 import com.quarkdown.lsp.model.Completion
 import com.quarkdown.lsp.model.CursorPosition
 import com.quarkdown.lsp.subservices.CompletionSubservice
+import com.quarkdown.quarkdoc.reader.DocsFunction
+import com.quarkdown.quarkdoc.reader.DocsParameter
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -94,28 +98,88 @@ class FunctionCompletionSupplierTest {
             .filter { it.label == CSV_FUNCTION }
             .forEach { assertEquals(DATA_MODULE, it.detail) }
 
-        // Verifies the insertion snippet is correct.
+        // Verifies the insertion snippet is correct (inline context because "hello " precedes ".").
 
         // Only mandatory parameters.
         val alignCompletion = completions.first { it.label == ALIGN_FUNCTION }
         assertEquals(
-            $$"align {${1:alignment (start|center|end)}} \n    ${2:body}",
+            $$"align {${1|start,center,end|}} {${2:body}}",
             alignCompletion.insertionSnippet,
         )
 
         // One optional parameter.
         val csvCompletion = completions.first { it.label == CSV_FUNCTION }
         assertEquals(
-            $$"csv {${1:path}} ",
+            $$"csv {${1:path}}",
             csvCompletion.insertionSnippet,
         )
 
         // Only optional parameters + body.
         val columnCompletion = completions.first { it.label == COLUMN_FUNCTION }
         assertEquals(
-            $$"column ${1:}\n    ${2:body}",
+            $$"column body:{${1:body}}",
             columnCompletion.insertionSnippet,
         )
+    }
+
+    @Test
+    fun `block context snippets at start of line`() {
+        val completions = getCompletions(".", CursorPosition(0, 1))
+
+        assertEquals(
+            $$"align {${1|start,center,end|}}\n    ${2:body}",
+            completions.first { it.label == ALIGN_FUNCTION }.insertionSnippet,
+        )
+        assertEquals(
+            $$"csv {${1:path}}",
+            completions.first { it.label == CSV_FUNCTION }.insertionSnippet,
+        )
+        assertEquals(
+            $$"column${1:}\n    ${2:body}",
+            completions.first { it.label == COLUMN_FUNCTION }.insertionSnippet,
+        )
+    }
+
+    @Test
+    fun `renaming existing call with following arguments, brace, chain, or body inserts bare name`() {
+        val withNamedArg = getCompletions(".col alignment:{center}", CursorPosition(0, 4))
+        assertEquals(COLUMN_FUNCTION, withNamedArg.single().insertionSnippet)
+
+        val withBrace = getCompletions(".al{center}", CursorPosition(0, 3))
+        assertEquals(ALIGN_FUNCTION, withBrace.single().insertionSnippet)
+
+        val withChain = getCompletions(".cs::align", CursorPosition(0, 3))
+        assertEquals(CSV_FUNCTION, withChain.single().insertionSnippet)
+
+        val withBody = getCompletions(".col\n    Hello", CursorPosition(0, 4))
+        assertEquals(COLUMN_FUNCTION, withBody.single().insertionSnippet)
+
+        val midWordRename = getCompletions(".align {center}", CursorPosition(0, 3))
+        assertEquals(ALIGN_FUNCTION, midWordRename.single().insertionSnippet)
+
+        val proseAfterCursor = getCompletions("hello .ali world", CursorPosition(0, 10))
+        assertEquals(
+            $$"align {${1|start,center,end|}} {${2:body}}",
+            proseAfterCursor.single().insertionSnippet,
+        )
+    }
+
+    @Test
+    fun `chained call inherits inline context from chain root line`() {
+        val blockText = ".$CSV_FUNCTION {x}::ali"
+        val blockChain = getCompletions(blockText, CursorPosition(0, blockText.length))
+        assertEquals($$"align\n    ${1:body}", blockChain.single().insertionSnippet)
+
+        val inlineText = "hello .$CSV_FUNCTION {x}::ali"
+        val inlineChain = getCompletions(inlineText, CursorPosition(0, inlineText.length))
+        assertEquals($$"align {${1:body}}", inlineChain.single().insertionSnippet)
+
+        val editingChainWithArgs = getCompletions(".$CSV_FUNCTION {x}::col gap:{1px}", CursorPosition(0, 13))
+        assertEquals(COLUMN_FUNCTION, editingChainWithArgs.single().insertionSnippet)
+
+        val wrappedChainAtColZero = "{.$CSV_FUNCTION {x}::ali}"
+        val wrappedChain = getCompletions(wrappedChainAtColZero, CursorPosition(0, wrappedChainAtColZero.length - 1))
+        assertEquals($$"align {${1:body}}", wrappedChain.single().insertionSnippet)
     }
 
     @Test
@@ -125,6 +189,7 @@ class FunctionCompletionSupplierTest {
 
         assertEquals(1, completions.size)
         assertEquals(ALIGN_FUNCTION, completions.first().label)
+        assertEquals($$"align {${1|start,center,end|}} {${2:body}}", completions.first().insertionSnippet)
         assertEquals(LAYOUT_MODULE, completions.first().detail)
     }
 
@@ -171,7 +236,7 @@ class FunctionCompletionSupplierTest {
         val completion = completions.single()
         assertEquals(CSV_FUNCTION, completion.label)
         // The call is chained, so the first parameter (which should be the path) is skipped.
-        assertEquals(CSV_FUNCTION, completion.insertionSnippet!!.trim())
+        assertEquals(CSV_FUNCTION, completion.insertionSnippet)
     }
 
     @Test
@@ -284,6 +349,106 @@ class FunctionCompletionSupplierTest {
     }
 
     @Test
+    fun `no parameter completions on next line of prose after function call`() {
+        assertTrue(getCompletions(".$ALIGN_FUNCTION\n", CursorPosition(1, 0)).isEmpty())
+        assertTrue(getCompletions(".$ALIGN_FUNCTION\na", CursorPosition(1, 1)).isEmpty())
+        assertTrue(getCompletions(".$ALIGN_FUNCTION\n\na", CursorPosition(2, 1)).isEmpty())
+        assertTrue(getCompletions(".$ALIGN_FUNCTION {center}\nb", CursorPosition(1, 1)).isEmpty())
+        assertTrue(getCompletions(".$ALIGN_FUNCTION\n    Hello\na", CursorPosition(2, 1)).isEmpty())
+        assertTrue(getCompletions(".$ALIGN_FUNCTION\n    Hello\n\na", CursorPosition(3, 1)).isEmpty())
+    }
+
+    @Test
+    fun `parameter completions exclude already provided positional arguments`() {
+        assertEquals(
+            listOf(BODY_PARAMETER),
+            getCompletions(".$ALIGN_FUNCTION {center} ", CursorPosition(0, 16)).map { it.label },
+        )
+        assertEquals(
+            listOf(CAPTION_PARAMETER),
+            getCompletions(".$CSV_FUNCTION {data.csv} ", CursorPosition(0, 16)).map { it.label },
+        )
+        assertEquals(
+            listOf(GAP_PARAMETER, BODY_PARAMETER),
+            getCompletions(".$CSV_FUNCTION {x}::$COLUMN_FUNCTION {stretch} ", CursorPosition(0, 27)).map { it.label },
+        )
+    }
+
+    @Test
+    fun `parameter completions exclude body parameter when body argument is already present`() {
+        val columnText = ".$COLUMN_FUNCTION \n    Hello"
+        assertEquals(
+            listOf(ALIGNMENT_PARAMETER, CROSS_PARAMETER, GAP_PARAMETER),
+            getCompletions(columnText, CursorPosition(0, 8)).map { it.label },
+        )
+
+        val alignText = ".$ALIGN_FUNCTION \n    Hello"
+        assertEquals(
+            listOf(ALIGNMENT_PARAMETER),
+            getCompletions(alignText, CursorPosition(0, 7)).map { it.label },
+        )
+    }
+
+    @Test
+    fun `parameter completion snippets use choices and inline body syntax without trailing space`() {
+        val alignmentCompletion = getCompletions(".$COLUMN_FUNCTION al", CursorPosition(0, 10)).single()
+        assertEquals(ALIGNMENT_PARAMETER, alignmentCompletion.label)
+        assertEquals(
+            $$"alignment:{${1|start,center,end,spacebetween,spacearound,spaceevenly|}}",
+            alignmentCompletion.insertionSnippet,
+        )
+
+        val bodyText = ".$COLUMN_FUNCTION $ALIGNMENT_PARAMETER:{center} b"
+        val bodyCompletion = getCompletions(bodyText, CursorPosition(0, bodyText.length)).single()
+        assertEquals(BODY_PARAMETER, bodyCompletion.label)
+        assertEquals($$"body:{${1:}}", bodyCompletion.insertionSnippet)
+    }
+
+    @Test
+    fun `positional parameter value lookup skips reserved body parameter when body argument is present`() {
+        val linkLike =
+            DocumentedFunction(
+                data =
+                    DocsFunction(
+                        name = "link",
+                        parameters =
+                            listOf(
+                                DocsParameter(
+                                    name = "content",
+                                    description = "",
+                                    isOptional = false,
+                                    isLikelyNamed = false,
+                                    isLikelyBody = true,
+                                    allowedValues = null,
+                                ),
+                                DocsParameter(
+                                    name = "target",
+                                    description = "",
+                                    isOptional = false,
+                                    isLikelyNamed = false,
+                                    isLikelyBody = false,
+                                    allowedValues = listOf("self", "blank"),
+                                ),
+                            ),
+                        isLikelyChained = false,
+                    ),
+                moduleName = "Primitives",
+                documentationMarkdown = null,
+            )
+        val catalogue =
+            object : FunctionCatalogue {
+                override fun functionsAt(
+                    document: TextDocument,
+                    offset: Int,
+                ): Sequence<DocumentedFunction> = sequenceOf(linkLike)
+            }
+        val service = CompletionSubservice(CompletionSuppliersFactory.functions(catalogue))
+        val text = ".link {bl}\n    Quarkdown"
+        val completions = service.process(CursorPosition(0, 9), TextDocument(text)).map { it.label }
+        assertEquals(listOf("blank"), completions)
+    }
+
+    @Test
     fun `parameter completions in nested function call`() {
         val text = "hello .func {.$ALIGN_FUNCTION al}"
         val completions = getCompletions(text, CursorPosition(0, text.length - 1)).map { it.label }
@@ -348,6 +513,123 @@ class FunctionCompletionSupplierTest {
         val completions = getCompletions(text, CursorPosition(0, text.length - 1)).map { it.label }
 
         assertTrue(completions.isEmpty())
+    }
+
+    // Unclosed brace parameter values
+
+    @Test
+    fun `parameter value by position, unclosed empty brace`() {
+        val text = "hello .$ALIGN_FUNCTION {"
+        val completions = getCompletions(text, CursorPosition(0, text.length)).map { it.label }
+
+        assertEquals(listOf("start", "center", "end"), completions)
+    }
+
+    @Test
+    fun `parameter value by position, unclosed partial value`() {
+        val text = "hello .$ALIGN_FUNCTION {cen"
+        val completions = getCompletions(text, CursorPosition(0, text.length)).map { it.label }
+
+        assertEquals(listOf("center"), completions)
+    }
+
+    @Test
+    fun `parameter value by name, unclosed empty brace`() {
+        val text = "hello .$ALIGN_FUNCTION $ALIGNMENT_PARAMETER:{"
+        val completions = getCompletions(text, CursorPosition(0, text.length)).map { it.label }
+
+        assertEquals(listOf("start", "center", "end"), completions)
+    }
+
+    @Test
+    fun `parameter value by name, unclosed partial value`() {
+        val text = "hello .$ALIGN_FUNCTION $ALIGNMENT_PARAMETER:{cen"
+        val completions = getCompletions(text, CursorPosition(0, text.length)).map { it.label }
+
+        assertEquals(listOf("center"), completions)
+    }
+
+    @Test
+    fun `parameter value after earlier positional arg, unclosed`() {
+        val text = ".$COLUMN_FUNCTION {center} {str"
+        val completions = getCompletions(text, CursorPosition(0, text.length)).map { it.label }
+
+        assertEquals(listOf("stretch"), completions)
+    }
+
+    @Test
+    fun `parameter value after earlier named arg, unclosed named`() {
+        val text = ".$COLUMN_FUNCTION $ALIGNMENT_PARAMETER:{center} $CROSS_PARAMETER:{str"
+        val completions = getCompletions(text, CursorPosition(0, text.length)).map { it.label }
+
+        assertEquals(listOf("stretch"), completions)
+    }
+
+    @Test
+    fun `parameter value positional after named, unclosed returns empty`() {
+        val text = ".$COLUMN_FUNCTION $ALIGNMENT_PARAMETER:{center} {str"
+        val completions = getCompletions(text, CursorPosition(0, text.length))
+
+        assertTrue(completions.isEmpty())
+    }
+
+    @Test
+    fun `parameter value in chained call, unclosed`() {
+        val text = ".$CSV_FUNCTION {x}::$COLUMN_FUNCTION {str"
+        val completions = getCompletions(text, CursorPosition(0, text.length)).map { it.label }
+
+        assertEquals(listOf("stretch"), completions)
+    }
+
+    @Test
+    fun `parameter value on line continuation, unclosed`() {
+        val text = ".$COLUMN_FUNCTION \\\n    $ALIGNMENT_PARAMETER:{cen"
+        val completions = getCompletions(text, CursorPosition(1, text.lines()[1].length)).map { it.label }
+
+        assertEquals(listOf("center"), completions)
+    }
+
+    @Test
+    fun `no parameter value completion for unclosed brace on next line without continuation`() {
+        val text = ".$ALIGN_FUNCTION\n{cen"
+        assertTrue(getCompletions(text, CursorPosition(1, text.lines()[1].length)).isEmpty())
+
+        val afterBody = ".$ALIGN_FUNCTION\n    Hello\n{cen"
+        assertTrue(getCompletions(afterBody, CursorPosition(2, afterBody.lines()[2].length)).isEmpty())
+
+        val afterBodyAndBlank = ".$ALIGN_FUNCTION\n    Hello\n\n{cen"
+        assertTrue(getCompletions(afterBodyAndBlank, CursorPosition(3, afterBodyAndBlank.lines()[3].length)).isEmpty())
+    }
+
+    @Test
+    fun `nested unclosed call inside outer closed call body uses inner call`() {
+        val text = ".$COLUMN_FUNCTION\n    .$ALIGN_FUNCTION {cen"
+        val completions = getCompletions(text, CursorPosition(1, text.lines()[1].length)).map { it.label }
+
+        assertEquals(listOf("center"), completions)
+    }
+
+    @Test
+    fun `nested unclosed call inside outer closed call uses inner call`() {
+        val text = ".$COLUMN_FUNCTION {.$ALIGN_FUNCTION {cen}"
+        val completions = getCompletions(text, CursorPosition(0, text.length - 1)).map { it.label }
+
+        assertEquals(listOf("center"), completions)
+    }
+
+    @Test
+    fun `nested unclosed empty brace inside outer call`() {
+        val closedInner = ".$COLUMN_FUNCTION {.$ALIGN_FUNCTION {}}"
+        assertEquals(
+            listOf("start", "center", "end"),
+            getCompletions(closedInner, CursorPosition(0, closedInner.length - 2)).map { it.label },
+        )
+
+        val unclosedInner = ".$COLUMN_FUNCTION {.$ALIGN_FUNCTION {"
+        assertEquals(
+            listOf("start", "center", "end"),
+            getCompletions(unclosedInner, CursorPosition(0, unclosedInner.length)).map { it.label },
+        )
     }
 
     // Chained calls
@@ -436,6 +718,7 @@ class FunctionCompletionSupplierTest {
 
         assertEquals(1, completions.size)
         assertEquals(ALIGN_FUNCTION, completions.first().label)
+        assertEquals($$"align {${1|start,center,end|}} {${2:body}}", completions.first().insertionSnippet)
     }
 
     @Test
@@ -446,6 +729,7 @@ class FunctionCompletionSupplierTest {
 
         assertEquals(1, completions.size)
         assertEquals(ALIGN_FUNCTION, completions.first().label)
+        assertEquals($$"align {${1|start,center,end|}} {${2:body}}", completions.first().insertionSnippet)
     }
 
     @Test

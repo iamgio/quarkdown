@@ -45,7 +45,7 @@ fun Completion.toLsp4j(): CompletionItem =
         it.detail = detail
         it.documentation = documentationMarkdown?.let { markdown -> Either.forRight(markdown.toMarkdownMarkup()) }
         it.kind = kind.toLsp4j()
-        it.insertTextFormat = InsertTextFormat.Snippet
+        it.insertTextFormat = if (insertionSnippet != null) InsertTextFormat.Snippet else InsertTextFormat.PlainText
         it.insertText = insertionSnippet
     }
 
