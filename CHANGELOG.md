@@ -61,6 +61,14 @@ Error boxes and stderr now show the stacktrace of the failing function call and 
 
 ### Changed
 
+#### Language server: smoother completions
+
+The language server's completion engine now provides more accurate and context-aware suggestions, including:
+- Context-aware snippets: completions adapt to inline vs. block context, avoid inserting trailing spaces, keep inline parameters before body blocks (e.g. `.heading`, `.link`), and insert only the function name when renaming an existing call.
+- Native choice pickers: parameters with fixed allowed values now use snippet choice dropdowns instead of literal `a|b|c` placeholders.
+- Smarter parameter suggestions: typing a space now automatically triggers parameter completions, and suggestions no longer leak onto subsequent lines of prose.
+- Unclosed-brace value completions: allowed values are now suggested immediately after typing `{`, even before a closing `}` is present.
+
 #### Slimmer math font
 
 Math formulas now use a slimmer font weight that mirrors LaTeX's rendering.

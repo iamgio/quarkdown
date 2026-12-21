@@ -4,6 +4,7 @@ import com.quarkdown.lsp.TextDocument
 import com.quarkdown.lsp.cache.DocumentedFunction
 import com.quarkdown.lsp.catalogue.FunctionCatalogue
 import com.quarkdown.lsp.completion.function.AbstractFunctionCompletionSupplier
+import com.quarkdown.lsp.completion.function.CallInsertionContext
 import com.quarkdown.lsp.completion.toCompletionItem
 import com.quarkdown.lsp.model.Completion
 import com.quarkdown.lsp.pattern.QuarkdownPatterns
@@ -60,9 +61,24 @@ class ChainedFunctionNameCompletionSupplier(
                 ?.lexeme
                 ?: ""
 
+        val beginOffset =
+            call.tokens
+                .firstOrNull { it.type == FunctionCallToken.Type.BEGIN }
+                ?.range
+                ?.first
+                ?: call.range.first
+
+        val context =
+            CallInsertionContext.forPosition(
+                text = document.text,
+                callStartOffset = beginOffset,
+                cursorOffset = originalCursorIndex,
+                chained = true,
+            )
+
         return catalogue
             .search(document, originalCursorIndex, snippet)
-            .map { it.toCompletionItem(chained = true) }
+            .map { it.toCompletionItem(context) }
             .toList()
     }
 

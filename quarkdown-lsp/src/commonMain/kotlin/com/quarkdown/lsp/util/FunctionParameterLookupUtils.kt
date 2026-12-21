@@ -94,6 +94,53 @@ private fun getParameterByName(
     }
 
 /**
+ * Returns the parameter reserved for this call's indented body argument, if a body argument is present.
+ * Mirrors `RegularArgumentsBinder.match`: an explicit `@Body` parameter is reserved first,
+ * falling back to the last available parameter.
+ */
+private fun ChainedFunctionCall.reservedBodyParameter(available: List<DocsParameter>): DocsParameter? =
+    if (call.bodyArgument != null) {
+        available.firstOrNull { it.isLikelyBody } ?: available.lastOrNull()
+    } else {
+        null
+    }
+
+/**
+ * Parameters available for binding inline arguments of this call, excluding parameters
+ * already filled by the chain and the parameter reserved for an indented body argument (if present).
+ */
+fun ChainedFunctionCall.bindableParameters(parameters: List<DocsParameter>): List<DocsParameter> {
+    val available = parameters.drop(implicitParameterCount)
+    val bodyParam = reservedBodyParameter(available) ?: return available
+    return available.filter { it !== bodyParam }
+}
+
+/**
+ * Parameters already bound by this call's explicit arguments (named, positional, and indented body).
+ */
+fun ChainedFunctionCall.boundParameters(parameters: List<DocsParameter>): Set<DocsParameter> {
+    val available = parameters.drop(implicitParameterCount)
+    val bodyParam = reservedBodyParameter(available)
+    val bindable = if (bodyParam != null) available.filter { it !== bodyParam } else available
+    val byName = available.associateBy { it.name }
+
+    val bound = mutableSetOf<DocsParameter>()
+    bodyParam?.let(bound::add)
+
+    var seenNamed = false
+    for ((index, arg) in call.arguments.withIndex()) {
+        if (arg.name != null) {
+            seenNamed = true
+            byName[arg.name]?.let(bound::add)
+        } else if (!seenNamed) {
+            bindable.getOrNull(index)?.let(bound::add)
+        }
+    }
+
+    return bound
+}
+
+/**
  * Finds a parameter by the position of its corresponding argument in the function call.
  * Note that all arguments before the target argument must be positional as well.
  * If a named argument appears before the target argument, `null` is returned.
@@ -107,11 +154,12 @@ private fun getParameterByPosition(
     argument: WalkedFunctionArgument,
     parameters: List<DocsParameter>,
 ): DocsParameter? {
+    val bindable = chained.bindableParameters(parameters)
     for ((index, arg) in chained.call.arguments.withIndex()) {
         // A positional argument must appear before any named one.
         if (arg.name != null) return null
         // Match by position.
-        if (arg == argument) return parameters.getOrNull(index + chained.implicitParameterCount)
+        if (arg == argument) return bindable.getOrNull(index)
     }
     return null
 }

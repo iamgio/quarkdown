@@ -122,6 +122,7 @@ class QuarkdownLanguageServer(
                 BEGIN,
                 CHAIN_SEPARATOR.last().toString(),
                 ARGUMENT_BEGIN,
+                " ",
             )
         }
 
