@@ -77,7 +77,12 @@ private fun FunctionScope.Declared.toDocumentedFunction(analysis: DocumentAnalys
 
     return DocumentedFunction(
         data = DocsFunction(function.name, parameters, isLikelyChained = false),
-        moduleName = (declaredAt?.source as? Source.File)?.let { analysis.displayOriginOf(it) },
+        moduleName =
+            if (isParameter) {
+                null
+            } else {
+                (declaredAt?.source as? Source.File)?.let { analysis.displayOriginOf(it) }
+            },
         documentationMarkdown = "```\n$signature\n```",
     )
 }

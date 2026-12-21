@@ -527,10 +527,15 @@ object ValueFactory {
         // The `@lambda` prefix is no longer required, but is tolerated for backward compatibility.
         val input = raw.asSourceInput()
         val effective = input.removePrefix(EXPRESSION_FORCE_LAMBDA_PREFIX) ?: input
-        val (parameters, body) = LambdaParser.parse(effective)
+        val (parameters, body, parameterLocations) =
+            LambdaParser.parse(effective, expandedFrom = context.attributes.sourceLocations.currentExpansion)
 
         return LambdaValue(
-            Lambda(context, explicitParameters = parameters, source = LambdaSource(effective, body)) { _, newContext ->
+            Lambda(
+                context,
+                explicitParameters = parameters,
+                source = LambdaSource(effective, body, parameterLocations),
+            ) { _, newContext ->
                 // The body (as a raw code snippet) is evaluated in the context of the lambda
                 // which is a fork of the original one.
                 // Parameters-arguments count match is checked later.

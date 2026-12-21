@@ -14,15 +14,21 @@ class FunctionScope(
     private class Entry(
         val library: Library,
         val declaredAt: SourceLocation?,
+        val memberLocations: Map<String, SourceLocation> = emptyMap(),
+        val parameterNames: Set<String> = emptySet(),
     )
 
     /**
      * A callable function paired with the location where it was declared,
-     * or `null` if visible throughout the entire scope (e.g. native libraries or lambda parameters).
+     * or `null` if visible throughout the entire scope (e.g. native libraries or implicit lambda parameters).
+     * @param function the callable function
+     * @param declaredAt source location where [function] was declared, if known
+     * @param isParameter whether [function] represents a lambda parameter rather than a standalone declaration
      */
     data class Declared(
         val function: Function<*>,
         val declaredAt: SourceLocation?,
+        val isParameter: Boolean = false,
     )
 
     private val entries = mutableListOf<Entry>()
@@ -42,10 +48,16 @@ class FunctionScope(
      * Loads [library] into this scope at [declaredAt].
      * If a library with the same name was previously removed from this scope (e.g. variable reassignment),
      * its earliest declaration location is preserved.
+     * @param library library to load
+     * @param declaredAt default declaration location for all functions in [library]
+     * @param memberLocations per-function declaration locations overriding [declaredAt], keyed by function name
+     * @param parameterNames names of functions in [library] that represent lambda parameters
      */
     fun add(
         library: Library,
         declaredAt: SourceLocation? = null,
+        memberLocations: Map<String, SourceLocation> = emptyMap(),
+        parameterNames: Set<String> = emptySet(),
     ) {
         val declaration =
             if (declaredAt != null) {
@@ -54,14 +66,14 @@ class FunctionScope(
                 removedDeclarations.remove(library.name)
                 null
             }
-        entries += Entry(library, declaration)
+        entries += Entry(library, declaration, memberLocations, parameterNames)
     }
 
     /**
      * Copies the libraries loaded directly in [other] (not its parent chain) into this scope.
      */
     fun include(other: FunctionScope) {
-        other.entries.forEach { add(it.library, it.declaredAt) }
+        other.entries.forEach { add(it.library, it.declaredAt, it.memberLocations, it.parameterNames) }
     }
 
     /**
@@ -90,7 +102,13 @@ class FunctionScope(
             librariesByPriority().flatMap { entry ->
                 entry.library.functions
                     .asSequence()
-                    .map { Declared(it, entry.declaredAt) }
+                    .map { function ->
+                        Declared(
+                            function = function,
+                            declaredAt = entry.memberLocations[function.name] ?: entry.declaredAt,
+                            isParameter = function.name in entry.parameterNames,
+                        )
+                    }
             }
 
     private fun librariesByPriority(): Sequence<Entry> =
