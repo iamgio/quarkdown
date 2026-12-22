@@ -24,6 +24,10 @@ kotlin {
     }
 }
 
+sass {
+    version = "1.74.1"
+}
+
 tasks.compileSass {
     sourceDir = projectDir.resolve("src/main/scss")
     outputDir =

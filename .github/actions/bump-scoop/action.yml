@@ -32,26 +32,34 @@ runs:
         token: ${{ inputs.committer_token }}
         path: build/scoop-bucket
 
-    - name: Update manifest version and URL
+    - name: Update manifest version and URLs
       working-directory: build/scoop-bucket
       run: |
         jq --arg ver "$VERSION" \
-           '.version = $ver |
-            .url = "https://github.com/iamgio/quarkdown/releases/download/v" + $ver + "/quarkdown-windows-x64.zip"'  \
+           '("https://github.com/iamgio/quarkdown/releases/download/v" + $ver) as $base |
+            .version = $ver |
+            del(.url, .hash) |
+            .architecture."64bit".url = $base + "/quarkdown-windows-x64.zip" |
+            .architecture.arm64.url = $base + "/quarkdown-windows-aarch64.zip"' \
            bucket/quarkdown.json > bucket/tmp.json
         mv bucket/tmp.json bucket/quarkdown.json
       shell: bash
 
-    - name: Download release zip for checksum
+    - name: Download release zips for checksum
       run: |
-        curl -fL --retry 3 -o "$RUNNER_TEMP/quarkdown-windows-x64.zip" "https://github.com/iamgio/quarkdown/releases/download/v$VERSION/quarkdown-windows-x64.zip"
+        BASE_URL="https://github.com/iamgio/quarkdown/releases/download/v$VERSION"
+        curl -fL --retry 3 -o "$RUNNER_TEMP/quarkdown-windows-x64.zip"     "$BASE_URL/quarkdown-windows-x64.zip"
+        curl -fL --retry 3 -o "$RUNNER_TEMP/quarkdown-windows-aarch64.zip" "$BASE_URL/quarkdown-windows-aarch64.zip"
       shell: bash
 
-    - name: Calculate SHA256 checksum and update manifest
+    - name: Calculate SHA256 checksums and update manifest
       working-directory: build/scoop-bucket
       run: |
-        SHASUM=$(shasum -a 256 "$RUNNER_TEMP/quarkdown-windows-x64.zip" | cut -d " " -f 1)
-        jq --arg shasum "$SHASUM" '.hash = $shasum' bucket/quarkdown.json > bucket/tmp.json
+        SHA_X64=$(shasum -a 256 "$RUNNER_TEMP/quarkdown-windows-x64.zip" | cut -d " " -f 1)
+        SHA_AARCH64=$(shasum -a 256 "$RUNNER_TEMP/quarkdown-windows-aarch64.zip" | cut -d " " -f 1)
+        jq --arg x64 "$SHA_X64" --arg aarch64 "$SHA_AARCH64" \
+           '.architecture."64bit".hash = $x64 | .architecture.arm64.hash = $aarch64' \
+           bucket/quarkdown.json > bucket/tmp.json
         mv bucket/tmp.json bucket/quarkdown.json
       shell: bash
 
