@@ -6,8 +6,11 @@ import com.quarkdown.core.ast.InlineMarkdownContent
 import com.quarkdown.core.ast.base.block.BlankNode
 import com.quarkdown.core.ast.base.inline.Text
 import com.quarkdown.core.context.Context
+import com.quarkdown.core.context.FunctionScope
 import com.quarkdown.core.context.MutableContext
-import com.quarkdown.core.context.ScopeContext
+import com.quarkdown.core.function.FunctionParameter
+import com.quarkdown.core.function.ParameterType
+import com.quarkdown.core.function.SimpleFunction
 import com.quarkdown.core.function.library.Library
 import com.quarkdown.core.function.reflect.annotation.Body
 import com.quarkdown.core.function.reflect.annotation.Injected
@@ -23,7 +26,6 @@ import com.quarkdown.core.function.value.OutputValue
 import com.quarkdown.core.function.value.Value
 import com.quarkdown.core.function.value.VoidValue
 import com.quarkdown.core.function.value.data.Lambda
-import com.quarkdown.core.function.value.data.LambdaParameter
 import com.quarkdown.core.function.value.data.Range
 import com.quarkdown.core.function.value.factory.ValueFactory
 import com.quarkdown.core.function.value.output.node.InlineNodeOutputValueVisitor
@@ -499,59 +501,42 @@ fun variable(
     value: DynamicValue,
 ): VoidValue {
     val libraryName = CUSTOM_FUNCTION_LIBRARY_NAME_PREFIX + name
+    val targetScope = context.functionScope.findOwner { it.name == libraryName } ?: context.functionScope
+    assignVariable(context, targetScope, name, libraryName, value)
+    return VoidValue
+}
 
-    fun containsVariable(libraries: Iterable<Library>) = libraries.any { it.name == libraryName }
-
-    fun removeVariable(context: MutableContext) {
-        context.functionScope.remove { it.name == libraryName }
-    }
-
-    // Attempt to find an existing owner context that already contains the variable,
-    // in case `context` is nested and the owner is up the hierarchy.
-    // If null, either the variable is new or the owner is the root context (because `context` would not be a ScopeContext).
-    // The predicate is non-destructive: it only checks for existence without removing,
-    // as removal side effects during scanning would corrupt contexts that propagated
-    // libraries from a calling scope (e.g. via Lambda.invokeDynamic's callingContext).
-    val potentialOwnerContext: MutableContext? =
-        // Scan contexts upwards until the root.
-        // The last one to contain a matching variable name is the owner of the variable.
-        (context as? ScopeContext)?.lastParentOrNull {
-            it is MutableContext && containsVariable(it.libraries)
-        } as? MutableContext
-
-    // If an owner has been found, that context is the target context. Otherwise, it is the current one.
-    val targetContext: MutableContext = potentialOwnerContext ?: context
-
-    // Remove the old variable from the target context, if present, to avoid duplicates and ensure the new value is used.
-    removeVariable(targetContext)
-
-    // Also remove from the current context if it holds a separate copy
-    // (e.g. propagated from a calling scope).
-    if (targetContext !== context) {
-        removeVariable(context)
-    }
-
-    // In case the value contains function calls, it is evaluated to a value.
-    val evaluated: OutputValue<*> = ValueFactory.eval(value, targetContext)
-
-    // A variable can be seen as two functions:
-    // - A parameter-less getter that returns the value
-    // - A one-parameter setter that assigns a new value
-    // These two functions are merged into a single one that works via an optional argument, acting both as getter and setter.
-    return function(
-        targetContext,
-        name,
-        Lambda(context, explicitParameters = listOf(LambdaParameter("value", isOptional = true))) { args, _ ->
-            if (args.isEmpty() || args.first() is NoneValue) {
-                // Getter
+/**
+ * Replaces the getter/setter function backing variable [name] inside [targetScope].
+ * A variable is exposed as a single function with one optional `value` parameter:
+ * calling it without arguments returns the stored value; calling it with an argument reassigns it.
+ */
+private fun assignVariable(
+    context: MutableContext,
+    targetScope: FunctionScope,
+    name: String,
+    libraryName: String,
+    value: DynamicValue,
+) {
+    targetScope.remove { it.name == libraryName }
+    val evaluated: OutputValue<*> = ValueFactory.eval(value, context)
+    val function =
+        SimpleFunction(
+            name,
+            parameters = listOf(FunctionParameter("value", ParameterType.Dynamic, index = 0, isOptional = true)),
+        ) { bindings, call ->
+            val arg = bindings.values.firstOrNull()?.value
+            if (arg == null || arg is NoneValue) {
                 evaluated
             } else {
-                // Setter
-                val newValue =
-                    args.first().let { it as? DynamicValue ?: DynamicValue(it) } // Wrapping the value if needed.
-                variable(targetContext, name, newValue)
+                val newValue = arg as? DynamicValue ?: DynamicValue(arg)
+                assignVariable(call.context as? MutableContext ?: context, targetScope, name, libraryName, newValue)
+                VoidValue
             }
-        },
+        }
+    targetScope.add(
+        Library(libraryName, setOf(function)),
+        declaredAt = context.attributes.sourceLocations.currentExpansion,
     )
 }
 
