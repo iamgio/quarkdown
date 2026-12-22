@@ -18,7 +18,7 @@ function expectedAlignment(docType: string): Alignment {
 async function assertAlignment(page: import("@playwright/test").Page, alignment: Alignment) {
     const heading = page.locator("h1").first();
     const paragraph = page.locator("p").first();
-    const listItem = page.locator("li").first();
+    const listItem = page.locator("li:not(nav li)").first();
     const inlineMath = page.locator("p > formula").first();
     const blockMath = page.locator("formula[data-block]").first();
 

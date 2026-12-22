@@ -27,6 +27,7 @@
 
   --qd-docs-header-background-color: #2E3136;
   --qd-docs-separator-border-color: #393c40;
+  --qd-docs-search-border-color: #4a4e56;
   --qd-docs-search-focused-border: var(--qd-link-color);
 }
 
@@ -62,10 +63,6 @@
 
   .mermaid .plot .line-plot-3 path {
     stroke: salmon;
-  }
-
-  #search-results {
-    border: 1px solid var(--qd-docs-search-border-color);
   }
 
   .search-result-title {

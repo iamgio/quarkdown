@@ -210,12 +210,14 @@
   --qd-slides-horizontal-inset: 2rem;
 
   // Docs
-  --qd-docs-header-height: 60px;
-  --qd-docs-header-vertical-padding: 12px;
-  --qd-docs-header-background-color: var(--qd-primary-color);
-  --qd-docs-separator-border-color: var(--qd-docs-header-background-color);
-  --qd-docs-search-border-color: var(--qd-docs-separator-border-color);
-  --qd-docs-search-focused-border: var(--qd-primary-color);
+  --qd-docs-header-height: 56px;
+  --qd-docs-header-vertical-padding: 0px;
+  --qd-docs-header-background-color: color-mix(in srgb, var(--qd-background-color) 92%, var(--qd-main-color));
+  --qd-docs-sidebar-width: clamp(240px, 19vw, 280px);
+  --qd-docs-toc-width: clamp(200px, 16vw, 248px);
+  --qd-docs-separator-border-color: color-mix(in srgb, var(--qd-main-color) 12%, var(--qd-background-color));
+  --qd-docs-search-border-color: color-mix(in srgb, var(--qd-main-color) 18%, var(--qd-background-color));
+  --qd-docs-search-focused-border: var(--qd-link-color);
 
   // Do not modify the following properties directly.
 

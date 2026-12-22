@@ -1,21 +1,59 @@
+@use "util/docs" as docs;
 @use "util/media-queries" as media-queries;
 @use "util/heading-selectors" as *;
 @use "../layout/util/progressive-heading-sizes" as *;
 @use "../layout/util/progressive-heading-margins" as *;
 
 .quarkdown-docs {
-  --qd-nested-navigation-padding-left: 1.2em;
+  --qd-nested-navigation-padding-left: 0.35rem;
 
-  > header {
-    background-color: var(--qd-docs-header-background-color);
+  // Shared focus ring for interactive docs chrome (exclude borderless search dialog input)
+  :is(header, aside, #sibling-pages-button-area, .mobile-toc, .search-dialog) :is(a, button, summary):focus-visible {
+    outline: 2px solid var(--qd-link-color);
+    outline-offset: 2px;
+  }
 
-    > main {
-      display: grid;
+  // Reusable icon button (mobile nav toggle, search clear)
+  .docs-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--qd-main-color);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      background-color: docs.alpha(var(--qd-main-color), 8%);
     }
+
+    &[hidden] {
+      display: none;
+    }
+
+    .bi {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+  }
+
+  // Top navigation bar
+  > header {
+    background-color: docs.alpha(var(--qd-docs-header-background-color), 74%);
+    @include docs.backdrop-blur(blur(16px) saturate(190%) brightness(1.04));
+    border-bottom: 1px solid docs.alpha(var(--qd-docs-separator-border-color), 60%);
+    box-shadow: 0 6px 20px -14px rgba(0, 0, 0, 0.12);
 
     a {
       color: var(--qd-main-color);
-      transition: color 0.2s;
+      text-decoration: none;
+      transition: color 0.15s ease;
 
       &:hover {
         color: var(--qd-link-color);
@@ -23,57 +61,208 @@
     }
 
     img {
-      max-height: calc(var(--qd-docs-header-height) - 16px);
+      max-height: calc(var(--qd-docs-header-height) - 22px);
+      display: block;
     }
 
     .icon-image {
-      font-size: 1.8em;
+      font-size: 1.45em;
+    }
+
+    #docs-nav-toggle {
+      display: none;
+      border-color: var(--qd-docs-separator-border-color);
+
+      @include media-queries.sm-down($print: false) {
+        display: inline-flex;
+
+        &[hidden] {
+          display: none;
+        }
+      }
     }
   }
 
+  // Main 3-column body area
   > .content-wrapper {
-    > main > footer {
-      margin-top: 32px;
+    > aside {
+      @include docs.thin-scrollbar;
+
+      &:first-child {
+        border-right: 1px solid var(--qd-docs-separator-border-color);
+
+        @include media-queries.sm-down($print: false) {
+          background-color: var(--qd-background-color);
+          transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s;
+          box-shadow: 12px 0 32px rgba(0, 0, 0, 0.22);
+        }
+      }
+    }
+
+    > main {
+      a:not(.heading-anchor):not(#sibling-pages-button-area a) {
+        text-underline-offset: 0.18em;
+        text-decoration-thickness: from-font;
+      }
+
+      // First heading sits cleanly at top of reading pane
+      > :first-child:not(.mobile-toc),
+      > .mobile-toc + * {
+        margin-top: 0;
+      }
+
+      // Hover heading anchor links (#)
+      #{$headings} {
+        .heading-anchor {
+          display: inline-flex;
+          align-items: center;
+          margin-left: 0.35em;
+          color: inherit;
+          opacity: 0;
+          text-decoration: none;
+          vertical-align: middle;
+          font-size: 0.78em;
+          border-radius: 4px;
+          padding: 0.1em;
+          transition: opacity 0.15s ease;
+        }
+
+        &:hover > .heading-anchor,
+        .heading-anchor:is(:hover, :focus-visible, .copied) {
+          opacity: 1;
+          text-decoration: none;
+        }
+      }
+
+      > footer {
+        margin-top: 48px;
+        padding-top: 20px;
+        border-top: 1px solid var(--qd-docs-separator-border-color);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: space-between;
+        font-size: 0.875rem;
+        color: docs.muted(72%);
+
+        &:not(:has(.page-margin-content)) {
+          display: none;
+        }
+      }
+    }
+  }
+
+  // Mobile nav drawer backdrop
+  .docs-nav-backdrop {
+    position: fixed;
+    inset: var(--header-height) 0 0 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    @include docs.backdrop-blur(blur(2px));
+    z-index: 25;
+  }
+
+  // Collapsible "On this page" bar for tablet & mobile (<= 1200px)
+  .mobile-toc {
+    display: none;
+
+    @include media-queries.md-down($print: false) {
+      display: block;
+      position: sticky;
+      top: var(--header-height);
+      z-index: 10;
+      margin: 0 calc(var(--content-padding-x) * -1) 24px;
+      background-color: docs.alpha(var(--qd-background-color), 90%);
+      @include docs.backdrop-blur(blur(10px));
+      border-bottom: 1px solid var(--qd-docs-separator-border-color);
+    }
+
+    &[open] .mobile-toc-chevron {
+      transform: rotate(180deg);
+    }
+
+    .mobile-toc-summary {
+      list-style: none;
       display: flex;
-      flex-direction: row;
-      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px var(--content-padding-x);
+      cursor: pointer;
+      font-size: 0.85rem;
+      user-select: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      .mobile-toc-title {
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+
+      .mobile-toc-current {
+        @include docs.truncate;
+        color: docs.muted(65%);
+        flex: 1;
+        min-width: 0;
+
+        &:not(:empty)::before {
+          content: "·";
+          margin-right: 8px;
+          opacity: 0.55;
+        }
+      }
+
+      .mobile-toc-chevron {
+        margin-left: auto;
+        font-size: 0.8rem;
+        opacity: 0.65;
+        transition: transform 0.18s ease;
+      }
     }
 
-    > aside:first-child {
-      border-right: 1px solid var(--qd-docs-separator-border-color);
-    }
+    .mobile-toc-nav {
+      max-height: 50vh;
+      overflow-y: auto;
+      padding: 4px var(--content-padding-x) 14px;
+      border-top: 1px solid docs.alpha(var(--qd-docs-separator-border-color), 70%);
+      font-size: 0.875rem;
 
-    > aside:last-child {
-      border-left: 1px solid var(--qd-docs-separator-border-color);
-    }
+      ul, ol {
+        @include docs.reset-list;
 
-    &::after {
-      content: "";
-      transition: background-color 0.3s, backdrop-filter 0.3s;
+        ul, ol {
+          padding-left: 1rem;
+          border-left: 1px solid var(--qd-docs-separator-border-color);
+          margin-left: 4px;
+        }
+      }
+
+      li {
+        margin: 2px 0;
+      }
+
+      a {
+        display: block;
+        padding: 4px 6px;
+        border-radius: 4px;
+        text-decoration: none;
+        color: var(--qd-main-color);
+        opacity: 0.85;
+        transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+
+        &:hover {
+          opacity: 1;
+          color: var(--qd-link-color);
+          background-color: docs.alpha(var(--qd-main-color), 5%);
+        }
+      }
     }
   }
 
-  &:has(#search-results:not(:empty):not([hidden])) {
-    > .content-wrapper::after {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(1px);
-      pointer-events: none;
-      z-index: 1;
-    }
-  }
-
+  // Sidebar navigation (left page list & right table of contents)
   aside {
     a {
       text-decoration: none;
-
-      &[aria-current] {
-        font-weight: bold;
-      }
     }
 
     figure, img,
@@ -81,15 +270,178 @@
       margin: 0 !important;
     }
 
-    // De-emphasize non-active/non-current links in aside navigation (page list and ToC).
-    nav[data-role="page-list"]:has(a[aria-current]) a:not([aria-current]):not(:hover),
-    nav[data-role="table-of-contents"] li:not(.active) > a:not(:hover) {
+    // Shared typography for sidebar headings (left section headings & right ToC title)
+    nav[data-role="page-list"] .nav-section-heading,
+    #table-of-contents {
+      border: none;
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.35;
       color: var(--qd-main-color);
-      opacity: 0.8;
     }
 
-    nav[data-role="table-of-contents"] a {
-      transition: color 0.2s, opacity 0.2s;
+    // Left sidebar: page list with collapsible section headings and full-row pills
+    nav[data-role="page-list"] {
+      font-size: 0.875rem;
+      line-height: 1.4;
+
+      ul, ol {
+        @include docs.reset-list;
+
+        ul, ol {
+          margin: 0 0 0 0.65rem;
+          padding-left: var(--qd-nested-navigation-padding-left);
+          border-left: 1px solid var(--qd-docs-separator-border-color);
+          border-radius: 0;
+        }
+      }
+
+      li {
+        margin: 0;
+      }
+
+      a {
+        display: flex;
+        align-items: center;
+        padding: 0.35rem 0.65rem;
+        border-radius: 6px;
+        color: var(--qd-main-color);
+        transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+
+        &:hover {
+          background-color: docs.alpha(var(--qd-main-color), 6%);
+          color: var(--qd-main-color);
+          text-decoration: none;
+          opacity: 1;
+        }
+
+        &[aria-current]:not([href*="#"]) {
+          font-weight: 700;
+          color: var(--qd-link-color);
+          background-color: docs.alpha(var(--qd-link-color), 10%);
+        }
+
+        &[aria-current][href*="#"] {
+          font-weight: 500;
+          color: var(--qd-main-color);
+        }
+      }
+
+      // De-emphasize non-current links slightly so active page pops cleanly
+      &:has(a[aria-current]) a:not([aria-current]):not(:hover),
+      &:has(a[aria-current]) a[aria-current][href*="#"]:not(:hover) {
+        color: var(--qd-main-color);
+        opacity: 0.78;
+      }
+
+      // Section headings (e.g. `###! Getting started` in `_nav.qd`)
+      .nav-section-heading {
+        margin: 0 0 0.3rem;
+        padding: 0;
+
+        &:not(:first-child) {
+          margin-top: 1.15rem;
+          padding-top: 0.85rem;
+          border-top: 1px solid docs.alpha(var(--qd-docs-separator-border-color), 80%);
+        }
+
+        .nav-section-toggle {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          width: 100%;
+          padding: 0.35rem 0.65rem;
+          border: none;
+          border-radius: 6px;
+          background: transparent;
+          color: inherit;
+          font: inherit;
+          text-align: start;
+          cursor: pointer;
+          transition: background-color 0.15s ease;
+
+          &:hover {
+            background-color: docs.alpha(var(--qd-main-color), 6%);
+          }
+        }
+
+        .nav-section-chevron {
+          font-size: 0.82rem;
+          color: inherit;
+          -webkit-text-stroke: 0.55px currentColor;
+          transform: rotate(90deg);
+          transition: transform 0.18s ease;
+        }
+
+        &.is-collapsed .nav-section-chevron {
+          transform: rotate(0deg);
+        }
+      }
+    }
+
+    // Right sidebar: "On this page" ToC with continuous rail and active indicator
+    #table-of-contents {
+      margin: 0 0 0.75rem;
+      padding: 0;
+    }
+
+    nav[data-role="table-of-contents"] {
+      font-size: 0.825rem;
+      line-height: 1.45;
+
+      > ul,
+      > ol {
+        border-left: 1px solid var(--qd-docs-separator-border-color);
+      }
+
+      // Indent nested items via link padding so the active indicator always rides the outer rail.
+      ul, ol {
+        @include docs.reset-list;
+        --toc-depth: 0;
+
+        ul, ol {
+          border-left: none;
+          --toc-depth: 1;
+
+          ul, ol {
+            --toc-depth: 2;
+
+            ul, ol {
+              --toc-depth: 3;
+            }
+          }
+        }
+      }
+
+      li {
+        margin: 0;
+
+        > a {
+          display: block;
+          padding: 0.3rem 0.5rem 0.3rem calc(12px + var(--toc-depth, 0) * 0.75rem);
+          margin-left: -1px;
+          border-left: 2px solid transparent;
+          color: var(--qd-main-color);
+          transition: color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+
+          &:hover {
+            color: var(--qd-link-color);
+            opacity: 1;
+          }
+        }
+
+        &:not(.active) > a:not(:hover) {
+          color: var(--qd-main-color);
+          opacity: 0.72;
+        }
+
+        &.active > a {
+          color: var(--qd-link-color);
+          border-left-color: var(--qd-link-color);
+          font-weight: 600;
+          opacity: 1;
+        }
+      }
     }
   }
 
@@ -119,7 +471,7 @@
       text-decoration: none;
 
       &:hover {
-        background-color: color-mix(in srgb, var(--qd-link-color) 7%, transparent);
+        background-color: docs.alpha(var(--qd-link-color), 7%);
         border-color: var(--qd-link-color) !important;
         color: var(--qd-link-color);
       }
@@ -166,11 +518,38 @@
     display: none;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+
   // Print styles
   @include media-queries.print {
     --qd-background-color: white !important;
     --qd-main-color: black !important;
     --qd-heading-color: black !important;
     --qd-link-color: blue !important;
+
+    > header {
+      background: none;
+      @include docs.backdrop-blur(none);
+      border: none;
+      box-shadow: none;
+    }
+
+    > .content-wrapper > aside:first-child {
+      border: none;
+    }
+
+    .search-wrapper,
+    #docs-nav-toggle,
+    .mobile-toc,
+    .docs-nav-backdrop,
+    .heading-anchor,
+    #sibling-pages-button-area {
+      display: none !important;
+    }
   }
 }

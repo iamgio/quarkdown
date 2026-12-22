@@ -61,6 +61,10 @@ Error boxes and stderr now show the stacktrace of the failing function call and 
 
 ### Changed
 
+#### Revamped `docs` layout
+
+Revamped the `.doctype {docs}` layout, styling, and navigation interactions for a modern documentation experience across desktop, tablet, and mobile viewports. Check it out on [quarkdown.com/wiki](https://quarkdown.com/wiki).
+
 #### Language server: smoother completions
 
 The language server's completion engine now provides more accurate and context-aware suggestions, including:

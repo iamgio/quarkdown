@@ -89,11 +89,11 @@ test("anchor scroll positions heading correctly", async (page) => {
     const headerBox = await header.boundingBox();
     expect(headerBox).not.toBeNull();
 
-    // Get the aside's padding-top value
-    const asidePaddingTop = await page.locator(".quarkdown-docs > .content-wrapper > aside:first-child")
+    // Get main's padding-top value
+    const mainPaddingTop = await page.locator(".quarkdown-docs > .content-wrapper > main")
         .evaluate((el) => parseFloat(getComputedStyle(el).paddingTop));
 
-    const expectedHeadingY = headerBox!.height + asidePaddingTop;
+    const expectedHeadingY = headerBox!.height + mainPaddingTop;
 
     // Navigate to the #gamma anchor
     await page.goto(page.url() + "#gamma");

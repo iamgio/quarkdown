@@ -51,7 +51,7 @@ testMatrix(
 );
 
 testMatrix(
-    "docs layout reflows at md breakpoint",
+    "docs layout adapts across desktop, tablet, and mobile breakpoints",
     ["docs"],
     async (page) => {
         const body = page.locator("body");
@@ -60,15 +60,15 @@ testMatrix(
         const headerAsideLeft = header.locator("> aside").first();
         const contentMain = contentWrapper.locator("> main");
         const contentLeftAside = contentWrapper.locator("> aside#margin-area-left");
+        const contentRightAside = contentWrapper.locator("> aside#margin-area-right");
 
-        // Desktop: side-by-side layout
+        // Desktop: 3-column layout with sticky sidebars
         await page.setViewportSize({width: DESKTOP_WIDTH, height: 800});
 
         await expect(contentWrapper).toHaveCSS("flex-direction", "row");
         await expect(headerAsideLeft).toBeVisible();
-
-        // Content asides are sticky on desktop
         await expect(contentLeftAside).toHaveCSS("position", "sticky");
+        await expect(contentRightAside).toBeVisible();
 
         const mainBoxDesktop = await contentMain.boundingBox();
         const wrapperBoxDesktop = await contentWrapper.boundingBox();
@@ -76,26 +76,21 @@ testMatrix(
         expect(wrapperBoxDesktop).not.toBeNull();
         expect(mainBoxDesktop!.width).toBeLessThan(wrapperBoxDesktop!.width);
 
-        // Tablet (below md): stacked layout
+        // Tablet (below md): left sidebar stays sticky, right sidebar collapses
         await page.setViewportSize({width: TABLET_WIDTH, height: 800});
 
-        await expect(contentWrapper).toHaveCSS("flex-direction", "column");
+        await expect(contentLeftAside).toHaveCSS("position", "sticky");
+        await expect(contentRightAside).not.toBeVisible();
 
-        // Header asides are hidden on tablet
-        await expect(headerAsideLeft).not.toBeVisible();
+        // Mobile (below sm): left sidebar becomes a fixed slide-over drawer, main spans viewport
+        await page.setViewportSize({width: SM_WIDTH, height: 800});
 
-        // Content asides are static on tablet
-        await expect(contentLeftAside).toHaveCSS("position", "static");
+        await expect(contentLeftAside).toHaveCSS("position", "fixed");
 
-        // Content aside has border-top
-        const borderTop = await contentLeftAside.evaluate((el) => getComputedStyle(el).borderTopWidth);
-        expect(parseFloat(borderTop)).toBeGreaterThan(0);
-
-        // Main takes more width
-        const mainBoxTablet = await contentMain.boundingBox();
-        const wrapperBoxTablet = await contentWrapper.boundingBox();
-        expect(mainBoxTablet).not.toBeNull();
-        expect(wrapperBoxTablet).not.toBeNull();
-        expect(mainBoxTablet!.width).toBeGreaterThan(wrapperBoxTablet!.width * 0.9);
+        const mainBoxMobile = await contentMain.boundingBox();
+        const wrapperBoxMobile = await contentWrapper.boundingBox();
+        expect(mainBoxMobile).not.toBeNull();
+        expect(wrapperBoxMobile).not.toBeNull();
+        expect(mainBoxMobile!.width).toBeGreaterThan(wrapperBoxMobile!.width * 0.85);
     }
 );

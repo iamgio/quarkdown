@@ -94,9 +94,9 @@ test("header and content-wrapper columns are aligned", async (page) => {
     expectApprox(headerAsideLastBox!.width, contentAsideLastBox!.width);
 });
 
-test("search field aligns with main content first child", async (page) => {
+test("search field aligns with main content first heading", async (page) => {
     const searchField = page.locator(".quarkdown-docs > header > main .search-field");
-    const mainFirstChild = page.locator(".quarkdown-docs > .content-wrapper > main > :first-child");
+    const mainFirstChild = page.locator(".quarkdown-docs > .content-wrapper > main > :not(.mobile-toc)").first();
 
     const searchFieldBox = await searchField.boundingBox();
     const mainFirstChildBox = await mainFirstChild.boundingBox();

@@ -10,8 +10,8 @@
   --qd-mermaid-node-background-color: white;
 
   --qd-docs-header-background-color: rgb(35, 38, 47);
-  --qd-docs-separator-border-color: var(--qd-docs-header-background-color);
-  --qd-docs-search-border-color: rgb(53, 56, 65);
+  --qd-docs-separator-border-color: rgb(44, 48, 59);
+  --qd-docs-search-border-color: rgb(58, 62, 74);
   --qd-docs-search-focused-border: var(--qd-primary-color);
 }
 
@@ -27,9 +27,5 @@
     &.warning {
       --qd-warning-content-foreground-color: var(--qd-main-color);
     }
-  }
-
-  #search-results {
-    --qd-docs-separator-border-color: var(--qd-main-color-muted);
   }
 }

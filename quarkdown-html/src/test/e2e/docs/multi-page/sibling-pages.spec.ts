@@ -37,8 +37,8 @@ async function assertButtons(
     }
 
     // Layout assertions
-    const mainBox = await main.boundingBox();
-    expect(mainBox).not.toBeNull();
+    const buttonAreaBox = await buttonArea.boundingBox();
+    expect(buttonAreaBox).not.toBeNull();
 
     if (hasPrevious && hasNext) {
         // Two buttons: each takes 50% width
@@ -47,7 +47,7 @@ async function assertButtons(
         expect(previousBox).not.toBeNull();
         expect(nextBox).not.toBeNull();
 
-        const halfWidth = mainBox!.width / 2;
+        const halfWidth = buttonAreaBox!.width / 2;
         expect(previousBox!.width).toBeCloseTo(halfWidth, -2);
         expect(nextBox!.width).toBeCloseTo(halfWidth, -2);
         expect(previousBox!.x).toBeLessThan(nextBox!.x);
@@ -55,12 +55,12 @@ async function assertButtons(
         // Only previous: takes 100% width
         const previousBox = await previousLink.boundingBox();
         expect(previousBox).not.toBeNull();
-        expect(previousBox!.width).toBeCloseTo(mainBox!.width, -1);
+        expect(previousBox!.width).toBeCloseTo(buttonAreaBox!.width, -1);
     } else if (hasNext) {
         // Only next: takes 100% width
         const nextBox = await nextLink.boundingBox();
         expect(nextBox).not.toBeNull();
-        expect(nextBox!.width).toBeCloseTo(mainBox!.width, -1);
+        expect(nextBox!.width).toBeCloseTo(buttonAreaBox!.width, -1);
     }
 }
 
