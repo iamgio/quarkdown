@@ -4,6 +4,34 @@
 
 ### Added
 
+#### Scoped context propagation with `.provide` and `.context`
+
+Use `.provide {key} {value}` to share values down the call stack, and `.context {key}` to read them from nested functions.
+
+In the following example, the `currency` value is provided from the `.pricing` function down to the `.price` function:
+
+```markdown
+.function {plan}
+    name price:
+    .name is **.price .context {currency}**
+
+.function {pricing}
+    currency:
+    .provide {currency} {.currency}
+    .column
+        .plan {Starter} {9}
+
+        .plan {Pro} {29}
+
+.pricing {USD}
+```
+
+> Output:
+>
+> Starter is **9 USD**
+> Pro is **29 USD**
+
+
 #### Language server: dynamic analysis
 
 The language server, powering Quarkdown Studio and the VS Code extension, now:

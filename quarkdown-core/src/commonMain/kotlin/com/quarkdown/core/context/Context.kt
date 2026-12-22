@@ -63,6 +63,11 @@ interface Context : PermissionHolder {
     val functionScope: FunctionScope
 
     /**
+     * Dynamically scoped key-value bindings explicitly propagated down the call tree via `.provide` / `.context`.
+     */
+    val providedValues: ProvidedValues
+
+    /**
      * Libraries loaded in this context's [functionScope], without those it inherits.
      */
     val libraries: List<Library>
