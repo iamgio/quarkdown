@@ -94,6 +94,7 @@
 - [Variables](variables.qd)
 - [Conditional statements](conditional-statements.qd)
 - [Loops](loops.qd)
+- [Context propagation](context-propagation.qd)
 - [Let](let.qd)
 - [Destructuring](destructuring.qd)
 - [Math](math.qd)
