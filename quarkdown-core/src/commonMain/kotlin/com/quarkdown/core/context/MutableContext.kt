@@ -31,7 +31,8 @@ open class MutableContext(
     override val attributes: MutableAstAttributes = MutableAstAttributes(),
     override val options: MutableContextOptions = MutableContextOptions(),
     functionScope: FunctionScope = FunctionScope(),
-) : BaseContext(attributes, flavor, libraries, subdocument, functionScope),
+    providedValues: ProvidedValues = ProvidedValues(),
+) : BaseContext(attributes, flavor, libraries, subdocument, functionScope, providedValues),
     AutoCloseable {
     override var documentInfo: DocumentInfo = super.documentInfo
 

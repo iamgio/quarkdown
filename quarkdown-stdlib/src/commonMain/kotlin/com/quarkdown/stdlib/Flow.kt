@@ -541,6 +541,56 @@ private fun assignVariable(
 }
 
 /**
+ * Provides a value under [key] in the current scope so functions called within it can read it via [context].
+ *
+ * The provided value automatically disappears when the enclosing scope (such as a `.function`, `.if`, or `.foreach` body)
+ * exits, and nested `.provide` calls with the same key shadow outer ones until their scope exits.
+ *
+ * ```
+ * .function {item}
+ *     name:
+ *     .text {.name} size:{.context {textsize}}
+ *
+ * .function {board}
+ *     textsize:
+ *     .provide {textsize} {.textsize}
+ *     - .item {A}
+ *     - .item {B}
+ * ```
+ *
+ * @param key name under which the value is provided
+ * @param value value to provide (evaluated once in the current scope)
+ */
+@QFunction
+fun provide(
+    @Injected context: MutableContext,
+    key: String,
+    value: DynamicValue,
+): VoidValue {
+    val evaluated: OutputValue<*> = ValueFactory.eval(value, context)
+    context.providedValues.set(key, evaluated)
+    return VoidValue
+}
+
+/**
+ * Looks up a value previously provided in an enclosing scope via [provide].
+ *
+ * Returns [NoneValue] (`none`) if no active provider defines [key], allowing composition with [otherwise]:
+ *
+ * ```
+ * .context {textsize}::otherwise {medium}
+ * ```
+ *
+ * @param key name of the provided value to look up
+ * @return the nearest provided value for [key], or `none` if unset
+ */
+@QFunction
+fun context(
+    @Injected context: Context,
+    key: String,
+): OutputValue<*> = context.providedValues.get(key) ?: NoneValue
+
+/**
  * Gives a temporary name to a value, available only inside the body.
  * This is useful to avoid repeating a long expression.
  *
