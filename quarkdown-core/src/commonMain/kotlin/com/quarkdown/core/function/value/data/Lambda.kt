@@ -1,6 +1,7 @@
 package com.quarkdown.core.function.value.data
 
 import com.quarkdown.core.context.Context
+import com.quarkdown.core.context.FunctionScope
 import com.quarkdown.core.context.ScopeContext
 import com.quarkdown.core.function.Function
 import com.quarkdown.core.function.SimpleFunction
@@ -55,7 +56,8 @@ open class Lambda(
     val action: (List<Value<*>>, Context) -> OutputValue<*>,
 ) {
     /**
-     * Creates a forked [ScopeContext] from [callingContext] (or [parentContext] if omitted),
+     * Creates a forked [ScopeContext] combining the dynamic environment of [callingContext] (or [parentContext] if omitted)
+     * with this lambda's lexical [Context.functionScope] and [Context.fileSystem] from [parentContext],
      * populated with this lambda's parameters and [additionalFunctions].
      */
     fun fork(
@@ -63,11 +65,14 @@ open class Lambda(
         callingContext: Context? = null,
         additionalFunctions: Set<Function<*>> = emptySet(),
     ): ScopeContext {
-        // Preserve the declaration context's filesystem so relative paths in imported/package functions
-        // continue resolving from the file where the lambda was declared, while using the caller's document state.
-        val context = (callingContext ?: parentContext).fork(fileSystem = parentContext.fileSystem)
-        // Lambda parameters are registered last so they shadow any same-named declarations from the calling context.
-        context.functionScope.add(createLambdaParametersLibrary(arguments, additionalFunctions))
+        val dynamicParent = callingContext ?: parentContext
+        val context =
+            dynamicParent.fork(
+                fileSystem = parentContext.fileSystem,
+                functionScope = FunctionScope(parentContext.functionScope),
+            )
+        // Lambda parameters are registered last so they shadow any same-named declarations from the lexical scope.
+        context.functionScope.add(createLambdaParametersLibrary(arguments, callingContext, additionalFunctions))
         return context
     }
 
@@ -88,6 +93,7 @@ open class Lambda(
      */
     private fun createLambdaParametersLibrary(
         arguments: List<Value<*>>,
+        callingContext: Context? = null,
         additionalFunctions: Set<Function<*>> = emptySet(),
     ) = Library(
         LAMBDA_LIBRARY_NAME,
@@ -100,9 +106,17 @@ open class Lambda(
                         parameters = emptyList(),
                     ) { _, call ->
                         // Value associated to the lambda argument.
-                        (argument as? DynamicValue)
-                            ?.copy(evaluationContext = call.context)
-                            ?: DynamicValue(argument, evaluationContext = call.context)
+                        // Preserve any existing evaluationContext (or default to the call site's context)
+                        // so deferred references in passed arguments resolve in the caller's scope.
+                        val targetContext = callingContext ?: call.context
+                        when (argument) {
+                            is DynamicValue ->
+                                argument
+                                    .copy(evaluationContext = argument.evaluationContext ?: targetContext)
+                                    .also { it.origin = argument.origin }
+
+                            else -> DynamicValue(argument, evaluationContext = targetContext)
+                        }
                     }
                 }.toSet() + additionalFunctions,
     )

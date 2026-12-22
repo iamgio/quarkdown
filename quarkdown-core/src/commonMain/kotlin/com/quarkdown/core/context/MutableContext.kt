@@ -92,7 +92,10 @@ open class MutableContext(
             it.onComplete = { attributes.functionCalls.remove(call) }
         }
 
-    override fun fork(fileSystem: FileSystem): ScopeContext = ScopeContext(parent = this, fileSystem = fileSystem)
+    override fun fork(
+        fileSystem: FileSystem,
+        functionScope: FunctionScope,
+    ): ScopeContext = ScopeContext(parent = this, fileSystem = fileSystem, functionScope = functionScope)
 
     /**
      * Registers a library in the context, regardless of whether it appears in [loadableLibraries].
