@@ -78,6 +78,14 @@ class FunctionScope(
     }
 
     /**
+     * Walks up the lexical scope chain and returns the outermost [FunctionScope] directly holding a library
+     * matching [predicate], or `null` if none matches.
+     */
+    fun findOwner(predicate: (Library) -> Boolean): FunctionScope? =
+        generateSequence(this) { it.parent }
+            .lastOrNull { scope -> scope.entries.any { predicate(it.library) } }
+
+    /**
      * @return the highest-priority function named [name] visible from this scope, or `null`
      */
     fun find(name: String): Function<*>? = librariesByPriority().firstNotNullOfOrNull { it.library.findFunction(name) }
