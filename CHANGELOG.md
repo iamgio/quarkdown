@@ -129,6 +129,10 @@ The `--forbid-function-overwriting` CLI option has been removed.
 
 ### Fixed
 
+#### Top margin overrides on first elements of `paged` pages
+
+Custom top margins, set via inline `margin` parameters or `.css`, now apply correctly to the first element of a page in `paged` documents.
+
 #### Cross-subdocument context for `.function` and `.extend`
 
 Custom functions and `.extend` wrappers defined in a parent document now evaluate correctly against the calling subdocument's context. Calls such as `.docname` now target the active subdocument instead of the parent.
