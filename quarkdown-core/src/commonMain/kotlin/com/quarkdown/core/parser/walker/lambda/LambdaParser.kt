@@ -4,6 +4,7 @@ import com.github.h0tk3y.betterParse.grammar.parseToEnd
 import com.github.h0tk3y.betterParse.parser.ParseException
 import com.quarkdown.core.parser.walker.WalkerInputAdapter
 import com.quarkdown.core.source.SourceInput
+import com.quarkdown.core.source.SourceLocation
 import com.quarkdown.core.source.slice
 import com.quarkdown.core.source.trimStart
 
@@ -19,9 +20,13 @@ import com.quarkdown.core.source.trimStart
 object LambdaParser {
     /**
      * @param raw lambda to parse, read in place
-     * @return parsed lambda with parameters and body, whose body is read in place from [raw]
+     * @param expandedFrom enclosing function call location that produced [raw], if any
+     * @return parsed lambda with parameters, body, and per-parameter locations read in place from [raw]
      */
-    fun parse(raw: SourceInput): ParsedLambda {
+    fun parse(
+        raw: SourceInput,
+        expandedFrom: SourceLocation? = null,
+    ): ParsedLambda {
         val adapter = WalkerInputAdapter(raw, raw.start)
         val header =
             try {
@@ -31,7 +36,16 @@ object LambdaParser {
                 return ParsedLambda(parameters = emptyList(), body = raw)
             }
         val body = header.body?.let(adapter::toInput)?.trimStart() ?: raw.slice(raw.end, raw.end)
-        return ParsedLambda(header.parameters, body)
+        val parameterLocations =
+            header.parameters.associate { (parameter, nameRange) ->
+                val input = adapter.toInput(nameRange)
+                parameter.name to SourceLocation(input, input.start, input.end, expandedFrom)
+            }
+        return ParsedLambda(
+            parameters = header.parameters.map { it.parameter },
+            body = body,
+            parameterLocations = parameterLocations,
+        )
     }
 
     /**

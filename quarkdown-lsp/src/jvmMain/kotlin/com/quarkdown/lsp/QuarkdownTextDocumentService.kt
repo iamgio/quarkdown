@@ -5,6 +5,7 @@ import com.quarkdown.core.source.Source
 import com.quarkdown.core.util.normalizeLineSeparators
 import com.quarkdown.lsp.analysis.AnalysisScheduler
 import com.quarkdown.lsp.completion.CompletionSupplier
+import com.quarkdown.lsp.definition.DefinitionSupplier
 import com.quarkdown.lsp.diagnostics.DiagnosticsSupplier
 import com.quarkdown.lsp.highlight.SemanticTokensSupplier
 import com.quarkdown.lsp.hover.HoverSupplier
@@ -12,6 +13,7 @@ import com.quarkdown.lsp.interop.toCursorPosition
 import com.quarkdown.lsp.interop.toLsp4j
 import com.quarkdown.lsp.ontype.OnTypeFormattingEditSupplier
 import com.quarkdown.lsp.subservices.CompletionSubservice
+import com.quarkdown.lsp.subservices.DefinitionSubservice
 import com.quarkdown.lsp.subservices.DiagnosticsSubservice
 import com.quarkdown.lsp.subservices.HoverSubservice
 import com.quarkdown.lsp.subservices.OnTypeFormattingSubservice
@@ -19,6 +21,7 @@ import com.quarkdown.lsp.subservices.SemanticTokensSubservice
 import org.eclipse.lsp4j.CompletionItem
 import org.eclipse.lsp4j.CompletionList
 import org.eclipse.lsp4j.CompletionParams
+import org.eclipse.lsp4j.DefinitionParams
 import org.eclipse.lsp4j.Diagnostic
 import org.eclipse.lsp4j.DidChangeTextDocumentParams
 import org.eclipse.lsp4j.DidCloseTextDocumentParams
@@ -27,6 +30,8 @@ import org.eclipse.lsp4j.DidSaveTextDocumentParams
 import org.eclipse.lsp4j.DocumentOnTypeFormattingParams
 import org.eclipse.lsp4j.Hover
 import org.eclipse.lsp4j.HoverParams
+import org.eclipse.lsp4j.Location
+import org.eclipse.lsp4j.LocationLink
 import org.eclipse.lsp4j.SemanticTokens
 import org.eclipse.lsp4j.SemanticTokensParams
 import org.eclipse.lsp4j.TextDocumentIdentifier
@@ -40,9 +45,10 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executor
 
 private typealias CompletionResult = CompletableFuture<Either<List<CompletionItem>, CompletionList>>
+private typealias DefinitionResult = CompletableFuture<Either<List<Location>, List<LocationLink>>>
 
 /**
- * Service handling text document lifecycle and LSP queries (completion, hover, diagnostics, semantic tokens, formatting).
+ * Service handling text document lifecycle and LSP queries (completion, hover, definition, diagnostics, semantic tokens, formatting).
  */
 class QuarkdownTextDocumentService(
     private val server: QuarkdownLanguageServer,
@@ -50,6 +56,7 @@ class QuarkdownTextDocumentService(
     completionSuppliers: List<CompletionSupplier>,
     tokensSuppliers: List<SemanticTokensSupplier>,
     hoverSuppliers: List<HoverSupplier>,
+    definitionSuppliers: List<DefinitionSupplier>,
     diagnosticsSuppliers: List<DiagnosticsSupplier>,
     formattingSuppliers: List<OnTypeFormattingEditSupplier>,
     private val analysisScheduler: AnalysisScheduler = AnalysisScheduler.NoOp,
@@ -76,6 +83,7 @@ class QuarkdownTextDocumentService(
     private val completionService = CompletionSubservice(completionSuppliers)
     private val semanticTokensService = SemanticTokensSubservice(tokensSuppliers)
     private val hoverService = HoverSubservice(hoverSuppliers)
+    private val definitionService = DefinitionSubservice(definitionSuppliers)
     private val diagnosticsService = DiagnosticsSubservice(diagnosticsSuppliers)
     private val onTypeFormattingService = OnTypeFormattingSubservice(formattingSuppliers)
 
@@ -209,6 +217,17 @@ class QuarkdownTextDocumentService(
         return CompletableFuture.completedFuture(
             hoverService.process(params.position.toCursorPosition(), document)?.toLsp4j(),
         )
+    }
+
+    override fun definition(params: DefinitionParams): DefinitionResult {
+        server.log("Operation 'text/definition'")
+
+        val document = getDocument(params.textDocument)
+        val locations =
+            definitionService
+                .process(params.position.toCursorPosition(), document)
+                .map { it.toLsp4j(fallbackUri = params.textDocument.uri) }
+        return CompletableFuture.completedFuture(Either.forLeft(locations))
     }
 
     override fun onTypeFormatting(params: DocumentOnTypeFormattingParams): CompletableFuture<List<TextEdit?>?>? {

@@ -106,4 +106,28 @@ class FunctionScopeTest {
         assertEquals(listOf(declaration), scope.functions.map { it.declaredAt }.toList())
         assertEquals(listOf("other"), scope.libraries.map { it.name })
     }
+
+    @Test
+    fun `member locations override library location and preserve parameter markers`() {
+        val scope = FunctionScope()
+        val locA = location(1)
+        val locB = location(4)
+        scope.add(
+            library("__lambda-parameters__", "a", "b", "super"),
+            memberLocations = mapOf("a" to locA, "b" to locB),
+            parameterNames = setOf("a", "b"),
+        )
+
+        val byName = scope.functions.associateBy { it.function.name }
+        assertEquals(locA, byName["a"]?.declaredAt)
+        assertEquals(true, byName["a"]?.isParameter)
+        assertEquals(locB, byName["b"]?.declaredAt)
+        assertEquals(true, byName["b"]?.isParameter)
+        assertNull(byName["super"]?.declaredAt)
+        assertEquals(false, byName["super"]?.isParameter)
+
+        val copied = FunctionScope().apply { include(scope) }
+        assertEquals(locB, copied.functions.first { it.function.name == "b" }.declaredAt)
+        assertEquals(true, copied.functions.first { it.function.name == "b" }.isParameter)
+    }
 }

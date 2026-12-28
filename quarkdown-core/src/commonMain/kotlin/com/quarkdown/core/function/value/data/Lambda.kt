@@ -13,6 +13,7 @@ import com.quarkdown.core.function.value.NoneValue
 import com.quarkdown.core.function.value.OutputValue
 import com.quarkdown.core.function.value.Value
 import com.quarkdown.core.source.SourceInput
+import com.quarkdown.core.source.SourceLocation
 
 private const val LAMBDA_LIBRARY_NAME = "__lambda-parameters__"
 
@@ -33,10 +34,12 @@ data class LambdaParameter(
  * Source span of a [Lambda] parsed from Quarkdown code.
  * @param region full span of the lambda, including any parameter header
  * @param body span of the executable body after the parameter header
+ * @param parameterLocations source location of each explicitly declared parameter name
  */
 data class LambdaSource(
     val region: SourceInput,
     val body: SourceInput,
+    val parameterLocations: Map<String, SourceLocation> = emptyMap(),
 )
 
 /**
@@ -62,12 +65,18 @@ open class Lambda(
         arguments: List<Value<*>> = List(explicitParameters.size) { NoneValue },
         callingContext: Context? = null,
         additionalFunctions: Set<Function<*>> = emptySet(),
+        additionalFunctionLocations: Map<String, SourceLocation> = emptyMap(),
     ): ScopeContext {
         // Preserve the declaration context's filesystem so relative paths in imported/package functions
         // continue resolving from the file where the lambda was declared, while using the caller's document state.
         val context = (callingContext ?: parentContext).fork(fileSystem = parentContext.fileSystem)
         // Lambda parameters are registered last so they shadow any same-named declarations from the calling context.
-        context.functionScope.add(createLambdaParametersLibrary(arguments, additionalFunctions))
+        val parameterLocations = source?.parameterLocations.orEmpty()
+        context.functionScope.add(
+            createLambdaParametersLibrary(arguments, additionalFunctions),
+            memberLocations = parameterLocations + additionalFunctionLocations,
+            parameterNames = parameterLocations.keys,
+        )
         return context
     }
 
@@ -75,9 +84,12 @@ open class Lambda(
      * Records this lambda's declared scope in [parentContext]'s [com.quarkdown.core.source.SourceScopes]
      * so static analysis knows its parameters and [additionalFunctions] even if the lambda never runs.
      */
-    fun recordDeclaredScope(additionalFunctions: Set<Function<*>> = emptySet()) {
+    fun recordDeclaredScope(
+        additionalFunctions: Set<Function<*>> = emptySet(),
+        additionalFunctionLocations: Map<String, SourceLocation> = emptyMap(),
+    ) {
         val source = this.source ?: return
-        val scopeContext = fork(additionalFunctions = additionalFunctions)
+        val scopeContext = fork(additionalFunctions = additionalFunctions, additionalFunctionLocations = additionalFunctionLocations)
         parentContext.attributes.sourceScopes.recordDeclared(source.region, source.body, scopeContext)
     }
 
@@ -137,6 +149,7 @@ open class Lambda(
         arguments: List<Value<*>>,
         callingContext: Context? = null,
         additionalFunctions: Set<SimpleFunction<*>> = emptySet(),
+        additionalFunctionLocations: Map<String, SourceLocation> = emptyMap(),
         allowDestructuring: Boolean = true,
     ): OutputValue<*> {
         // Destructuring
@@ -148,6 +161,7 @@ open class Lambda(
                         it.destructured(componentCount = explicitParameters.size),
                         callingContext,
                         additionalFunctions,
+                        additionalFunctionLocations,
                     )
                 }
         }
@@ -173,7 +187,7 @@ open class Lambda(
                 }
             }
 
-        val context = fork(actualArguments, callingContext, additionalFunctions)
+        val context = fork(actualArguments, callingContext, additionalFunctions, additionalFunctionLocations)
         source?.let { context.attributes.sourceScopes.recordExecuted(it.region, it.body, context) }
         return parentContext.options.lambdaGuard.enter { action(actualArguments, context) }
     }

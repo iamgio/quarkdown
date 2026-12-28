@@ -35,10 +35,7 @@ class FunctionDocumentationHoverSupplier(
 
         // If the hover position is over a function name in the chain, shows documentation for that specific function.
         // Otherwise, shows documentation for the last function in the chain.
-        val nameToken: FunctionCallToken? =
-            call
-                .getTokenAtSourceIndex(index)
-                ?.takeIf { it.type == FunctionCallToken.Type.FUNCTION_NAME }
+        val nameToken: FunctionCallToken? = call.getTokenAtSourceIndex(index, FunctionCallToken.Type.FUNCTION_NAME)
 
         val targetToken: FunctionCallToken? =
             nameToken ?: call.tokens.lastOrNull { it.type == FunctionCallToken.Type.FUNCTION_NAME }

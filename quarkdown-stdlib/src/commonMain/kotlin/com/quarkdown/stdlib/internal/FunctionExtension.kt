@@ -16,6 +16,7 @@ import com.quarkdown.core.function.value.OutputValue
 import com.quarkdown.core.function.value.Value
 import com.quarkdown.core.function.value.data.Lambda
 import com.quarkdown.core.function.value.data.LambdaParameter
+import com.quarkdown.core.source.SourceLocation
 import com.quarkdown.stdlib.extend
 
 /**
@@ -40,6 +41,7 @@ private class ExtensionFunction(
     private val body: Lambda,
     private val condition: Lambda?,
     val superTarget: Function<*>,
+    private val superTargetLocation: SourceLocation? = null,
 ) : Function<OutputValue<*>> {
     override val validators: List<FunctionCallValidator<OutputValue<*>>> = emptyList()
 
@@ -58,6 +60,7 @@ private class ExtensionFunction(
                     is ExtensionFunction -> target.withInnermostExtension(extension)
                     else -> extension
                 },
+            superTargetLocation = superTargetLocation,
         )
 
     override val invoke: (ArgumentBindings, FunctionCall<OutputValue<*>>) -> OutputValue<*> = { outerBindings, call ->
@@ -67,6 +70,7 @@ private class ExtensionFunction(
             SimpleFunction(SUPER_NAME, parameters = parameters) { overrides, _ ->
                 call.executeAs(superTarget, arguments = mergeNamedArguments(outerBindings, overrides))
             }
+        val superLocations = superTargetLocation?.let { mapOf(SUPER_NAME to it) }.orEmpty()
 
         when {
             // Condition not met: transparently fall through to the current `.super`.
@@ -79,6 +83,7 @@ private class ExtensionFunction(
                     args,
                     callingContext = call.context,
                     additionalFunctions = setOf(superFunction),
+                    additionalFunctionLocations = superLocations,
                 )
             }
         }
@@ -144,6 +149,10 @@ internal fun extendFunction(
             ?: throw IllegalArgumentException("Cannot extend function $targetName because it does not exist.")
 
     val originalFunction = existing.originalFunction()
+    val originalLocation =
+        context.functionScope.functions
+            .firstOrNull { it.function === originalFunction }
+            ?.declaredAt
 
     val wrapperParameters = extensionParameters(originalFunction)
     val lambdaParameters = wrapperParameters.map { LambdaParameter(it.name, isOptional = true) }
@@ -163,7 +172,11 @@ internal fun extendFunction(
 
     // Record declared scopes ahead of invocation so analysis sees `.super` and the extended function's parameters even if never called.
     val superSignature = SimpleFunction(SUPER_NAME, wrapperParameters) { _, _ -> NoneValue }
-    bodyLambda.recordDeclaredScope(additionalFunctions = setOf(superSignature))
+    val superLocations = originalLocation?.let { mapOf(SUPER_NAME to it) }.orEmpty()
+    bodyLambda.recordDeclaredScope(
+        additionalFunctions = setOf(superSignature),
+        additionalFunctionLocations = superLocations,
+    )
     conditionLambda?.recordDeclaredScope()
 
     val newExtension =
@@ -173,6 +186,7 @@ internal fun extendFunction(
             body = bodyLambda,
             condition = conditionLambda,
             superTarget = originalFunction,
+            superTargetLocation = originalLocation,
         )
 
     context.markFunctionAsExtended(targetName)

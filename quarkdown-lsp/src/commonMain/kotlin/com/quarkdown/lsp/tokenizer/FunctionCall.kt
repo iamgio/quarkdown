@@ -91,3 +91,13 @@ fun Iterable<FunctionCall>.getAtSourceIndex(index: Int): FunctionCall? =
  * @return the token at the specified index, if any
  */
 fun FunctionCall.getTokenAtSourceIndex(index: Int): FunctionCallToken? = this.tokens.find { index in it.range }
+
+/**
+ * Finds the token of the given [type] within this function call that contains [index], if any.
+ * Filtering by [type] prevents adjacent tokens with touching inclusive ranges (such as `.` before a
+ * function name or `{` before an argument value) from shadowing the intended token at the boundary.
+ */
+fun FunctionCall.getTokenAtSourceIndex(
+    index: Int,
+    type: FunctionCallToken.Type,
+): FunctionCallToken? = this.tokens.find { it.type == type && index in it.range }
