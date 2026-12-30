@@ -194,6 +194,10 @@ In a chained function call, the language server now correctly reads the argument
 
 While typing quickly, completions and hover could briefly act on an older version of the document.
 
+#### [LSP] Function completion snippets above an existing indented body
+
+Autocompleting a function call above an already-indented line now omits the body argument placeholder.
+
 ## [2.8.0] - 2026-11-26
 
 ### Added
