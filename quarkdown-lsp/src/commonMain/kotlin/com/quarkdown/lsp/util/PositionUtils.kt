@@ -2,6 +2,7 @@ package com.quarkdown.lsp.util
 
 import com.quarkdown.core.util.substringWithinBounds
 import com.quarkdown.lsp.model.CursorPosition
+import com.quarkdown.lsp.pattern.QuarkdownPatterns
 
 /**
  * @param line the line number (0-based)
@@ -71,4 +72,34 @@ fun CursorPosition.toOffset(text: String): Int {
     val lineText = lines[line]
     if (column < 0 || column > lineText.length) return -1
     return lines.take(line).sumOf { it.length + 1 } + column // +1 for the newline character
+}
+
+/**
+ * @param offset character offset within [this] text
+ * @return the character offset of the start of the line containing [offset]
+ */
+fun String.lineStartOffset(offset: Int): Int = lastIndexOf('\n', startIndex = offset.coerceIn(0, length) - 1) + 1
+
+/**
+ * @param offset character offset within the current line
+ * @return `true` if a line immediately follows the line at [offset] and has strictly greater leading indentation
+ */
+fun String.hasFollowingIndentedLine(offset: Int): Boolean {
+    val safeOffset = offset.coerceIn(0, length)
+    val nextLineBreak = indexOf('\n', startIndex = safeOffset)
+    if (nextLineBreak < 0) return false
+    return indentationWidthAt(nextLineBreak + 1) > indentationWidthAt(lineStartOffset(safeOffset))
+}
+
+private fun String.indentationWidthAt(lineStart: Int): Int {
+    var width = 0
+    for (i in lineStart until length) {
+        width +=
+            when (this[i]) {
+                ' ' -> 1
+                '\t' -> QuarkdownPatterns.FunctionCall.CONVENTIONAL_BODY_INDENT.length
+                else -> return width
+            }
+    }
+    return width
 }

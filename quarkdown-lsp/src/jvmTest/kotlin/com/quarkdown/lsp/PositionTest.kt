@@ -4,9 +4,12 @@ import com.quarkdown.lsp.model.CursorPosition
 import com.quarkdown.lsp.pattern.QuarkdownPatterns
 import com.quarkdown.lsp.util.getByPatternContaining
 import com.quarkdown.lsp.util.getChar
+import com.quarkdown.lsp.util.hasFollowingIndentedLine
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
  * Tests for the LSP4J Position utility functions.
@@ -54,5 +57,20 @@ class PositionTest {
                 text = text,
             )
         assertNull(functionCallName)
+    }
+
+    @Test
+    fun `has following indented line`() {
+        assertTrue(".\n    hello".hasFollowingIndentedLine(1))
+        assertTrue(".\n    ".hasFollowingIndentedLine(1))
+        assertTrue("    .\n        hello".hasFollowingIndentedLine(5))
+        assertTrue("\t.\n\t\thello".hasFollowingIndentedLine(2))
+
+        assertFalse(".".hasFollowingIndentedLine(1))
+        assertFalse(".\n".hasFollowingIndentedLine(1))
+        assertFalse(".\nhello".hasFollowingIndentedLine(1))
+        assertFalse(".\n\n    hello".hasFollowingIndentedLine(1))
+        assertFalse("    .\n    hello".hasFollowingIndentedLine(5))
+        assertFalse("    .\n  hello".hasFollowingIndentedLine(5))
     }
 }

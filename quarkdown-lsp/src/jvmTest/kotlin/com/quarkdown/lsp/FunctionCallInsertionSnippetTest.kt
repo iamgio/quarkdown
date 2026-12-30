@@ -45,6 +45,33 @@ class FunctionCallInsertionSnippetTest {
     }
 
     @Test
+    fun `hasFollowingBody omits body snippet while keeping inline parameters`() {
+        val align = fn("align", param("alignment", allowedValues = listOf("start", "center", "end")), param("body", body = true))
+        assertEquals(
+            $$"align {${1|start,center,end|}}",
+            FunctionCallInsertionSnippet.forFunction(align, CallInsertionContext(hasFollowingBody = true)),
+        )
+
+        val column = fn("column", param("alignment", optional = true, named = true), param("body", body = true))
+        assertEquals(
+            "column",
+            FunctionCallInsertionSnippet.forFunction(column, CallInsertionContext(hasFollowingBody = true)),
+        )
+
+        val link = fn("link", param("content", body = true), param("url"), param("title", optional = true, named = true))
+        assertEquals(
+            $$"link {${1:url}}",
+            FunctionCallInsertionSnippet.forFunction(link, CallInsertionContext(hasFollowingBody = true)),
+        )
+
+        // Inline calls still emit the body parameter inline.
+        assertEquals(
+            $$"align {${1|start,center,end|}} {${2:body}}",
+            FunctionCallInsertionSnippet.forFunction(align, CallInsertionContext(inline = true, hasFollowingBody = true)),
+        )
+    }
+
+    @Test
     fun `inline required params have no trailing space and chained skips first param`() {
         val csv = fn("csv", param("path"), param("caption", optional = true, named = true))
         assertEquals($$"csv {${1:path}}", FunctionCallInsertionSnippet.forFunction(csv))

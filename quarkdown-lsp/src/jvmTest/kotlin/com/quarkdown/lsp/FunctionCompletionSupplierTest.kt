@@ -141,6 +141,81 @@ class FunctionCompletionSupplierTest {
     }
 
     @Test
+    fun `block context omits body snippet when followed by more-indented line`() {
+        val withNonEmptyBody = getCompletions(".\n    hello\n    world", CursorPosition(0, 1))
+        assertEquals(
+            $$"align {${1|start,center,end|}}",
+            withNonEmptyBody.first { it.label == ALIGN_FUNCTION }.insertionSnippet,
+        )
+        assertEquals(
+            COLUMN_FUNCTION,
+            withNonEmptyBody.first { it.label == COLUMN_FUNCTION }.insertionSnippet,
+        )
+        assertEquals(
+            $$"csv {${1:path}}",
+            withNonEmptyBody.first { it.label == CSV_FUNCTION }.insertionSnippet,
+        )
+
+        val withBlankIndentedLine = getCompletions(".\n    ", CursorPosition(0, 1))
+        assertEquals(
+            $$"align {${1|start,center,end|}}",
+            withBlankIndentedLine.first { it.label == ALIGN_FUNCTION }.insertionSnippet,
+        )
+        assertEquals(
+            COLUMN_FUNCTION,
+            withBlankIndentedLine.first { it.label == COLUMN_FUNCTION }.insertionSnippet,
+        )
+
+        val indentedCallWithDeeperBody = getCompletions("    .\n        hello", CursorPosition(0, 5))
+        assertEquals(
+            $$"align {${1|start,center,end|}}",
+            indentedCallWithDeeperBody.first { it.label == ALIGN_FUNCTION }.insertionSnippet,
+        )
+        assertEquals(
+            COLUMN_FUNCTION,
+            indentedCallWithDeeperBody.first { it.label == COLUMN_FUNCTION }.insertionSnippet,
+        )
+
+        val indentedCallWithBlankDeeperLine = getCompletions("    .\n        ", CursorPosition(0, 5))
+        assertEquals(
+            $$"align {${1|start,center,end|}}",
+            indentedCallWithBlankDeeperLine.first { it.label == ALIGN_FUNCTION }.insertionSnippet,
+        )
+
+        val chainedPrefix = ".$CSV_FUNCTION {x}::ali"
+        val chainedWithBody = getCompletions("$chainedPrefix\n    hello", CursorPosition(0, chainedPrefix.length))
+        assertEquals(ALIGN_FUNCTION, chainedWithBody.single().insertionSnippet)
+    }
+
+    @Test
+    fun `block context keeps body snippet when no more-indented line follows`() {
+        val cases =
+            listOf(
+                "." to CursorPosition(0, 1),
+                ".\nhello" to CursorPosition(0, 1),
+                ".\n" to CursorPosition(0, 1),
+                ".\n\n    hello" to CursorPosition(0, 1),
+                "    .\n    hello" to CursorPosition(0, 5),
+                "    .\n    " to CursorPosition(0, 5),
+                "    .\n  hello" to CursorPosition(0, 5),
+            )
+
+        for ((text, position) in cases) {
+            val completions = getCompletions(text, position)
+            assertEquals(
+                $$"align {${1|start,center,end|}}\n    ${2:body}",
+                completions.first { it.label == ALIGN_FUNCTION }.insertionSnippet,
+                "Expected full body snippet for align in: ${text.replace("\n", "\\n")}",
+            )
+            assertEquals(
+                $$"column${1:}\n    ${2:body}",
+                completions.first { it.label == COLUMN_FUNCTION }.insertionSnippet,
+                "Expected full body snippet for column in: ${text.replace("\n", "\\n")}",
+            )
+        }
+    }
+
+    @Test
     fun `renaming existing call with following arguments, brace, chain, or body inserts bare name`() {
         val withNamedArg = getCompletions(".col alignment:{center}", CursorPosition(0, 4))
         assertEquals(COLUMN_FUNCTION, withNamedArg.single().insertionSnippet)

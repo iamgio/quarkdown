@@ -26,7 +26,7 @@ object FunctionCallInsertionSnippet {
      * Adapts to [context]:
      * - Emits only the bare name when [CallInsertionContext.hasFollowingContent] is set or when no parameters are emitted.
      * - In block context, emits inline parameters before the body parameter (with an optional-params tabstop before the newline
-     *   if any non-body parameter is optional).
+     *   if any non-body parameter is optional), omitting the body parameter when [CallInsertionContext.hasFollowingBody] is set.
      * - In inline context, emits all required/body parameters inline in declaration order, naming any parameter
      *   preceded by a skipped optional or named parameter.
      *
@@ -46,13 +46,14 @@ object FunctionCallInsertionSnippet {
         return if (context.inline) {
             buildInlineFunctionSnippet(function.name, baseParams)
         } else {
-            buildBlockFunctionSnippet(function.name, baseParams)
+            buildBlockFunctionSnippet(function.name, baseParams, omitBody = context.hasFollowingBody)
         }
     }
 
     private fun buildBlockFunctionSnippet(
         name: String,
         baseParams: List<DocsParameter>,
+        omitBody: Boolean,
     ): String {
         val bodyParam = baseParams.firstOrNull { it.isLikelyBody }
         val nonBodyParams = if (bodyParam != null) baseParams.filter { it !== bodyParam } else baseParams
@@ -84,7 +85,7 @@ object FunctionCallInsertionSnippet {
                 append(INLINE_ARGUMENT_SEPARATOR)
                 append(inlineArgs.joinToString(separator = INLINE_ARGUMENT_SEPARATOR))
             }
-            if (bodyParam != null) {
+            if (bodyParam != null && !omitBody) {
                 if (nonBodyParams.any { it.isOptional }) {
                     append(INSERTION_START)
                     append(insertionIndex++)
