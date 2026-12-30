@@ -29,10 +29,6 @@
     }
   }
 
-  .pagedjs_margin-left-top, .pagedjs_margin-right-top {
-    display: block;
-  }
-
   .page-margin-top-left-corner, .page-margin-top-left {
     top: 0;
     left: 0;
@@ -109,7 +105,7 @@
     transform: translateX(-50%);
   }
 
-  .pagedjs_page .page-margin-content {
+  paged-page .page-margin-content {
     // Removes translations from the margin content of paged documents
     transform: none;
   }
@@ -126,10 +122,5 @@
     }
   }
 
-  // Experimental fix: Chrome export-to-PDF adds a colored strip to the bottom area.
-  @include media-queries.print {
-    .pagedjs_margin, .pagedjs_margin-bottom, .pagedjs_margin-bottom-left-corner-holder, .pagedjs_margin-bottom-right-corner-holder {
-      background-color: var(--qd-background-color);
-    }
-  }
+
 }

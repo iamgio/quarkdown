@@ -9,12 +9,12 @@ const LINES_PER_BLOCK = 10;
 // final height. When highlighting ran after pagination, it inflated the blocks and pushed
 // content near page breaks into paged.js's hidden overflow column, cutting it off.
 test("renders every code line within page bounds", async (page) => {
-    const lines = page.locator(".pagedjs_page .hljs-ln-code");
+    const lines = page.locator("paged-page .hljs-ln-code");
     await expect(lines).toHaveCount(BLOCK_COUNT * LINES_PER_BLOCK);
 
-    for (const pre of await page.locator(".pagedjs_page pre").all()) {
+    for (const pre of await page.locator("paged-page pre").all()) {
         const preBox = await pre.boundingBox();
-        const areaBox = await pre.locator("xpath=ancestor::*[contains(@class, 'pagedjs_area')]").boundingBox();
+        const areaBox = await pre.locator("xpath=ancestor::fragment-container").boundingBox();
         expect(preBox).not.toBeNull();
         expect(areaBox).not.toBeNull();
 

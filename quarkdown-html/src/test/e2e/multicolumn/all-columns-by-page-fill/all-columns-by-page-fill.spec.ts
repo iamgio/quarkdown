@@ -6,7 +6,7 @@ testMatrix(
     "all pages have both columns filled",
     ["paged"],
     async (page) => {
-        const pages = page.locator(".pagedjs_page");
+        const pages = page.locator("paged-page");
         const pageCount = await pages.count();
         expect(pageCount).toBeGreaterThan(1);
 

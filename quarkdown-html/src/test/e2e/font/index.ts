@@ -23,8 +23,8 @@ export function isHashedFont(fontFamily: string): boolean {
  * ignoring quotes and case.
  */
 export function fontFamilyMatches(computedFontFamily: string, expectedFontFamily: string): boolean {
-    const cleanedComputed = computedFontFamily.replace(/['"]/g, "").toLowerCase();
-    const cleanedExpected = expectedFontFamily.replace(/['"]/g, "").toLowerCase();
+    const cleanedComputed = computedFontFamily.replace(/['"]/g, "").replace(/,\s*/g, ", ").toLowerCase();
+    const cleanedExpected = expectedFontFamily.replace(/['"]/g, "").replace(/,\s*/g, ", ").toLowerCase();
     return cleanedComputed.startsWith(cleanedExpected);
 }
 

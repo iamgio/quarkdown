@@ -3,7 +3,7 @@ import {suite} from "../../quarkdown";
 const {test, expect} = suite(__dirname);
 
 test("pushes a trailing heading to the next page", async (page) => {
-    const pages = page.locator(".pagedjs_page");
+    const pages = page.locator("paged-page");
     await expect(pages).toHaveCount(2);
 
     const firstPage = pages.nth(0);
@@ -15,7 +15,7 @@ test("pushes a trailing heading to the next page", async (page) => {
 
     // The first page is not full: it has enough vertical space to fit the heading,
     // confirming the push was caused by `break-after: avoid` rather than a natural overflow.
-    const firstPageContentBox = await firstPage.locator(".pagedjs_page_content").boundingBox();
+    const firstPageContentBox = await firstPage.locator("fragment-container").boundingBox();
     const firstPageParagraphBox = await firstPage.locator("p").boundingBox();
     const headingBox = await secondPage.locator("h2").boundingBox();
 

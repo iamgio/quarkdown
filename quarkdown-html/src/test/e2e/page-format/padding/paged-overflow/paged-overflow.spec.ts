@@ -8,16 +8,16 @@ const PARAGRAPH_COUNT = 60;
 // otherwise content near the bottom of a page would be pushed into the padding,
 // or into paged.js's hidden overflow column, and cut off.
 test("padding does not cut content off pages", async (page) => {
-    const pages = page.locator(".pagedjs_page");
+    const pages = page.locator("paged-page");
     expect(await pages.count()).toBeGreaterThan(1);
 
-    const paragraphs = page.locator(".pagedjs_page p");
+    const paragraphs = page.locator("paged-page p");
     await expect(paragraphs).toHaveCount(PARAGRAPH_COUNT);
 
     for (const paragraph of await paragraphs.all()) {
         const paragraphBox = await paragraph.boundingBox();
         const contentBox = await paragraph
-            .locator("xpath=ancestor::*[contains(@class, 'pagedjs_page_content')]")
+            .locator("xpath=ancestor::fragment-container")
             .boundingBox();
         expect(paragraphBox).not.toBeNull();
         expect(contentBox).not.toBeNull();

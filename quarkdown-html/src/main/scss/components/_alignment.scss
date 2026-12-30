@@ -12,6 +12,10 @@
     &:not([data-split-to]) {
       text-align-last: var(--qd-horizontal-alignment-global);
     }
+
+    &[data-split-to] {
+      text-align-last: var(--qd-horizontal-alignment-local) !important;
+    }
   }
 
   li:not(nav li) {

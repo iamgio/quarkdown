@@ -11,6 +11,11 @@
   figure {
     display: block;
 
+    > img {
+      display: block;
+      margin-inline: auto;
+    }
+
     > .mermaid {
       width: fit-content;
       margin-inline: auto;
@@ -25,5 +30,9 @@
       margin-top: 0;
       margin-bottom: 0;
     }
+  }
+
+  &.quarkdown-paged figure > img {
+    max-height: calc(var(--paged-height, 11in) - var(--paged-margin-top, 0px) - var(--paged-margin-bottom, 0px));
   }
 }

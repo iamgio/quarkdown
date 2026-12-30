@@ -5,7 +5,7 @@ const {test, expect} = suite(__dirname);
 // Without line numbers, the code block is split in the middle of its raw text:
 // the indentation of the line cut by the page break is restored on the new page.
 test("preserves indentation across a plain code block split", async (page) => {
-    const pages = page.locator(".pagedjs_page");
+    const pages = page.locator("paged-page");
     await expect(pages).toHaveCount(2);
 
     const firstPortion = await pages.nth(0).locator("pre code").textContent();

@@ -9,7 +9,7 @@ testMatrix(
     ["paged"],
     async (page) => {
         const body = page.locator("body");
-        const pagedPage = page.locator(".pagedjs_page").first();
+        const pagedPage = page.locator("paged-page").first();
 
         await expect(pagedPage).toBeAttached();
 

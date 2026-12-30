@@ -27,12 +27,13 @@ testMatrix(
                 break;
             }
             case "paged": {
-                // Paged: footnotes are in the paged.js footnote area
-                const footnoteArea = page.locator(".pagedjs_area .pagedjs_footnote_area");
+                // Paged: footnotes are in the footnote area at the bottom of the fragment container
+                const pagedPage = page.locator("paged-page");
+                const footnoteArea = pagedPage.locator("fragment-container > .footnote-area");
                 await expect(footnoteArea.locator(".footnote-definition")).toBeAttached();
 
                 // Footnote area should be in the bottom fourth of the page
-                const pageBox = await page.locator(".pagedjs_page").boundingBox();
+                const pageBox = await pagedPage.boundingBox();
                 const areaBox = await footnoteArea.boundingBox();
                 expect(pageBox).not.toBeNull();
                 expect(areaBox).not.toBeNull();
@@ -41,12 +42,11 @@ testMatrix(
 
                 expect(areaBox!.height).toBeGreaterThan(0);
 
-                // Footnote area bottom should be close to the top of the bottom margin
-                const marginBottom = page.locator(".pagedjs_margin-bottom");
-                const marginBox = await marginBottom.boundingBox();
-                expect(marginBox).not.toBeNull();
+                // Footnote area bottom should be close to the bottom of the page content area
+                const contentBox = await pagedPage.locator("fragment-container").boundingBox();
+                expect(contentBox).not.toBeNull();
                 const areaBottom = areaBox!.y + areaBox!.height;
-                expect(areaBottom).toBeCloseTo(marginBox!.y, 1);
+                expect(areaBottom).toBeCloseTo(contentBox!.y + contentBox!.height, 1);
                 break;
             }
             case "slides":

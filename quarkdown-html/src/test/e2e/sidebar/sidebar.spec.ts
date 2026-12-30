@@ -116,7 +116,7 @@ testMatrix(
     ["paged"],
     async (page) => {
         // Setting viewport size to height of a single page
-        const pageBox = await page.locator(".pagedjs_page").first().boundingBox();
+        const pageBox = await page.locator("paged-page").first().boundingBox();
         expect(pageBox).not.toBeNull();
         await page.setViewportSize({width: Math.floor(pageBox!.width), height: Math.floor(pageBox!.height)});
 

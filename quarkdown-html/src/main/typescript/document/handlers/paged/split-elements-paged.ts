@@ -1,5 +1,7 @@
 import {DocumentHandler} from "../../document-handler";
 
+const SPLIT_ID_ATTRIBUTE = 'data-qd-split-id';
+
 /**
  * Represents a pair of elements where one was split from the other due to page breaks.
  */
@@ -13,18 +15,16 @@ export interface SplitElement<T extends HTMLElement = HTMLElement> {
 /**
  * Base document handler for elements that have been split across page breaks in paged media.
  *
- * When an element overflows a page, paged.js splits it: the portion carried over to the
- * new page is marked with a `data-split-from` attribute, whose value is the `data-ref`
- * attribute of the element it was split from.
- *
- * After rendering, this handler pairs each split portion with its original element,
- * and delegates element-specific adjustments to subclasses.
+ * Before pagination, matching elements are stamped with a unique `data-qd-split-id` attribute,
+ * which paged.js clones onto every split fragment. After rendering, continuations marked with
+ * `data-split-from` are paired with their original element by that id, and subclasses apply
+ * element-specific adjustments.
  *
  * @template T - The type of element this handler adjusts
  */
 export abstract class SplitElementsPaged<T extends HTMLElement = HTMLElement> extends DocumentHandler {
     /**
-     * CSS selector matching the kind of element this handler adjusts (e.g. `code`, `table`).
+     * CSS selector matching the kind of element this handler adjusts (e.g. `figure`, `table`).
      */
     protected abstract readonly selector: string;
 
@@ -35,6 +35,14 @@ export abstract class SplitElementsPaged<T extends HTMLElement = HTMLElement> ex
      */
     protected abstract adjust(splitElements: SplitElement<T>[]): void;
 
+    async onPreRendering() {
+        document.querySelectorAll<T>(this.selector).forEach((element, index) => {
+            if (!element.hasAttribute(SPLIT_ID_ATTRIBUTE)) {
+                element.setAttribute(SPLIT_ID_ATTRIBUTE, `${this.selector}-${index}`);
+            }
+        });
+    }
+
     /**
      * Identifies and returns all elements matching [selector] that were split due to page breaks.
      *
@@ -42,15 +50,18 @@ export abstract class SplitElementsPaged<T extends HTMLElement = HTMLElement> ex
      */
     private getSplitElements(): SplitElement<T>[] {
         const splitElements: SplitElement<T>[] = [];
+        const originals = new Map<string, T>();
 
-        document.querySelectorAll<T>(`${this.selector}[data-split-from]`).forEach(split => {
-            const fromRef = split.getAttribute('data-split-from');
-            if (!fromRef) return;
-
-            const from = document.querySelector<T>(`${this.selector}[data-ref="${fromRef}"]`);
-            if (!from) return;
-
-            splitElements.push({from, split});
+        document.querySelectorAll<T>(`${this.selector}[${SPLIT_ID_ATTRIBUTE}]`).forEach(element => {
+            const id = element.getAttribute(SPLIT_ID_ATTRIBUTE)!;
+            if (!element.hasAttribute('data-split-from')) {
+                originals.set(id, element);
+            } else {
+                const from = originals.get(id);
+                if (from) {
+                    splitElements.push({from, split: element});
+                }
+            }
         });
 
         return splitElements;

@@ -8,7 +8,7 @@ const LINE_COUNT = 49;
 // the paged engine could neither fit it below the heading nor split it in place,
 // leaving an empty first page, the heading alone, and the code in a hidden overflow column.
 test("splits a taller-than-page code block right after its heading", async (page) => {
-    const pages = page.locator(".pagedjs_page");
+    const pages = page.locator("paged-page");
     await expect(pages).toHaveCount(2);
 
     // The heading stays on the first page, with the code starting right below it.
@@ -22,9 +22,9 @@ test("splits a taller-than-page code block right after its heading", async (page
     expect(await pages.nth(1).locator(".hljs-ln-code").count()).toBeGreaterThan(0);
 
     // Each portion lies within its page's content area, not in an invisible overflow column.
-    for (const pre of await page.locator(".pagedjs_page pre").all()) {
+    for (const pre of await page.locator("paged-page pre").all()) {
         const preBox = await pre.boundingBox();
-        const areaBox = await pre.locator("xpath=ancestor::*[contains(@class, 'pagedjs_area')]").boundingBox();
+        const areaBox = await pre.locator("xpath=ancestor::fragment-container").boundingBox();
         expect(preBox).not.toBeNull();
         expect(areaBox).not.toBeNull();
         expect(preBox!.x).toBeGreaterThanOrEqual(areaBox!.x - 1);

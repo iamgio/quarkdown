@@ -1,100 +1,158 @@
-import {PagedNodeHandler} from "./paged-node-handler";
+import type {AfterLayoutInput, BreakToken, Fragment, FragmentLayoutResult, RenderFragmentInput} from "pagedjs";
 import {DetachedFootnotes, FOOTNOTE_ANCHOR_ATTRIBUTE} from "../../footnotes/detached-footnotes";
-import {getOrCreateFootnoteRule, removeFootnoteRule} from "../../../../footnotes/footnote-dom";
-import {isInOverflowColumn} from "../overflow-column";
+import {getOrCreateFootnoteRule} from "../../../../footnotes/footnote-dom";
 
 const ANCHOR_SELECTOR = `.footnote-reference[${FOOTNOTE_ANCHOR_ATTRIBUTE}]`;
 
 /** Fraction of the page area a footnote area may take at most, so that a huge footnote cannot starve the page of content. */
 const MAX_AREA_RATIO = 0.5;
 
+/** Gap between the main page content and the footnote area. */
+const FOOTNOTE_AREA_GAP_PX = 8;
+
+/** Data passed from `afterLayout` to `renderFragment` for a page that holds footnotes. */
+export interface FootnotePlacementData {
+    definitions: HTMLElement[];
+    reservedHeight: number;
+}
+
 /**
- * Node handler that places each footnote definition into the footnote area of the page
- * its anchor reference is rendered on, while that page is being laid out.
+ * Pagination handler that reserves space at the bottom of each page for the footnotes
+ * referenced on that page, and renders their definitions into a `.footnote-area` at the
+ * bottom of the `<fragment-container>`.
  *
- * The page content shrinks right away, so paged.js accounts for the exact space the footnote takes
- * when distributing the remaining content. If paged.js later carries the reference over to the next page,
- * the definition follows it and the previous page regains its space.
+ * When a page's `afterLayout` returns a changed `reserved.blockEnd`, paged.js 1.0's
+ * fragmentation engine automatically retries that page with the reduced block size.
+ * If retrying pushes a reference to the next page, the next `afterLayout` recalculates
+ * the reservation for only the references that remain.
  */
-export class PlaceFootnotes extends PagedNodeHandler<Element> {
-    constructor(private readonly footnotes: DetachedFootnotes) {
-        super();
+export class PlaceFootnotes {
+    private measurer: HTMLElement | null = null;
+
+    constructor(private readonly footnotes: DetachedFootnotes) {}
+
+    afterLayout({fragment, breakToken, constraintSpace}: AfterLayoutInput): FragmentLayoutResult | null {
+        const anchors = collectAnchors(fragment, breakToken);
+        if (anchors.length === 0) return null;
+
+        const definitions = uniqueDefinitions(anchors, this.footnotes);
+        if (definitions.length === 0) return null;
+
+        const measured = this.measureHeight(definitions, constraintSpace.availableInlineSize);
+        const maxHeight = constraintSpace.fragmentainerBlockSize * MAX_AREA_RATIO;
+        const reservedHeight = Math.min(measured + FOOTNOTE_AREA_GAP_PX, maxHeight);
+
+        return {
+            reserved: {blockEnd: reservedHeight},
+            data: {definitions, reservedHeight} satisfies FootnotePlacementData,
+        };
     }
 
-    accepts(clone: Node): clone is Element {
-        return clone instanceof Element && (clone.matches(ANCHOR_SELECTOR) || clone.querySelector(ANCHOR_SELECTOR) !== null);
+    renderFragment({element, data}: RenderFragmentInput): void {
+        const placement = data as FootnotePlacementData | undefined;
+        if (!placement || placement.definitions.length === 0) return;
+
+        const area = document.createElement('div');
+        area.className = 'footnote-area';
+        area.style.maxHeight = `${placement.reservedHeight}px`;
+
+        getOrCreateFootnoteRule(area);
+        placement.definitions.forEach(definition => area.appendChild(definition));
+
+        element.style.setProperty('--qd-footnotes-height', `${placement.reservedHeight}px`);
+        element.appendChild(area);
     }
 
-    render(clone: Element) {
-        const anchors = clone.matches(ANCHOR_SELECTOR) ? [clone] : Array.from(clone.querySelectorAll(ANCHOR_SELECTOR));
-        anchors.forEach(anchor => this.place(anchor));
+    destroy(): void {
+        this.measurer?.remove();
+        this.measurer = null;
     }
 
-    private place(anchor: Element) {
-        const definition = this.footnotes.definitionOf(anchor);
-        const area = anchor.closest<HTMLElement>('.pagedjs_area');
-        if (!definition || !area || isCarriedOver(anchor, area)) return;
+    private measureHeight(definitions: HTMLElement[], inlineSize: number): number {
+        const measurer = this.getOrCreateMeasurer();
+        measurer.style.width = `${inlineSize}px`;
+        measurer.replaceChildren();
 
-        const footnoteArea = footnoteAreaOf(area);
-        if (!footnoteArea || definition.parentElement === footnoteArea.inner) return;
+        const area = document.createElement('div');
+        area.className = 'footnote-area footnote-area-measurer';
+        getOrCreateFootnoteRule(area);
+        definitions.forEach(definition => area.appendChild(definition.cloneNode(true)));
+        measurer.appendChild(area);
 
-        const previousArea = definition.closest<HTMLElement>('.pagedjs_area');
-        footnoteArea.inner.appendChild(definition);
-        updateFootnoteArea(area);
-        if (previousArea && previousArea !== area) updateFootnoteArea(previousArea);
+        const styles = getComputedStyle(area);
+        const margins = (parseFloat(styles.marginTop) || 0) + (parseFloat(styles.marginBottom) || 0);
+        const height = Math.ceil(area.getBoundingClientRect().height + margins);
+        measurer.replaceChildren();
+        return height;
     }
-}
 
-/** The paged.js footnote area of a page: the content box and the container definitions are placed into. */
-interface FootnoteArea {
-    content: HTMLElement;
-    inner: HTMLElement;
-}
-
-function footnoteAreaOf(area: HTMLElement): FootnoteArea | undefined {
-    const content = area.querySelector<HTMLElement>('.pagedjs_footnote_area > .pagedjs_footnote_content');
-    const inner = content?.querySelector<HTMLElement>('.pagedjs_footnote_inner_content');
-    return content && inner ? {content, inner} : undefined;
+    private getOrCreateMeasurer(): HTMLElement {
+        if (this.measurer && this.measurer.isConnected) return this.measurer;
+        const el = document.createElement('div');
+        el.setAttribute('aria-hidden', 'true');
+        el.style.position = 'fixed';
+        el.style.visibility = 'hidden';
+        el.style.pointerEvents = 'none';
+        el.style.top = '-99999px';
+        el.style.left = '0';
+        el.style.boxSizing = 'border-box';
+        document.body.appendChild(el);
+        this.measurer = el;
+        return el;
+    }
 }
 
 /**
- * Resizes the footnote area of a page to fit the definitions it holds, which shrinks the page content accordingly,
- * and shows or hides the area depending on whether it holds any definition.
- * @param area page area (`.pagedjs_area`) to update
+ * Walks a laid-out {@link Fragment} tree and collects every footnote anchor element
+ * that landed on this fragmentainer, in document order.
  */
-function updateFootnoteArea(area: HTMLElement) {
-    const footnoteArea = footnoteAreaOf(area);
-    if (!footnoteArea) return;
-    const {content, inner} = footnoteArea;
+export function collectAnchors(fragment: Fragment, inputBreakToken: BreakToken | null): Element[] {
+    const anchors: Element[] = [];
+    walkFragment(fragment, inputBreakToken, anchors);
+    return anchors;
+}
 
-    if (!inner.querySelector('.footnote-definition')) {
-        removeFootnoteRule(inner);
-        content.classList.add('pagedjs_footnote_empty');
-        area.style.setProperty('--pagedjs-footnotes-height', '0px');
+function walkFragment(fragment: Fragment, inputBreakToken: BreakToken | null, out: Element[]): void {
+    const node = fragment.node;
+    if (node?.isInlineNode) {
+        for (const {element, isAtomic} of fragment.inlineElements(inputBreakToken)) {
+            if (element.matches(ANCHOR_SELECTOR)) {
+                out.push(element);
+            } else if (isAtomic) {
+                element.querySelectorAll(ANCHOR_SELECTOR).forEach(match => out.push(match));
+            }
+        }
         return;
     }
 
-    getOrCreateFootnoteRule(inner);
-    // The empty state hides the content, which would measure as zero.
-    content.classList.remove('pagedjs_footnote_empty');
-    const height = content.scrollHeight + verticalMargins(content);
-    area.style.setProperty('--pagedjs-footnotes-height', `${Math.min(height, area.clientHeight * MAX_AREA_RATIO)}px`);
+    if (fragment.childFragments.length > 0) {
+        const childTokens = inputBreakToken?.childBreakTokens ?? [];
+        for (const child of fragment.childFragments) {
+            const childToken = child.node ? childTokens.find(t => t.node === child.node) ?? null : null;
+            walkFragment(child, childToken, out);
+        }
+        return;
+    }
+
+    const element = node?.element;
+    if (element) {
+        if (element.matches(ANCHOR_SELECTOR)) {
+            out.push(element);
+        } else {
+            element.querySelectorAll(ANCHOR_SELECTOR).forEach(match => out.push(match));
+        }
+    }
 }
 
-/**
- * @returns the sum of the vertical margins of the element, which the footnote area must make room for
- *          as paged.js's own footnote module does
- */
-function verticalMargins(element: HTMLElement): number {
-    const styles = getComputedStyle(element);
-    return (parseFloat(styles.marginTop) || 0) + (parseFloat(styles.marginBottom) || 0);
-}
-
-/**
- * @returns whether the anchor was rendered in the hidden overflow column of the page,
- *          meaning paged.js will carry it over to the next page
- */
-function isCarriedOver(anchor: Element, area: HTMLElement): boolean {
-    const content = area.querySelector('.pagedjs_page_content')?.getBoundingClientRect();
-    return !!content && content.width > 0 && isInOverflowColumn(anchor.getBoundingClientRect(), content.right);
+function uniqueDefinitions(anchors: Element[], footnotes: DetachedFootnotes): HTMLElement[] {
+    const seen = new Set<HTMLElement>();
+    const result: HTMLElement[] = [];
+    for (const anchor of anchors) {
+        const definition = footnotes.definitionOf(anchor);
+        if (definition && !seen.has(definition)) {
+            seen.add(definition);
+            result.push(definition);
+        }
+    }
+    return result;
 }

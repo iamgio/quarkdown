@@ -18,11 +18,11 @@ const {test, expect} = suite(__dirname);
 //   Page 5 (right, outside range):  red    (global)
 
 function getPage(page: import("@playwright/test").Page, index: number) {
-    return page.locator(".pagedjs_page").nth(index);
+    return page.locator("paged-page").nth(index);
 }
 
 function getArea(page: import("@playwright/test").Page, index: number) {
-    return getPage(page, index).locator(".pagedjs_area");
+    return getPage(page, index).locator(".page-box");
 }
 
 test("page 1 (right, outside range) has global red border", async (page) => {

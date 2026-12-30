@@ -29,10 +29,10 @@ describe('SplitFiguresPaged', () => {
 
     it('moves a top caption to the first portion', async () => {
         document.body.innerHTML = `
-      <figure data-ref="f1" data-split-to="f1">
+      <figure data-qd-split-id="figure-0" data-split-to="">
         <pre><code>A</code></pre>
       </figure>
-      <figure data-ref="f1" data-split-from="f1">
+      <figure data-qd-split-id="figure-0" data-split-from="">
         <pre><code>B</code></pre>
         <figcaption class="caption-top">My caption</figcaption>
       </figure>`;
@@ -46,10 +46,10 @@ describe('SplitFiguresPaged', () => {
 
     it('keeps a bottom caption on the last portion', async () => {
         document.body.innerHTML = `
-      <figure data-ref="f1" data-split-to="f1">
+      <figure data-qd-split-id="figure-0" data-split-to="">
         <pre><code>A</code></pre>
       </figure>
-      <figure data-ref="f1" data-split-from="f1">
+      <figure data-qd-split-id="figure-0" data-split-from="">
         <pre><code>B</code></pre>
         <figcaption class="caption-bottom">My caption</figcaption>
       </figure>`;
@@ -63,14 +63,14 @@ describe('SplitFiguresPaged', () => {
 
     it('moves a bottom caption from a middle portion to the last one', async () => {
         document.body.innerHTML = `
-      <figure data-ref="f1" data-split-to="f1">
+      <figure data-qd-split-id="figure-0" data-split-to="">
         <pre><code>A</code></pre>
       </figure>
-      <figure data-ref="f1" data-split-from="f1" data-split-to="f1">
+      <figure data-qd-split-id="figure-0" data-split-from="" data-split-to="">
         <pre><code>B</code></pre>
         <figcaption class="caption-bottom">My caption</figcaption>
       </figure>
-      <figure data-ref="f1" data-split-from="f1">
+      <figure data-qd-split-id="figure-0" data-split-from="">
         <pre><code>C</code></pre>
       </figure>`;
 
@@ -84,10 +84,10 @@ describe('SplitFiguresPaged', () => {
 
     it('moves a top caption to the first portion with content, dropping the empty one', async () => {
         document.body.innerHTML = `
-      <figure data-ref="f1" data-split-to="f1">
+      <figure data-qd-split-id="figure-0" data-split-to="">
         <figcaption class="caption-top">My caption</figcaption>
       </figure>
-      <figure data-ref="f1" data-split-from="f1">
+      <figure data-qd-split-id="figure-0" data-split-from="">
         <pre><code>A</code></pre>
       </figure>`;
 
@@ -101,10 +101,10 @@ describe('SplitFiguresPaged', () => {
 
     it('keeps a caption with an image-only portion', async () => {
         document.body.innerHTML = `
-      <figure data-ref="f1" data-split-to="f1">
+      <figure data-qd-split-id="figure-0" data-split-to="">
         <img src="image.png" alt="" />
       </figure>
-      <figure data-ref="f1" data-split-from="f1">
+      <figure data-qd-split-id="figure-0" data-split-from="">
         <figcaption class="caption-top">My caption</figcaption>
       </figure>`;
 
@@ -118,52 +118,52 @@ describe('SplitFiguresPaged', () => {
 
     it('removes the page of a dropped portion that was its only content', async () => {
         document.body.innerHTML = `
-      <div class="pagedjs_page"><div class="pagedjs_area"><div class="pagedjs_page_content"><div>
-        <figure data-ref="f1" data-split-to="f1">
+      <paged-page><fragment-container><div>
+        <figure data-qd-split-id="figure-0" data-split-to="">
           <pre><code>A</code></pre>
         </figure>
-      </div></div><div class="pagedjs_footnote_area"></div></div></div>
-      <div class="pagedjs_page"><div class="pagedjs_area"><div class="pagedjs_page_content"><div>
-        <figure data-ref="f1" data-split-from="f1">
+      </div></fragment-container></paged-page>
+      <paged-page><fragment-container><div>
+        <figure data-qd-split-id="figure-0" data-split-from="">
           <figcaption class="caption-bottom">My caption</figcaption>
         </figure>
-      </div></div><div class="pagedjs_footnote_area"></div></div></div>`;
+      </div></fragment-container></paged-page>`;
 
         await new SplitFiguresPaged(new DummyDocument()).onPostRendering();
 
         // The caption moved to the content portion; the caption-only page is gone.
-        expect(document.querySelectorAll('.pagedjs_page').length).toBe(1);
+        expect(document.querySelectorAll('paged-page').length).toBe(1);
         expect(document.querySelectorAll('figcaption').length).toBe(1);
         expect(document.querySelector('figure')?.querySelector('pre')).not.toBeNull();
     });
 
     it('keeps the page of a dropped portion that had sibling content', async () => {
         document.body.innerHTML = `
-      <div class="pagedjs_page"><div class="pagedjs_area"><div class="pagedjs_page_content"><div>
-        <figure data-ref="f1" data-split-to="f1">
+      <paged-page><fragment-container><div>
+        <figure data-qd-split-id="figure-0" data-split-to="">
           <pre><code>A</code></pre>
         </figure>
-      </div></div></div></div>
-      <div class="pagedjs_page"><div class="pagedjs_area"><div class="pagedjs_page_content"><div>
-        <figure data-ref="f1" data-split-from="f1">
+      </div></fragment-container></paged-page>
+      <paged-page><fragment-container><div>
+        <figure data-qd-split-id="figure-0" data-split-from="">
           <figcaption class="caption-bottom">My caption</figcaption>
         </figure>
         <p>Trailing paragraph</p>
-      </div></div></div></div>`;
+      </div></fragment-container></paged-page>`;
 
         await new SplitFiguresPaged(new DummyDocument()).onPostRendering();
 
         // Only the empty portion is removed: the page keeps its other content.
-        expect(document.querySelectorAll('.pagedjs_page').length).toBe(2);
+        expect(document.querySelectorAll('paged-page').length).toBe(2);
         expect(document.querySelector('p')).not.toBeNull();
     });
 
     it('leaves the caption untouched when no portion has content', async () => {
         document.body.innerHTML = `
-      <figure data-ref="f1" data-split-to="f1">
+      <figure data-qd-split-id="figure-0" data-split-to="">
         <figcaption class="caption-top">My caption</figcaption>
       </figure>
-      <figure data-ref="f1" data-split-from="f1">
+      <figure data-qd-split-id="figure-0" data-split-from="">
         <pre><code></code></pre>
       </figure>`;
 
@@ -176,7 +176,7 @@ describe('SplitFiguresPaged', () => {
 
     it('ignores figures that were not split', async () => {
         document.body.innerHTML = `
-      <figure data-ref="f1">
+      <figure data-qd-split-id="figure-0">
         <pre><code>A</code></pre>
         <figcaption class="caption-top">My caption</figcaption>
       </figure>`;

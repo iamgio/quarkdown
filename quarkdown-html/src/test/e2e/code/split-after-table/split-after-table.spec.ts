@@ -5,7 +5,7 @@ const {test, expect} = suite(__dirname);
 const LINE_COUNT = 20;
 
 test("keeps table and code lines intact around page breaks", async (page) => {
-    const pages = page.locator(".pagedjs_page");
+    const pages = page.locator("paged-page");
     await expect(pages).toHaveCount(3);
 
     // The table is intact, with its header row and content.

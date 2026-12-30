@@ -41,13 +41,9 @@ testMatrix(
                 const container = containers.nth(i);
 
                 if (docType === "paged") {
-                    const margin = container.locator(`.pagedjs_margin-${suffix}`);
-                    await expect(margin).toHaveClass(/hasContent/);
-
-                    const content = margin.locator("> .pagedjs_margin-content");
+                    const content = container.locator(`:scope > [slot="${suffix}"]`);
                     await expect(content).toBeAttached();
                     await expect(content).toHaveClass(/page-margin-content/);
-                    await expect(margin.locator("> *")).toHaveCount(1);
 
                     await assertMarginContent(content, marginName);
                 } else {

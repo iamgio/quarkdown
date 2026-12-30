@@ -5,7 +5,7 @@ const {test, expect} = suite(__dirname);
 const LINE_COUNT = 20;
 
 test("shows a top caption once, on the first portion of a split code block", async (page) => {
-    const pages = page.locator(".pagedjs_page");
+    const pages = page.locator("paged-page");
     await expect(pages).toHaveCount(3);
 
     // The code block is split across all pages, with no line lost.

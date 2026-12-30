@@ -20,7 +20,7 @@ testMatrix(
             const bodyBg = await body.evaluate((el) => getComputedStyle(el).backgroundColor);
             expect(bodyBg).not.toBe(bgColor);
 
-            const pagedPage = page.locator(".pagedjs_page");
+            const pagedPage = page.locator("paged-page");
             await expect(pagedPage).toHaveCSS("background-color", bgColor);
         } else {
             // Non-paged: body has --qd-background-color
@@ -118,18 +118,18 @@ testMatrix(
     "renders paged layout correctly",
     ["paged"],
     async (page) => {
-        const pages = page.locator(".pagedjs_pages");
-        const pagedPage = page.locator(".pagedjs_page");
+        const pages = page.locator("paged-document");
+        const pagedPage = page.locator("paged-page");
 
         await expect(pages).toBeAttached();
         await expect(pagedPage).toHaveCount(1);
 
-        // Page number attributes start from 1 and match
-        await expect(pagedPage).toHaveAttribute("data-page-number", "1");
+        // Page number attributes start from 0 (index) / 1 (display)
+        await expect(pagedPage).toHaveAttribute("index", "0");
         await expect(pagedPage).toHaveAttribute("data-display-page-number", "1");
 
         // Content is in correct location
-        const contentDiv = pagedPage.locator(".pagedjs_area > .pagedjs_page_content > div");
+        const contentDiv = pagedPage.locator("fragment-container > div");
         await expect(contentDiv).toBeAttached();
 
         // Content contains the heading

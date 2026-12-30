@@ -8,19 +8,16 @@ testMatrix(
     ["plain", "paged"],
     async (page, docType) => {
         if (docType === "paged") {
-            const target= getPageSizeTarget(page, docType);
-            const marginTop = target.locator(".pagedjs_margin-top");
-            const marginLeft = target.locator(".pagedjs_margin-left");
-
-            const marginTopBox = await marginTop.boundingBox();
-            const marginLeftBox = await marginLeft.boundingBox();
-            expect(marginTopBox).not.toBeNull();
-            expect(marginLeftBox).not.toBeNull();
+            const target = getPageSizeTarget(page, docType);
+            const pageBox = await target.boundingBox();
+            const areaBox = await target.locator(".page-box").boundingBox();
+            expect(pageBox).not.toBeNull();
+            expect(areaBox).not.toBeNull();
 
             // Vertical margin: 50px
-            expect(marginTopBox!.height).toBeCloseTo(50, 0);
+            expect(areaBox!.y - pageBox!.y).toBeCloseTo(50, 0);
             // Horizontal margin: 100px
-            expect(marginLeftBox!.width).toBeCloseTo(100, 0);
+            expect(areaBox!.x - pageBox!.x).toBeCloseTo(100, 0);
         } else {
             const target = page.locator("body");
             await expect(target).toHaveCSS("margin-top", "50px");

@@ -5,7 +5,7 @@ const {test, expect} = suite(__dirname);
 const TOTAL_ITEMS = 9;
 
 test("list splits correctly across pages", async (page) => {
-    const pages = page.locator(".pagedjs_page");
+    const pages = page.locator("paged-page");
     await expect(pages).toHaveCount(2);
 
     const firstPageItems = pages.nth(0).locator("li");

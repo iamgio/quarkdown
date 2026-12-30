@@ -3,11 +3,11 @@ import {suite} from "../../quarkdown";
 const {test, expect} = suite(__dirname);
 
 function getPageContent(page: import("@playwright/test").Page, index: number) {
-    return page.locator(".pagedjs_page").nth(index);
+    return page.locator("paged-page").nth(index);
 }
 
 test("document has exactly three pages", async (page) => {
-    const pages = page.locator(".pagedjs_page");
+    const pages = page.locator("paged-page");
     await expect(pages).toHaveCount(3);
 });
 
