@@ -210,10 +210,12 @@ data class JlinkTarget(
     val id: String,
     /** Used as suffix for per-target task names, e.g. `bundleRuntimeLinuxX64`. */
     val taskSuffix: String,
-    /** Filename of the Temurin JDK archive on Adoptium's GitHub releases. */
+    /** Filename of the JDK archive, downloaded from [jdkBaseUrl]. */
     val jdkArchive: String,
     /** Path within the extracted archive to JAVA_HOME (its `jmods/` parent). */
     val jdkHomeRelative: String,
+    /** Base URL of [jdkArchive]. If `null`, Adoptium's Temurin GitHub releases are used. */
+    val jdkBaseUrl: String? = null,
 )
 
 val jdkVersion = providers.gradleProperty("bundledJdkVersion").get()!!
@@ -252,6 +254,14 @@ val jlinkTargets =
             taskSuffix = "WindowsX64",
             jdkArchive = "OpenJDK17U-jdk_x64_windows_hotspot_$jdkFileVersion.zip",
             jdkHomeRelative = "jdk-$jdkVersion",
+        ),
+        // Temurin 17 has no Windows ARM64 build: Microsoft's OpenJDK build of the same version is used instead.
+        JlinkTarget(
+            id = "windows-aarch64",
+            taskSuffix = "WindowsAarch64",
+            jdkArchive = "microsoft-jdk-${jdkVersion.substringBefore("+")}-windows-aarch64.zip",
+            jdkHomeRelative = "jdk-$jdkVersion",
+            jdkBaseUrl = "https://aka.ms/download-jdk/",
         ),
     )
 
@@ -337,7 +347,7 @@ jlinkTargets.forEach { target ->
     val downloadJdkTask =
         tasks.register("downloadJdk${target.taskSuffix}") {
             group = "distribution"
-            description = "Downloads and extracts the Temurin JDK for ${target.id} (used for jlink cross-compilation)."
+            description = "Downloads and extracts the JDK for ${target.id} (used for jlink cross-compilation)."
             outputs.dir(jdkRoot)
 
             doLast {
@@ -348,7 +358,7 @@ jlinkTargets.forEach { target ->
                 delete(rootDir)
                 rootDir.mkdirs()
                 val archive = File(rootDir, target.jdkArchive)
-                ant.invokeMethod("get", mapOf("src" to "$jdkBaseUrl${target.jdkArchive}", "dest" to archive))
+                ant.invokeMethod("get", mapOf("src" to "${target.jdkBaseUrl ?: jdkBaseUrl}${target.jdkArchive}", "dest" to archive))
 
                 when {
                     archive.name.endsWith(".tar.gz") -> {

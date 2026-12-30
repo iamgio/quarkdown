@@ -79,6 +79,8 @@ jobs:
             os: macos-latest
           - target: windows-x64
             os: windows-latest
+          - target: windows-aarch64
+            os: windows-11-arm
     runs-on: ${{ matrix.os }}
     steps:
       - name: Download distributions
