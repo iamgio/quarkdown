@@ -84,7 +84,9 @@ class HtmlDocumentStylesheet(
             }
 
         return stylesheet {
-            for (selector in scopedSelectors ?: listOf("body")) {
+            val defaultSelectors =
+                if (document.type == DocumentType.PAGED) PrintCssPageSelectors.toCss(null) else listOf("body")
+            for (selector in scopedSelectors ?: defaultSelectors) {
                 rule(selector) {
                     "--qd-content-width" value format.pageWidth
                     "--qd-column-count" value format.columnCount?.toString()
@@ -116,6 +118,11 @@ class HtmlDocumentStylesheet(
             }
 
             if (!isScoped) {
+                if (document.type == DocumentType.PAGED && format.columnCount != null) {
+                    rule("body") {
+                        "--qd-column-count" value format.columnCount.toString()
+                    }
+                }
                 rule(
                     "body.quarkdown-plain.quarkdown-plain",
                     "body.quarkdown-docs.quarkdown-docs",
@@ -135,6 +142,17 @@ class HtmlDocumentStylesheet(
                         "size" value "${format.pageWidth?.asCSS ?: "auto"} ${format.pageHeight?.asCSS ?: "auto"}"
                     }
                     "margin" value (format.margin?.asCSS ?: if (document.type == DocumentType.PLAIN) "0" else null)
+                    if (document.type == DocumentType.PAGED) {
+                        "padding" sides format.padding
+                        format.contentBorderWidth?.let {
+                            "border-width" value it
+                            "border-style" value "solid"
+                        }
+                        format.contentBorderColor?.let {
+                            "border-color" value it
+                            "border-style" value "solid"
+                        }
+                    }
                 }
             }
         }

@@ -20,7 +20,7 @@ testMatrix(
     "does not create a blank page before the table of contents",
     ["paged"],
     async (page) => {
-        const pages = page.locator(".pagedjs_page");
+        const pages = page.locator("paged-page");
 
         await expect(pages).toHaveCount(2);
         await expect(pages.first().getByRole("link", {name: "Heading"})).toHaveCSS("color", "rgb(255, 0, 0)");

@@ -21,7 +21,7 @@ body.quarkdown {
   font-size: var(--qd-main-font-size);
   @include font.global-font-family();
 
-  &:not(.quarkdown-paged), &.quarkdown-paged .pagedjs_page {
+  &:not(.quarkdown-paged), &.quarkdown-paged paged-page {
     background-color: var(--qd-background-color);
   }
 
@@ -353,16 +353,24 @@ body.quarkdown {
 
   // Paged viewport
   &.quarkdown-paged {
-    .pagedjs_pages {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3mm;
+    @media screen, pagedjs-ignore {
+      paged-document {
+        display: flex;
+        flex-direction: column;
+        align-items: safe center;
+        gap: 3mm;
+        padding: 3mm 0;
+      }
     }
 
-    .pagedjs_area {
-      @include content-area-border;
-      @include content-area-padding;
+    fragment-container {
+      position: relative;
+      --qd-horizontal-alignment-global: inherit;
+      --qd-horizontal-alignment-local: inherit;
+      --qd-horizontal-alignment-list-items: inherit;
+      --qd-content-width: inherit;
+      --qd-column-count: inherit;
+      --qd-background-color: inherit;
     }
   }
 }

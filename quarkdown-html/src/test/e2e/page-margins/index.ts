@@ -51,7 +51,7 @@ export const DOCS_CONTAINERS: Record<string, string> = DOCS_MARGIN_CONTAINERS;
  */
 export function getPageContainers(page: Page, docType: string): Locator {
     return docType === "paged"
-        ? page.locator(".pagedjs_page")
+        ? page.locator("paged-page")
         : page.locator(".reveal .slide-background");
 }
 
@@ -61,7 +61,7 @@ export function getPageContainers(page: Page, docType: string): Locator {
 export function getMarginContent(container: Locator, docType: string, marginName: string): Locator {
     const suffix = MARGIN_SUFFIX[marginName];
     if (docType === "paged") {
-        return container.locator(`.pagedjs_margin-${suffix} > .pagedjs_margin-content`);
+        return container.locator(`:scope > [slot="${suffix}"]`);
     }
     return container.locator(`.page-margin-${suffix}.page-margin-content`);
 }

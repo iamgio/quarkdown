@@ -9,7 +9,7 @@ testMatrix(
         const expectedPageCount = 3;
         switch (docType) {
             case "paged":
-                await expect(page.locator(".pagedjs_page")).toHaveCount(expectedPageCount);
+                await expect(page.locator("paged-page")).toHaveCount(expectedPageCount);
                 break;
             case "slides":
             case "slides-print":

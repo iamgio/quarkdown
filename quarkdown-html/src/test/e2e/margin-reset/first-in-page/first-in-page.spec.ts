@@ -6,7 +6,7 @@ testMatrix(
     "first heading on each page has zero margin-top",
     ["paged"],
     async (page) => {
-        const pages = page.locator(".pagedjs_page");
+        const pages = page.locator("paged-page");
         await expect(pages).toHaveCount(3);
 
         // Page 1: # 1 (first, margin-top = 0), # 2 (not first), ## 3 (not first)

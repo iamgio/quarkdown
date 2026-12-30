@@ -6,7 +6,7 @@ testMatrix(
     "first heading on each page respects margin-top set via .css",
     ["paged"],
     async (page) => {
-        const pages = page.locator(".pagedjs_page");
+        const pages = page.locator("paged-page");
         await expect(pages).toHaveCount(3);
 
         await expect(pages.nth(0).locator("h1")).toHaveCSS("margin-top", "60px");

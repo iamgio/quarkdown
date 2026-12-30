@@ -31,11 +31,11 @@ describe('SplitTablesPaged', () => {
 
     it('moves a top caption to the first portion', async () => {
         document.body.innerHTML = `
-      <table data-ref="t1" data-split-to="t1">
+      <table data-qd-split-id="table-0" data-split-to="">
         ${HEADER}
         <tbody><tr><td>A</td><td>1</td></tr></tbody>
       </table>
-      <table data-ref="t1" data-split-from="t1">
+      <table data-qd-split-id="table-0" data-split-from="">
         <tbody><tr><td>B</td><td>2</td></tr></tbody>
         <caption class="caption-top">My caption</caption>
       </table>`;
@@ -49,11 +49,11 @@ describe('SplitTablesPaged', () => {
 
     it('keeps a bottom caption on the last portion', async () => {
         document.body.innerHTML = `
-      <table data-ref="t1" data-split-to="t1">
+      <table data-qd-split-id="table-0" data-split-to="">
         ${HEADER}
         <tbody><tr><td>A</td><td>1</td></tr></tbody>
       </table>
-      <table data-ref="t1" data-split-from="t1">
+      <table data-qd-split-id="table-0" data-split-from="">
         <tbody><tr><td>B</td><td>2</td></tr></tbody>
         <caption class="caption-bottom">My caption</caption>
       </table>`;
@@ -67,7 +67,7 @@ describe('SplitTablesPaged', () => {
 
     it('ignores tables that were not split', async () => {
         document.body.innerHTML = `
-      <table data-ref="t1">
+      <table data-qd-split-id="table-0">
         ${HEADER}
         <tbody><tr><td>A</td><td>1</td></tr></tbody>
         <caption class="caption-top">My caption</caption>

@@ -3,7 +3,7 @@ import {suite} from "../../quarkdown";
 const {test, expect} = suite(__dirname);
 
 test("splits code block across pages", async (page) => {
-    const pages = page.locator(".pagedjs_page");
+    const pages = page.locator("paged-page");
     await expect(pages).toHaveCount(2);
 
     // Each page has one code block
@@ -14,7 +14,7 @@ test("splits code block across pages", async (page) => {
 });
 
 test("continues line numbers across split", async (page) => {
-    const pages = page.locator(".pagedjs_page");
+    const pages = page.locator("paged-page");
 
     // First page has lines 1, 2
     const firstPageLineNumbers = pages.nth(0).locator(".hljs-ln-n");
@@ -30,7 +30,7 @@ test("continues line numbers across split", async (page) => {
 });
 
 test("preserves indentation across split", async (page) => {
-    const pages = page.locator(".pagedjs_page");
+    const pages = page.locator("paged-page");
 
     // Get all code lines from both pages
     const firstPageLines = pages.nth(0).locator("pre code.hljs .hljs-ln-code");

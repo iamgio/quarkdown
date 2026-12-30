@@ -3,7 +3,7 @@ import {suite} from "../../quarkdown";
 const {test, expect} = suite(__dirname);
 
 test("shows a bottom caption once, on the last portion of a split table", async (page) => {
-    const pages = page.locator(".pagedjs_page");
+    const pages = page.locator("paged-page");
     await expect(pages).toHaveCount(2);
 
     // The caption appears exactly once in the whole document.

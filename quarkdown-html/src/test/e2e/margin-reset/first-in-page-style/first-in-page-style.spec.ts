@@ -6,7 +6,7 @@ testMatrix(
     "first heading respects inline margin while unstyled first elements keep zero margin-top",
     ["paged"],
     async (page) => {
-        const pages = page.locator(".pagedjs_page");
+        const pages = page.locator("paged-page");
         await expect(pages).toHaveCount(4);
 
         // Page 1: .heading with explicit margin-top

@@ -21,10 +21,12 @@
   }
 }
 
-// Keeping the footnote container a plain block makes the reserved height match the rendered one (#746).
-.pagedjs_footnote_inner_content {
-  column-width: auto !important;
-  column-gap: normal !important;
+.quarkdown-paged fragment-container > .footnote-area {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .quarkdown-slides .footnote-area {

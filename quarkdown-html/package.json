@@ -30,7 +30,7 @@
     "katex": "^0.19.1",
     "mermaid": "^11.17.2",
     "minisearch": "^7.2.0",
-    "pagedjs": "^0.4.3",
+    "pagedjs": "1.0.0-alpha.4",
     "reveal.js": "^6.0.2",
     "romans": "^3.1.0",
     "vitest": "^5.1.2"

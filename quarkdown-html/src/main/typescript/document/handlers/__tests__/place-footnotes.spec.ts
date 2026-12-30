@@ -1,130 +1,125 @@
-import {beforeEach, describe, expect, it} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it} from 'vitest';
+import type {Fragment} from 'pagedjs';
 import {PlaceFootnotes} from "../paged/node/place-footnotes";
 import {DetachedFootnotes} from "../footnotes/detached-footnotes";
 
-/** Markup of an empty paged.js page, as the page template renders it. */
-function pageMarkup(id: string): string {
-    return `
-      <div class="pagedjs_page" id="${id}"><div class="pagedjs_area">
-        <div class="pagedjs_page_content"><div></div></div>
-        <div class="pagedjs_footnote_area">
-          <div class="pagedjs_footnote_content pagedjs_footnote_empty">
-            <div class="pagedjs_footnote_inner_content"></div>
-          </div>
-        </div>
-      </div></div>`;
+function mockBlockFragment(element: Element, children: Fragment[] = []): Fragment {
+    return {
+        node: {element, isInlineNode: false},
+        blockSize: 100,
+        inlineSize: 400,
+        childFragments: children,
+        breakToken: null,
+        inlineElements: () => [],
+    };
 }
 
-/** Stubs a layout read that happy-dom does not compute. */
-function stub(element: Element, property: string, value: number | (() => Partial<DOMRect>)) {
-    Object.defineProperty(element, property, {get: () => value, configurable: true});
-}
-
-function area(pageId: string): HTMLElement {
-    return document.querySelector<HTMLElement>(`#${pageId} .pagedjs_area`)!;
-}
-
-function footnoteContent(pageId: string): HTMLElement {
-    return area(pageId).querySelector<HTMLElement>('.pagedjs_footnote_content')!;
+function mockInlineFragment(elements: Element[]): Fragment {
+    return {
+        node: {isInlineNode: true},
+        blockSize: 20,
+        inlineSize: 400,
+        childFragments: [],
+        breakToken: null,
+        inlineElements: () => elements.map(element => ({element, isAtomic: false, isContinuation: false})),
+    };
 }
 
 describe('PlaceFootnotes', () => {
     let handler: PlaceFootnotes;
     let definition: HTMLElement;
-    let source: HTMLElement;
+    let reference: HTMLElement;
+    let originalGetBoundingClientRect: typeof Element.prototype.getBoundingClientRect;
 
     beforeEach(() => {
-        document.body.innerHTML = pageMarkup('page-1') + pageMarkup('page-2');
-        source = document.createElement('p');
+        document.body.innerHTML = '';
+        const source = document.createElement('p');
         source.innerHTML = 'Text<sup class="footnote-reference" data-definition="def-1">1</sup> more';
+        reference = source.querySelector<HTMLElement>('.footnote-reference')!;
         definition = document.createElement('span');
         definition.className = 'footnote-definition';
         definition.id = 'def-1';
         definition.textContent = 'Note';
+
         const detached = new DetachedFootnotes();
-        detached.detach([{reference: source.querySelector('.footnote-reference')!, definition}]);
+        detached.detach([{reference, definition}]);
         handler = new PlaceFootnotes(detached);
-        for (const pageId of ['page-1', 'page-2']) {
-            stub(footnoteContent(pageId), 'scrollHeight', 40);
-            stub(area(pageId), 'clientHeight', 1000);
-        }
+
+        originalGetBoundingClientRect = Element.prototype.getBoundingClientRect;
+        Element.prototype.getBoundingClientRect = function () {
+            if (this.classList.contains('footnote-area-measurer')) {
+                return {height: 40, width: 400, top: 0, left: 0, right: 400, bottom: 40, x: 0, y: 0, toJSON: () => ({})} as DOMRect;
+            }
+            return originalGetBoundingClientRect.call(this);
+        };
     });
 
-    /** Clones the source paragraph into the given page, as paged.js does, and lets the handler render it. */
-    function renderInto(pageId: string): HTMLElement {
-        const clone = source.cloneNode(true) as HTMLElement;
-        area(pageId).querySelector('.pagedjs_page_content > div')!.appendChild(clone);
-        expect(handler.accepts(clone)).toBe(true);
-        handler.render(clone, source);
-        return clone;
-    }
+    afterEach(() => {
+        Element.prototype.getBoundingClientRect = originalGetBoundingClientRect;
+        handler.destroy();
+    });
 
-    it('accepts only nodes holding an anchor reference', () => {
-        expect(handler.accepts(document.createTextNode('text'))).toBe(false);
+    it('returns null when a fragment has no footnote anchors', () => {
         const plain = document.createElement('p');
         plain.innerHTML = '<sup class="footnote-reference" data-definition="def-1">1</sup>';
-        expect(handler.accepts(plain)).toBe(false);
-        expect(handler.accepts(source)).toBe(true);
+        const fragment = mockBlockFragment(plain);
+
+        const result = handler.afterLayout({
+            fragment,
+            data: undefined,
+            breakToken: null,
+            constraintSpace: {availableInlineSize: 400, availableBlockSize: 1000, fragmentainerBlockSize: 1000},
+        });
+
+        expect(result).toBeNull();
     });
 
-    it('places the definition into the footnote area of the page of its anchor', () => {
-        renderInto('page-1');
+    it('reserves space and renders the definition into a footnote-area with rule', () => {
+        const fragment = mockInlineFragment([reference]);
+        const layout = handler.afterLayout({
+            fragment,
+            data: undefined,
+            breakToken: null,
+            constraintSpace: {availableInlineSize: 400, availableBlockSize: 1000, fragmentainerBlockSize: 1000},
+        });
 
-        expect(definition.closest('.pagedjs_page')!.id).toBe('page-1');
-        expect(definition.parentElement!.className).toBe('pagedjs_footnote_inner_content');
-        expect(definition.previousElementSibling!.className).toBe('footnote-rule');
-        expect(footnoteContent('page-1').classList.contains('pagedjs_footnote_empty')).toBe(false);
-        expect(area('page-1').style.getPropertyValue('--pagedjs-footnotes-height')).toBe('40px');
+        expect(layout).not.toBeNull();
+        expect(layout!.reserved?.blockEnd).toBe(48); // 40px measured + 8px gap
+
+        const container = document.createElement('fragment-container');
+        document.body.appendChild(container);
+        handler.renderFragment({element: container, fragment, data: layout!.data});
+
+        const area = container.querySelector<HTMLElement>('.footnote-area')!;
+        expect(area).not.toBeNull();
+        expect(area.querySelector('.footnote-rule')).not.toBeNull();
+        expect(area.querySelector('#def-1')).toBe(definition);
+        expect(container.style.getPropertyValue('--qd-footnotes-height')).toBe('48px');
     });
 
-    it('does not move the definition when its anchor is rendered again on the same page', () => {
-        renderInto('page-1');
-        const inner = definition.parentElement;
+    it('deduplicates repeated references to the same footnote on one page', () => {
+        const fragment = mockInlineFragment([reference, reference]);
+        const layout = handler.afterLayout({
+            fragment,
+            data: undefined,
+            breakToken: null,
+            constraintSpace: {availableInlineSize: 400, availableBlockSize: 1000, fragmentainerBlockSize: 1000},
+        });
 
-        renderInto('page-1');
-
-        expect(definition.parentElement).toBe(inner);
+        const container = document.createElement('fragment-container');
+        handler.renderFragment({element: container, fragment, data: layout!.data});
+        expect(container.querySelectorAll('.footnote-definition')).toHaveLength(1);
     });
 
-    it('moves the definition along when its anchor is rendered on a later page', () => {
-        renderInto('page-1');
+    it('caps the footnote area at half the fragmentainer block size', () => {
+        const fragment = mockInlineFragment([reference]);
+        const layout = handler.afterLayout({
+            fragment,
+            data: undefined,
+            breakToken: null,
+            constraintSpace: {availableInlineSize: 400, availableBlockSize: 60, fragmentainerBlockSize: 60},
+        });
 
-        renderInto('page-2');
-
-        expect(definition.closest('.pagedjs_page')!.id).toBe('page-2');
-        expect(area('page-2').style.getPropertyValue('--pagedjs-footnotes-height')).toBe('40px');
-        expect(area('page-1').style.getPropertyValue('--pagedjs-footnotes-height')).toBe('0px');
-        expect(footnoteContent('page-1').classList.contains('pagedjs_footnote_empty')).toBe(true);
-        expect(footnoteContent('page-1').querySelector('.footnote-rule')).toBeNull();
-    });
-
-    it('ignores anchors rendered in the overflow column', () => {
-        const content = area('page-1').querySelector<HTMLElement>('.pagedjs_page_content')!;
-        stub(content, 'getBoundingClientRect', () => ({left: 0, right: 400, width: 400}));
-        const clone = source.cloneNode(true) as HTMLElement;
-        content.firstElementChild!.appendChild(clone);
-        stub(clone.querySelector('.footnote-reference')!, 'getBoundingClientRect', () => ({left: 1400}));
-
-        handler.render(clone, source);
-
-        expect(definition.isConnected).toBe(false);
-    });
-
-    it('includes the vertical margins of the footnote content in the reserved height, like paged.js', () => {
-        const content = footnoteContent('page-1');
-        content.style.marginTop = '10px';
-        content.style.marginBottom = '4px';
-
-        renderInto('page-1');
-
-        expect(area('page-1').style.getPropertyValue('--pagedjs-footnotes-height')).toBe('54px');
-    });
-
-    it('caps the footnote area at half the page area', () => {
-        stub(area('page-1'), 'clientHeight', 60);
-
-        renderInto('page-1');
-
-        expect(area('page-1').style.getPropertyValue('--pagedjs-footnotes-height')).toBe('30px');
+        expect(layout!.reserved?.blockEnd).toBe(30);
     });
 });

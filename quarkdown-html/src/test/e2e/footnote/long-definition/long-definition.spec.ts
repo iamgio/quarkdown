@@ -11,12 +11,12 @@ testMatrix(
         await expect(definition).toHaveCount(1);
 
         const placement = await definition.evaluate(element => {
-            const pageElement = element.closest<HTMLElement>(".pagedjs_page")!;
+            const pageElement = element.closest<HTMLElement>("paged-page")!;
             const reference = document.querySelector(`.footnote-reference[data-definition="${element.id}"]`)!;
-            const area = pageElement.querySelector<HTMLElement>(".pagedjs_area")!;
+            const area = pageElement.querySelector<HTMLElement>("fragment-container")!;
             return {
-                samePage: reference.closest(".pagedjs_page") === pageElement,
-                reservedHeight: parseFloat(area.style.getPropertyValue("--pagedjs-footnotes-height")),
+                samePage: reference.closest("paged-page") === pageElement,
+                reservedHeight: parseFloat(area.style.getPropertyValue("--qd-footnotes-height")),
                 definitionHeight: element.getBoundingClientRect().height,
             };
         });
@@ -32,7 +32,7 @@ testMatrix(
     async (page) => {
         const link = page.locator(".footnote-definition a");
         const linkBox = (await link.boundingBox())!;
-        const areaBox = (await page.locator(".pagedjs_footnote_area").first().boundingBox())!;
+        const areaBox = (await page.locator(".footnote-area").first().boundingBox())!;
         expect(linkBox.x + linkBox.width).toBeLessThanOrEqual(areaBox.x + areaBox.width + 1);
     },
 );

@@ -82,12 +82,12 @@ export abstract class SplitCaptionedElementsPaged<T extends HTMLElement = HTMLEl
         // The portion is the page's only content if every ancestor up to the
         // page content area contains nothing but the chain leading to the portion.
         let top: Element = portion;
-        while (top.parentElement?.children.length === 1 && !top.classList.contains('pagedjs_page_content')) {
+        while (top.parentElement?.children.length === 1 && top.tagName !== 'FRAGMENT-CONTAINER') {
             top = top.parentElement;
         }
 
-        const soleContent = top.classList.contains('pagedjs_page_content');
-        (soleContent ? portion.closest('.pagedjs_page') : portion)?.remove();
+        const soleContent = top.tagName === 'FRAGMENT-CONTAINER';
+        (soleContent ? portion.closest('paged-page') : portion)?.remove();
     }
 
     protected adjust(splitElements: SplitElement<T>[]) {

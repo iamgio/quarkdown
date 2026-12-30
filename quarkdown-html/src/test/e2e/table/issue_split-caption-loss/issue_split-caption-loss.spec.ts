@@ -9,11 +9,11 @@ const ROW_COUNT = 78;
 // the caption landed in the last portion, and moving it back to the first portion
 // after pagination pushed the portion's bottom rows into a hidden overflow column.
 test("splitting a numbered table with a top caption loses no rows", async (page) => {
-    const pages = page.locator(".pagedjs_page");
+    const pages = page.locator("paged-page");
     expect(await pages.count()).toBeGreaterThan(1);
 
     // Every row is present.
-    const rows = page.locator(".pagedjs_page table > tbody > tr");
+    const rows = page.locator("paged-page table > tbody > tr");
     await expect(rows).toHaveCount(ROW_COUNT);
 
     // The numbered caption appears once, on the first portion of the table.
@@ -24,7 +24,7 @@ test("splitting a numbered table with a top caption loses no rows", async (page)
     // Every row lies within its page's content area, not in an invisible overflow column.
     for (const row of await rows.all()) {
         const rowBox = await row.boundingBox();
-        const areaBox = await row.locator("xpath=ancestor::*[contains(@class, 'pagedjs_area')]").boundingBox();
+        const areaBox = await row.locator("xpath=ancestor::fragment-container").boundingBox();
         expect(rowBox).not.toBeNull();
         expect(areaBox).not.toBeNull();
         expect(rowBox!.x).toBeGreaterThanOrEqual(areaBox!.x - 1);

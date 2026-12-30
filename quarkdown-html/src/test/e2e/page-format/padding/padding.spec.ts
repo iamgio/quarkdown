@@ -9,7 +9,7 @@ testMatrix(
     async (page, docType) => {
         let target = getPageSizeTarget(page, docType);
         if (docType === "paged") {
-            target = target.locator(".pagedjs_area");
+            target = target.locator(".page-box");
         } else if (docType === "slides") {
             target = target.locator(".slides > section").first();
         } else if (docType === "slides-print") {

@@ -3,15 +3,21 @@
 }
 
 body.quarkdown-paged {
-  // Paged rendering is not yet complete
-  &:not(:has(.pagedjs_page)) {
-    opacity: 0;
-  }
-
   @media screen, pagedjs-ignore {
-    background-color: lightgray;
+    // Hide unpaginated content before pagination completes.
+    // Target children rather than body so pagedjs does not copy opacity: 0 onto fragment-container.
+    &:not(:has(paged-page)) > * {
+      opacity: 0;
+    }
 
-    .pagedjs_page {
+    // Scope viewport background to after pagination so pagedjs does not copy it onto fragment-container.
+    &:has(paged-page) {
+      background-color: lightgray;
+    }
+
+    paged-page {
+      outline: none;
+      margin: 0;
       box-shadow: 0 16px 48px rgba(0, 0, 0, 0.1);
     }
   }

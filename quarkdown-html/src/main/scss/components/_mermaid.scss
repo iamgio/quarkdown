@@ -4,12 +4,14 @@
   }
 
   &.quarkdown-paged {
+    $page-content-height: calc(var(--paged-height, 11in) - var(--paged-margin-top, 0px) - var(--paged-margin-bottom, 0px));
+
     .mermaid > svg {
-      max-height: var(--pagedjs-pagebox-height);
+      max-height: $page-content-height;
     }
 
     figure:has(figcaption) .mermaid > svg {
-      max-height: calc(var(--pagedjs-pagebox-height) - 100px);
+      max-height: calc(#{$page-content-height} - 100px);
     }
   }
 

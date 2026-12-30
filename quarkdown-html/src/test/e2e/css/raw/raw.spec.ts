@@ -18,7 +18,7 @@ testMatrix(
     "does not create a blank page before the first heading",
     ["paged"],
     async (page) => {
-        const pages = page.locator(".pagedjs_page");
+        const pages = page.locator("paged-page");
 
         await expect(pages).toHaveCount(1);
         await expect(pages.first().getByRole("heading", {name: "Heading"})).toBeVisible();

@@ -45,7 +45,7 @@ testMatrix(
                 break;
             }
             case "paged": {
-                const footnoteArea = page.locator(".pagedjs_area .pagedjs_footnote_area");
+                const footnoteArea = page.locator("fragment-container > .footnote-area");
                 await expect(footnoteArea.locator(".footnote-definition")).toHaveCount(4);
                 break;
             }

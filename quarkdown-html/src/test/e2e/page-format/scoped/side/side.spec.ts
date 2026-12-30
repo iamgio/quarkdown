@@ -9,17 +9,17 @@ const {test, expect} = suite(__dirname);
 
 // Helper to get the first page of each side.
 function getLeftPage(page: import("@playwright/test").Page) {
-    return page.locator(".pagedjs_left_page").first();
+    return page.locator("paged-page[verso]").first();
 }
 
 function getRightPage(page: import("@playwright/test").Page) {
-    return page.locator(".pagedjs_right_page").first();
+    return page.locator("paged-page[recto]").first();
 }
 
 test("global format applies border and alignment to all pages", async (page) => {
     // The first page is a right page in paged.js (recto).
-    const firstPage = page.locator(".pagedjs_page").first();
-    const area = firstPage.locator(".pagedjs_area");
+    const firstPage = page.locator("paged-page").first();
+    const area = firstPage.locator(".page-box");
 
     // Global border: left 1cm, color red.
     await expect(area).toHaveCSS("border-left-style", "solid");
@@ -27,14 +27,14 @@ test("global format applies border and alignment to all pages", async (page) => 
 
 test("left page has green border color", async (page) => {
     const leftPage = getLeftPage(page);
-    const area = leftPage.locator(".pagedjs_area");
+    const area = leftPage.locator(".page-box");
 
     await expect(area).toHaveCSS("border-left-color", "rgb(0, 128, 0)");
 });
 
 test("right page has blue border color", async (page) => {
     const rightPage = getRightPage(page);
-    const area = rightPage.locator(".pagedjs_area");
+    const area = rightPage.locator(".page-box");
 
     await expect(area).toHaveCSS("border-left-color", "rgb(0, 0, 255)");
 });
@@ -57,14 +57,15 @@ test("left page has smaller margin than global", async (page) => {
     const leftPage = getLeftPage(page);
     const rightPage = getRightPage(page);
 
-    const leftMargin = leftPage.locator(".pagedjs_margin-left");
-    const rightMargin = rightPage.locator(".pagedjs_margin-left");
-
-    const leftBox = await leftMargin.boundingBox();
-    const rightBox = await rightMargin.boundingBox();
-    expect(leftBox).not.toBeNull();
-    expect(rightBox).not.toBeNull();
+    const leftPageBox = await leftPage.boundingBox();
+    const leftAreaBox = await leftPage.locator(".page-box").boundingBox();
+    const rightPageBox = await rightPage.boundingBox();
+    const rightAreaBox = await rightPage.locator(".page-box").boundingBox();
+    expect(leftPageBox).not.toBeNull();
+    expect(leftAreaBox).not.toBeNull();
+    expect(rightPageBox).not.toBeNull();
+    expect(rightAreaBox).not.toBeNull();
 
     // Left page margin is 1cm (~37.8px), global margin is 5cm (~189px).
-    expect(leftBox!.width).toBeLessThan(rightBox!.width);
+    expect(leftAreaBox!.x - leftPageBox!.x).toBeLessThan(rightAreaBox!.x - rightPageBox!.x);
 });

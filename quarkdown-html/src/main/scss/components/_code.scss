@@ -58,6 +58,10 @@
       box-decoration-break: clone;
       -webkit-box-decoration-break: clone;
     }
+
+    .hljs-ln tr {
+      break-inside: avoid;
+    }
   }
 
   // Code block line numbers

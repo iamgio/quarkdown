@@ -3,16 +3,16 @@ import {suite} from "../../quarkdown";
 const {test, expect} = suite(__dirname);
 
 test("renders a full-bleed cover page", async (page) => {
-    const pages = page.locator(".pagedjs_page");
+    const pages = page.locator("paged-page");
     await expect(pages).toHaveCount(2);
 
     const firstPage = pages.nth(0);
     const secondPage = pages.nth(1);
 
     const firstPageBox = await firstPage.boundingBox();
-    const firstAreaBox = await firstPage.locator(".pagedjs_area").boundingBox();
+    const firstAreaBox = await firstPage.locator(".page-box").boundingBox();
     const secondPageBox = await secondPage.boundingBox();
-    const secondAreaBox = await secondPage.locator(".pagedjs_area").boundingBox();
+    const secondAreaBox = await secondPage.locator(".page-box").boundingBox();
 
     expect(firstPageBox).not.toBeNull();
     expect(firstAreaBox).not.toBeNull();

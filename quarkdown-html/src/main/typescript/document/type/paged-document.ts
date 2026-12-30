@@ -6,18 +6,14 @@ import {FootnotesPaged} from "../handlers/footnotes/footnotes-paged";
 import {SplitTablesPaged} from "../handlers/paged/split-tables-paged";
 import {SplitFiguresPaged} from "../handlers/paged/split-figures-paged";
 import {HeadingBreaksPaged} from "../handlers/paged/heading-breaks-paged";
-import {PagedNodeHandler} from "../handlers/paged/node/paged-node-handler";
-import {RepeatTableHeaders} from "../handlers/paged/node/repeat-table-headers";
-import {SplitOversizedTableRows} from "../handlers/paged/node/split-oversized-table-rows";
-import {RestoreCodeIndentation} from "../handlers/paged/node/restore-code-indentation";
+import {FirstInPagePaged} from "../handlers/paged/first-in-page-paged";
 import {PageNumbers} from "../handlers/page-numbers";
 import {PagedLikeQuarkdownDocument} from "../paged-like-quarkdown-document";
 import {ShowOnReady} from "../handlers/show-on-ready";
 import {PersistentHeadings} from "../handlers/persistent-headings";
-import {createTimeSlicedTick} from "../../queue/time-sliced-tick";
-import {snapOverflowToWordStart} from "../handlers/paged/word-boundary-breaks";
 import {DetachedFootnotes} from "../handlers/footnotes/detached-footnotes";
 import {PlaceFootnotes} from "../handlers/paged/node/place-footnotes";
+import {KaTeXLineHeights} from "../handlers/paged/katex-line-heights";
 
 declare const Paged: typeof import("pagedjs"); // global Paged at runtime
 
@@ -29,22 +25,23 @@ export class PagedDocument implements PagedLikeQuarkdownDocument {
     private readonly footnotes = new DetachedFootnotes();
 
     /**
-     * @returns The parent page of the given element.
+     * @returns The parent page content area of the given element.
      */
     getParentViewport(element: Element): HTMLElement | undefined {
-        return element.closest<HTMLElement>('.pagedjs_area') || undefined;
+        return element.closest<HTMLElement>('fragment-container') || undefined;
     }
 
     getPages(): HTMLElement[] {
-        return Array.from(document.querySelectorAll<HTMLElement>('.pagedjs_page'));
+        return Array.from(document.querySelectorAll<HTMLElement>('paged-page'));
     }
 
     getPage(element: HTMLElement): HTMLElement | undefined {
-        return element.closest<HTMLElement>('.pagedjs_page') || undefined;
+        return element.closest<HTMLElement>('paged-page') || undefined;
     }
 
     getPageNumber(page: HTMLElement): number {
-        return parseInt(page.dataset.pageNumber ?? "0");
+        const index = page.getAttribute('index');
+        return index !== null ? parseInt(index, 10) + 1 : 0;
     }
 
     getDisplayPageNumber(page: HTMLElement): string {
@@ -56,40 +53,50 @@ export class PagedDocument implements PagedLikeQuarkdownDocument {
     }
 
     getPageType(page: HTMLElement): "left" | "right" {
-        return page.classList.contains("pagedjs_right_page") ? "right" : "left";
+        return page.hasAttribute("recto") ? "right" : "left";
     }
 
     /**
      * Sets up pre-rendering to execute when DOM content is loaded,
-     * and registers the paged.js handlers that take part in pagination:
-     * the [node handlers][getNodeHandlers] and the snapping of page breaks to word boundaries.
+     * and registers the paged.js handlers that take part in pagination.
      */
     setupPreRenderingHook() {
         document.addEventListener("DOMContentLoaded", async () => await preRenderingExecutionQueue.execute());
 
-        const nodeHandlers = this.getNodeHandlers();
-        class PagedNodeHandlerDispatcher extends Paged.Handler {
-            renderNode(clone: Node, source: Node) {
-                nodeHandlers
-                    .filter(handler => handler.accepts(clone))
-                    .forEach(handler => handler.render(clone, source));
+        const placeFootnotes = new PlaceFootnotes(this.footnotes);
+        class FootnotePlacementHandler extends Paged.Handler {
+            afterLayout(input: import("pagedjs").AfterLayoutInput) {
+                return placeFootnotes.afterLayout(input);
+            }
+
+            renderFragment(input: import("pagedjs").RenderFragmentInput) {
+                placeFootnotes.renderFragment(input);
+            }
+
+            destroy() {
+                placeFootnotes.destroy();
             }
         }
 
-        class WordBoundaryBreaks extends Paged.Handler {
-            onOverflow(overflow: Range | undefined, rendered: Element, bounds: DOMRect) {
-                return overflow && snapOverflowToWordStart(overflow, bounds.right);
+        const katexLineHeights = new KaTeXLineHeights();
+        class KaTeXLineHeightsHandler extends Paged.Handler {
+            afterMeasure(input: import("pagedjs").AfterMeasureInput) {
+                katexLineHeights.afterMeasure(input);
+            }
+
+            layoutNode(input: import("pagedjs").LayoutNodeInput) {
+                return katexLineHeights.layoutNode(input);
             }
         }
 
-        Paged.registerHandlers(PagedNodeHandlerDispatcher, WordBoundaryBreaks);
+        Paged.registerHandlers(FootnotePlacementHandler, KaTeXLineHeightsHandler);
     }
 
     /** Sets up post-rendering to execute when paged.js is ready. */
     setupPostRenderingHook(): void {
         class PagedAfterReadyHandler extends Paged.Handler {
-            afterRendered() {
-                postRenderingExecutionQueue.execute().then();
+            async afterPreview() {
+                await postRenderingExecutionQueue.execute();
             }
         }
 
@@ -103,10 +110,6 @@ export class PagedDocument implements PagedLikeQuarkdownDocument {
         const previewer = (window as any).PagedPolyfill;
         if (!previewer) return;
 
-
-        // paged.js lays out one page per animation frame by default, idling until the next frame after each page.
-        // Its queue is given a time-sliced tick instead, which lays out pages back-to-back and yields to rendering periodically.
-        previewer.chunker.q.tick = createTimeSlicedTick();
         previewer.preview().then();
     }
 
@@ -115,24 +118,13 @@ export class PagedDocument implements PagedLikeQuarkdownDocument {
             new Sidebar(this),
             new ShowOnReady(this),
             new HeadingBreaksPaged(this),
+            new FirstInPagePaged(this),
             new SplitTablesPaged(this),
             new SplitFiguresPaged(this),
             new PageMarginsPaged(this),
             new PageNumbers(this),
             new PersistentHeadings(this),
             new FootnotesPaged(this, this.footnotes),
-        ];
-    }
-
-    /**
-     * @returns Handlers of single nodes rendered during pagination.
-     */
-    getNodeHandlers(): PagedNodeHandler[] {
-        return [
-            new RepeatTableHeaders(),
-            new SplitOversizedTableRows(),
-            new RestoreCodeIndentation(),
-            new PlaceFootnotes(this.footnotes),
         ];
     }
 }

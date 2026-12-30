@@ -11,7 +11,7 @@ testMatrix(
         // The background is painted on the page itself in paged documents,
         // and on the body for every other document type (see _viewport.scss).
         const target =
-            docType === "paged" ? page.locator(".pagedjs_page").first() : page.locator("body");
+            docType === "paged" ? page.locator("paged-page").first() : page.locator("body");
 
         await expect(target).toHaveCSS("background-color", background);
     }

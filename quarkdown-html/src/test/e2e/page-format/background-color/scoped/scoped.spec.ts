@@ -9,7 +9,7 @@ testMatrix(
     ["paged"],
     async (page) => {
         // Source has 4 pages; red background is scoped to pages 1..2.
-        const pages = page.locator(".pagedjs_page");
+        const pages = page.locator("paged-page");
         await expect(pages).toHaveCount(4);
 
         await expect(pages.nth(0)).toHaveCSS("background-color", RED);
