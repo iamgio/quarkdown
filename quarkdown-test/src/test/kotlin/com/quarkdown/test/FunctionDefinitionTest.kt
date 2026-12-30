@@ -1,6 +1,7 @@
 package com.quarkdown.test
 
 import com.quarkdown.core.function.error.InvalidArgumentCountException
+import com.quarkdown.core.function.error.UnresolvedReferenceException
 import com.quarkdown.rendering.markdown.extension.gfm
 import com.quarkdown.test.util.execute
 import kotlin.test.Test
@@ -245,6 +246,83 @@ class FunctionDefinitionTest {
             """.trimIndent(),
         ) {
             assertEquals("<p>3 2 1</p>", it)
+        }
+    }
+
+    @Test
+    fun `outer function parameter does not leak into called function via body`() {
+        assertFailsWith<UnresolvedReferenceException> {
+            execute(
+                """
+                .function {outer}
+                    outerParameter content:
+                    .content
+
+                .function {inner}
+                    .outerParameter
+
+                .outer {20}
+                    .inner
+                """.trimIndent(),
+            ) {}
+        }
+    }
+
+    @Test
+    fun `outer function parameter does not leak into directly called helper function`() {
+        assertFailsWith<UnresolvedReferenceException> {
+            execute(
+                """
+                .function {item}
+                    name:
+                    .name: .textsize
+
+                .function {board}
+                    textsize:
+                    .item {A}
+
+                .board {large}
+                """.trimIndent(),
+            ) {}
+        }
+    }
+
+    @Test
+    fun `local variable in caller function does not leak into or get mutated by called function`() {
+        execute(
+            """
+            .function {inner}
+                .var {x} {2}
+                .x
+
+            .function {outer}
+                .var {x} {1}
+                .inner
+
+                .x
+
+            .outer
+            """.trimIndent(),
+        ) {
+            assertEquals("<p>2</p><p>1</p>", it)
+        }
+    }
+
+    @Test
+    fun `lexically nested helper function still sees enclosing function parameters`() {
+        execute(
+            """
+            .function {board}
+                textsize:
+                .function {item}
+                    name:
+                    .name: .textsize
+                .item {A}
+
+            .board {large}
+            """.trimIndent(),
+        ) {
+            assertEquals("<p>A: large</p>", it)
         }
     }
 }

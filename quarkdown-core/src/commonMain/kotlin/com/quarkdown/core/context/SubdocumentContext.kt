@@ -24,6 +24,7 @@ open class SubdocumentContext(
     override val parent: MutableContext,
     subdocument: Subdocument,
     private val _fileSystem: FileSystem? = null,
+    functionScope: FunctionScope = FunctionScope(parent.functionScope),
 ) : MutableContext(
         flavor = parent.flavor,
         subdocument = subdocument,
@@ -32,7 +33,7 @@ open class SubdocumentContext(
                 sourceLocations = parent.attributes.sourceLocations,
                 sourceScopes = parent.attributes.sourceScopes,
             ),
-        functionScope = FunctionScope(parent.functionScope),
+        functionScope = functionScope,
     ),
     ChildContext<MutableContext> {
     override var attachedPipeline: Pipeline?
