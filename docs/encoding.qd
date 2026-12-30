@@ -1,0 +1,21 @@
+.docname {Encoding}
+
+The **`.encode {string} {format}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Encoding/encode.html} and **`.decode {string} {format}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Encoding/decode.html} functions convert strings to and from common text encodings.
+
+Supported formats:
+- `base64`: standard Base64 over UTF-8 bytes.
+- `base64url`: URL- and filename-safe Base64 over UTF-8 bytes.
+- `hex`: lowercase hexadecimal over UTF-8 bytes (decoding is case-insensitive).
+- `url`: URL percent-encoding (spaces become `%20`).
+
+.examplemirror
+    .encode {Hello, world!} format:{base64}
+
+    .decode {SGVsbG8sIHdvcmxkIQ==} format:{base64}
+
+Both functions support [chaining](syntax-of-a-function-call.qd#chaining-calls):
+
+.examplemirror
+    .var {text} {Hello, world!}
+
+    .text::encode {base64url}::decode {base64url}

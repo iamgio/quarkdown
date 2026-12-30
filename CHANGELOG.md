@@ -88,6 +88,22 @@ The new `.document` primitive function backs the document root. Extending it via
 
 Error boxes and stderr now show the stacktrace of the failing function call and their coordinates, as `path:line:column`.
 
+#### [String encoding and decoding with `.encode` and `.decode`](https://quarkdown.com/wiki/encoding)
+
+Added `.encode {string} {format}` and `.decode {string} {format}`, supporting `base64`, `base64url`, `hex`, and `url` formats.
+
+```markdown
+.encode {Hello, world!} format:{base64}
+
+.decode {SGVsbG8sIHdvcmxkIQ==} format:{base64}
+```
+
+> Output:
+>
+> SGVsbG8sIHdvcmxkIQ==
+> 
+> Hello, world!
+
 ### Changed
 
 #### Revamped `docs` layout
