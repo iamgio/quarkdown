@@ -16,6 +16,7 @@ open class SharedContext(
         flavor = parent.flavor,
         subdocument = parent.subdocument,
         functionScope = parent.functionScope,
+        providedValues = parent.providedValues,
     ),
     ChildContext<MutableContext> {
     override var attachedPipeline: Pipeline?

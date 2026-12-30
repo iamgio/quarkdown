@@ -44,6 +44,7 @@ open class BaseContext(
     libraries: List<Library> = emptyList(),
     override val subdocument: Subdocument = Subdocument.Root,
     override val functionScope: FunctionScope = FunctionScope(),
+    override val providedValues: ProvidedValues = ProvidedValues(),
 ) : Context {
     init {
         libraries.forEach(functionScope::add)

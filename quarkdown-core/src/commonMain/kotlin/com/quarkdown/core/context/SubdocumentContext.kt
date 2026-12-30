@@ -34,6 +34,7 @@ open class SubdocumentContext(
                 sourceScopes = parent.attributes.sourceScopes,
             ),
         functionScope = functionScope,
+        providedValues = ProvidedValues(parent.providedValues),
     ),
     ChildContext<MutableContext> {
     override var attachedPipeline: Pipeline?

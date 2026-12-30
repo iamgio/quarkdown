@@ -1,0 +1,64 @@
+.docname {Context propagation}
+
+When creating reusable components and [functions](declaring-functions.qd), you may want to share configuration and other environment values down the call stack.
+
+## Providing and reading values
+
+- **`.provide {key} {value}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Flow/provide.html} attaches a value to `key` for the current scope and every function called within it.
+- **`.context {key}`** .docslink {quarkdown-stdlib/com.quarkdown.stdlib.module.Flow/context.html} reads the nearest provided value for `key`.
+
+.examplemirror prelude:{Here, we propagate the value of `currency` from `\.pricing` down to `\.plan`:}
+    .function {plan}
+        name price:
+        .box {.name plan}
+            .price .context {currency} per month
+
+    .function {pricing}
+        currency:
+        .provide {currency} {.currency}
+
+        .plan {Starter} {9}
+
+        .plan {Pro} {29}
+
+    .pricing {EUR}
+
+## Fallback values
+
+If no active scope provides a value for `key`, `.context {key}` returns [`None`](none.qd).
+Chain it with [`.otherwise`](none.qd#operations) to define a fallback when a function is called outside a provider:
+
+.examplemirror
+    .function {plan}
+        name price:
+        .box {.name}
+            .price .context {currency}::otherwise {USD} per month
+
+    .function {pricing}
+        currency:
+        .provide {currency} {.currency}
+
+        .plan {Starter} {9}
+
+    .pricing {EUR}
+
+    .plan {Other plan} {5}
+
+Just like [`.var`](variables.qd#block-variables), `.provide` accepts a value of [any type](typing.qd) and can also take an indented [body argument](syntax-of-a-function-call.qd#the-body-argument).
+
+.examplemirror
+    .function {post}
+        text:
+        .text
+
+        .context {signature}
+
+    .function {newsletter}
+        .provide {signature}
+            Sincerely,
+
+            .text {*Quarkdown Labs*} variant:{smallcaps}
+
+        .post {Welcome to Quarkdown!}
+
+    .newsletter
