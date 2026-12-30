@@ -166,6 +166,18 @@ class FunctionCompletionSupplierTest {
             withBlankIndentedLine.first { it.label == COLUMN_FUNCTION }.insertionSnippet,
         )
 
+        val withBlankLineBeforeBody = getCompletions(".\n\n    hello", CursorPosition(0, 1))
+        assertEquals(
+            $$"align {${1|start,center,end|}}",
+            withBlankLineBeforeBody.first { it.label == ALIGN_FUNCTION }.insertionSnippet,
+        )
+
+        val withTwoSpaceBody = getCompletions(".\n  hello", CursorPosition(0, 1))
+        assertEquals(
+            $$"align {${1|start,center,end|}}",
+            withTwoSpaceBody.first { it.label == ALIGN_FUNCTION }.insertionSnippet,
+        )
+
         val indentedCallWithDeeperBody = getCompletions("    .\n        hello", CursorPosition(0, 5))
         assertEquals(
             $$"align {${1|start,center,end|}}",
@@ -193,9 +205,11 @@ class FunctionCompletionSupplierTest {
             listOf(
                 "." to CursorPosition(0, 1),
                 ".\nhello" to CursorPosition(0, 1),
+                ".\n hello" to CursorPosition(0, 1),
                 ".\n" to CursorPosition(0, 1),
-                ".\n\n    hello" to CursorPosition(0, 1),
+                ".\n\nhello" to CursorPosition(0, 1),
                 "    .\n    hello" to CursorPosition(0, 5),
+                "    .\n     hello" to CursorPosition(0, 5),
                 "    .\n    " to CursorPosition(0, 5),
                 "    .\n  hello" to CursorPosition(0, 5),
             )

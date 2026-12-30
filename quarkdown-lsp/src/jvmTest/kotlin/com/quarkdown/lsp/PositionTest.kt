@@ -63,13 +63,16 @@ class PositionTest {
     fun `has following indented line`() {
         assertTrue(".\n    hello".hasFollowingIndentedLine(1))
         assertTrue(".\n    ".hasFollowingIndentedLine(1))
+        assertTrue(".\n\n    hello".hasFollowingIndentedLine(1))
+        assertTrue(".\n  hello".hasFollowingIndentedLine(1, minExtraIndent = 2))
         assertTrue("    .\n        hello".hasFollowingIndentedLine(5))
         assertTrue("\t.\n\t\thello".hasFollowingIndentedLine(2))
 
         assertFalse(".".hasFollowingIndentedLine(1))
         assertFalse(".\n".hasFollowingIndentedLine(1))
         assertFalse(".\nhello".hasFollowingIndentedLine(1))
-        assertFalse(".\n\n    hello".hasFollowingIndentedLine(1))
+        assertFalse(".\n hello".hasFollowingIndentedLine(1, minExtraIndent = 2))
+        assertFalse(".\n\nhello".hasFollowingIndentedLine(1))
         assertFalse("    .\n    hello".hasFollowingIndentedLine(5))
         assertFalse("    .\n  hello".hasFollowingIndentedLine(5))
     }

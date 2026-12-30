@@ -82,13 +82,28 @@ fun String.lineStartOffset(offset: Int): Int = lastIndexOf('\n', startIndex = of
 
 /**
  * @param offset character offset within the current line
- * @return `true` if a line immediately follows the line at [offset] and has strictly greater leading indentation
+ * @param minExtraIndent minimum additional indentation width required on the following line
+ * @return `true` if a following line (skipping any intervening blank lines) has at least [minExtraIndent]
+ *         more leading indentation than the line at [offset]
  */
-fun String.hasFollowingIndentedLine(offset: Int): Boolean {
+fun String.hasFollowingIndentedLine(
+    offset: Int,
+    minExtraIndent: Int = 1,
+): Boolean {
     val safeOffset = offset.coerceIn(0, length)
-    val nextLineBreak = indexOf('\n', startIndex = safeOffset)
-    if (nextLineBreak < 0) return false
-    return indentationWidthAt(nextLineBreak + 1) > indentationWidthAt(lineStartOffset(safeOffset))
+    val requiredIndent = indentationWidthAt(lineStartOffset(safeOffset)) + minExtraIndent
+
+    var lineBreak = indexOf('\n', startIndex = safeOffset)
+    while (lineBreak >= 0) {
+        val lineStart = lineBreak + 1
+        if (indentationWidthAt(lineStart) >= requiredIndent) return true
+
+        val nextBreak = indexOf('\n', startIndex = lineStart)
+        val lineEnd = if (nextBreak >= 0) nextBreak else length
+        if ((lineStart until lineEnd).any { !this[it].isWhitespace() }) return false
+        lineBreak = nextBreak
+    }
+    return false
 }
 
 private fun String.indentationWidthAt(lineStart: Int): Int {

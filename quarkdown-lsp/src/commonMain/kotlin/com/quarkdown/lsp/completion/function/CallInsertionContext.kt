@@ -23,6 +23,9 @@ data class CallInsertionContext(
     val hasFollowingBody: Boolean = false,
 ) {
     companion object {
+        // Matches FunctionCallGrammar's minimum body indentation (at least two spaces or one tab).
+        private const val MIN_BODY_INDENT = 2
+
         private val FOLLOWING_CONTENT_PATTERN =
             with(QuarkdownPatterns.FunctionCall) {
                 val argBegin = Regex.escape(ARGUMENT_BEGIN)
@@ -50,7 +53,7 @@ data class CallInsertionContext(
                 chained = chained,
                 inline = isInline(text, callStartOffset),
                 hasFollowingContent = FOLLOWING_CONTENT_PATTERN.matchesAt(text, cursorOffset.coerceIn(0, text.length)),
-                hasFollowingBody = text.hasFollowingIndentedLine(cursorOffset),
+                hasFollowingBody = text.hasFollowingIndentedLine(cursorOffset, minExtraIndent = MIN_BODY_INDENT),
             )
 
         private fun isInline(
