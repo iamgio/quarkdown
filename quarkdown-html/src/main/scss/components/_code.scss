@@ -108,7 +108,7 @@
     }
   }
 
-  :is(pre, figure):has(code[data-callouts]) {
+  :is(pre, figure).has-code-callouts {
     margin-bottom: 0;
   }
 

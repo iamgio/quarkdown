@@ -1,14 +1,9 @@
-:root:has(> body.quarkdown-paged) {
-  color-scheme: light;
-}
-
 body.quarkdown-paged {
-  // Paged rendering is not yet complete
-  &:not(:has(.pagedjs_page)) {
-    opacity: 0;
-  }
+  color-scheme: light;
 
   @media screen, pagedjs-ignore {
+    // Hidden until ShowOnReady sets inline opacity: 1 after pagination completes.
+    opacity: 0;
     background-color: lightgray;
 
     .pagedjs_page {

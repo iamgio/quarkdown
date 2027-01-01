@@ -117,7 +117,7 @@ class CodeTest {
             """.trimIndent(),
         ) {
             assertEquals(
-                "<pre><code data-callouts=\"1,3\">code 1\ncode 2\ncode 3</code></pre>" +
+                "<pre class=\"has-code-callouts\"><code data-callouts=\"1,3\">code 1\ncode 2\ncode 3</code></pre>" +
                     "<ul class=\"code-callouts\">" +
                     "<li class=\"code-callout\"><span class=\"code-callout-marker\">1</span>First line</li>" +
                     "<li class=\"code-callout\"><span class=\"code-callout-marker\">2</span>Third line</li>" +
@@ -139,7 +139,7 @@ class CodeTest {
             """.trimIndent(),
         ) {
             assertEquals(
-                "<pre><code data-callouts=\"2\">Line 1\nLine 2\n\nLine 3</code></pre>" +
+                "<pre class=\"has-code-callouts\"><code data-callouts=\"2\">Line 1\nLine 2\n\nLine 3</code></pre>" +
                     "<ul class=\"code-callouts\">" +
                     "<li class=\"code-callout\"><span class=\"code-callout-marker\">1</span>Second line</li>" +
                     "</ul>",
@@ -177,7 +177,7 @@ class CodeTest {
             """.trimIndent(),
         ) {
             assertEquals(
-                "<pre>" +
+                "<pre class=\"has-code-callouts\">" +
                     "<code class=\"focus-lines\" data-callouts=\"2\" data-focus-start=\"2\" data-focus-end=\"3\">" +
                     "code 1\ncode 2\ncode 3" +
                     "</code>" +

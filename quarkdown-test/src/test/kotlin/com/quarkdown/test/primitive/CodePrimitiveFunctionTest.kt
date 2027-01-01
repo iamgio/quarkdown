@@ -120,7 +120,9 @@ class CodePrimitiveFunctionTest {
             """.trimIndent(),
         ) {
             assertEquals(
-                "<pre><code class=\"language-kotlin\" data-callouts=\"1\">println(&quot;Hello&quot;)</code></pre>" +
+                "<pre class=\"has-code-callouts\">" +
+                    "<code class=\"language-kotlin\" data-callouts=\"1\">println(&quot;Hello&quot;)</code>" +
+                    "</pre>" +
                     "<ul class=\"code-callouts\">" +
                     "<li class=\"code-callout\"><span class=\"code-callout-marker\">1</span>Prints a greeting</li>" +
                     "</ul>" +

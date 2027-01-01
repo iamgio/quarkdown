@@ -142,6 +142,8 @@ open class BaseHtmlNodeRenderer(
 
     override fun visit(node: Code) =
         buildTag("pre") {
+            className("has-code-callouts".takeIf { node.callouts.isNotEmpty() })
+
             tag("code") {
                 +escapeCriticalContent(node.content)
 

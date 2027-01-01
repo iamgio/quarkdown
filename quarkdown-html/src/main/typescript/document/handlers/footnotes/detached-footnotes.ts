@@ -24,6 +24,11 @@ export class DetachedFootnotes {
         });
     }
 
+    /** Whether no footnotes have been detached. */
+    get isEmpty(): boolean {
+        return this.definitions.size === 0;
+    }
+
     /**
      * @param anchor a reference marked by {@link detach}, or a clone of it
      * @returns the detached definition the anchor refers to, if any

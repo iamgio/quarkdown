@@ -648,6 +648,7 @@ class QuarkdownHtmlNodeRenderer(
         val code =
             if (node.requiresFigure) {
                 buildTag("figure") {
+                    className("has-code-callouts".takeIf { node.callouts.isNotEmpty() })
                     helper.captionedContent(this, node, positionProvider = { codeBlocks }) {
                         +block
                     }

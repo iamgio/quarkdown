@@ -17,7 +17,7 @@
     --qd-docs-search-border-color: rgb(193, 195, 200);
     --qd-docs-search-focused-border: var(--qd-main-color);
 
-    &:has(.quarkdown-paged) {
+    &:where(:has(> .quarkdown-paged)) {
         --qd-main-color: black;
     }
 
