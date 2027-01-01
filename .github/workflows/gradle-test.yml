@@ -14,7 +14,7 @@ jobs:
       matrix:
         os:
           - ubuntu-latest      # x64
-          - ubuntu-24.04-arm   # arm64
+          - ubuntu-26.04-arm   # arm64
           - windows-latest     # x64
           - windows-11-arm     # arm64
 
@@ -52,7 +52,7 @@ jobs:
       matrix:
         os:
           - ubuntu-latest      # x64
-          - ubuntu-24.04-arm   # arm64
+          - ubuntu-26.04-arm   # arm64
 
     steps:
       - uses: iamgio/quarkdown/.github/actions/setup-environment@main
@@ -119,7 +119,7 @@ jobs:
       matrix:
         os:
           - ubuntu-latest      # x64
-          - ubuntu-24.04-arm   # arm64
+          - ubuntu-26.04-arm   # arm64
 
     steps:
       - name: Download CLI artifact
