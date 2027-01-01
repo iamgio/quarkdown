@@ -17,11 +17,6 @@ COPY . /app
 # Build the distribution
 RUN ./gradlew --no-daemon installDist
 
-# For testing purposes, replace the Gradle build with the following to reduce delays.
-# RUN mkdir -p build/install
-# RUN curl -L -o quarkdown.zip https://github.com/iamgio/quarkdown/releases/download/latest/quarkdown.zip \
-#     && unzip quarkdown.zip -d build/install && rm quarkdown.zip
-
 # Run stage
 FROM docker.io/chromedp/headless-shell:${HEADLESS_SHELL_VERSION} AS runner
 
