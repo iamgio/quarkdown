@@ -3,7 +3,7 @@
 ARG HEADLESS_SHELL_VERSION=156.0.8078.12
 
 # Build stage via Gradle
-FROM gradle:8.14.3-jdk17 AS builder
+FROM gradle:9.9.3-jdk17 AS builder
 
 USER root
 RUN apt-get update \
@@ -19,7 +19,7 @@ WORKDIR /app
 COPY --chown=gradle:gradle . /app
 
 # Build the distribution zip
-RUN gradle --no-daemon distZip
+RUN ./gradlew --no-daemon distZip
 
 # For testing purposes, replace the Gradle build with the following to reduce delays.
 # RUN mkdir -p build/distributions
