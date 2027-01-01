@@ -18,12 +18,19 @@ concurrency:
 
 jobs:
   smoke-test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest      # x64
+          - ubuntu-26.04-arm   # arm64
 
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
     - name: Check Chrome version pin is in sync
+      if: matrix.os == 'ubuntu-latest'
       run: |
         PROPERTIES=quarkdown-html-pdf/scripts/chrome.properties
         VERSION=$(grep '^version=' $PROPERTIES | cut -d= -f2)
@@ -33,6 +40,7 @@ jobs:
         fi
 
     - name: Check browser archive checksums match the pinned ones
+      if: matrix.os == 'ubuntu-latest'
       run: |
         PROPERTIES=quarkdown-html-pdf/scripts/chrome.properties
         VERSION=$(grep '^version=' $PROPERTIES | cut -d= -f2)
