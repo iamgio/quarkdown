@@ -3,30 +3,19 @@
 ARG HEADLESS_SHELL_VERSION=156.0.8078.12
 
 # Build stage via Gradle
-FROM gradle:9.9.3-jdk17 AS builder
+FROM eclipse-temurin:17-jdk AS builder
 
-USER root
 RUN apt-get update \
     && apt-get install -y --no-install-recommends nodejs npm \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
-RUN mkdir -p /app && chown -R gradle:gradle /app
-
-USER gradle
 
 WORKDIR /app
 
-COPY --chown=gradle:gradle . /app
+COPY . /app
 
-# Build the distribution zip
-RUN ./gradlew --no-daemon distZip
-
-# For testing purposes, replace the Gradle build with the following to reduce delays.
-# RUN mkdir -p build/distributions
-# RUN curl -L -o build/distributions/quarkdown.zip https://github.com/iamgio/quarkdown/releases/download/latest/quarkdown.zip
-
-WORKDIR build/distributions
-RUN unzip quarkdown.zip && rm quarkdown.zip
+# Build the distribution
+RUN ./gradlew --no-daemon installDist
 
 # Run stage
 FROM docker.io/chromedp/headless-shell:${HEADLESS_SHELL_VERSION} AS runner
@@ -44,7 +33,7 @@ ENV QD_CHROME_PATH="/headless-shell/headless-shell" \
     QD_NO_SANDBOX="true"
 
 WORKDIR /app
-COPY --from=builder /app/build/distributions/quarkdown quarkdown
+COPY --from=builder /app/build/install/quarkdown quarkdown
 ENV PATH="/app/quarkdown/bin:${PATH}"
 
 ENTRYPOINT ["quarkdown"]

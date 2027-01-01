@@ -104,6 +104,12 @@ Added `.encode {string} {format}` and `.decode {string} {format}`, supporting `b
 > 
 > Hello, world!
 
+#### ARM64 Docker image
+
+The Docker image is now published for `linux/arm64` alongside `linux/amd64`.
+
+Thanks @dddanielliu!
+
 ### Changed
 
 #### Revamped `docs` layout
