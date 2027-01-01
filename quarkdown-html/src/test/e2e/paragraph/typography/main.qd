@@ -1,1 +1,10 @@
-.loremipsum
+## Sample Heading
+
+.loremipsum `inlineCode`[^1]
+
+- Tight list item
+
+.figure caption:{Figure caption}
+    Placeholder
+
+[^1]: Footnote text
