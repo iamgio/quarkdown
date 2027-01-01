@@ -22,7 +22,8 @@ export class PlaceFootnotes extends PagedNodeHandler<Element> {
     }
 
     accepts(clone: Node): clone is Element {
-        return clone instanceof Element && (clone.matches(ANCHOR_SELECTOR) || clone.querySelector(ANCHOR_SELECTOR) !== null);
+        if (this.footnotes.isEmpty || !(clone instanceof Element)) return false;
+        return clone.matches(ANCHOR_SELECTOR) || clone.querySelector(ANCHOR_SELECTOR) !== null;
     }
 
     render(clone: Element) {
@@ -33,10 +34,11 @@ export class PlaceFootnotes extends PagedNodeHandler<Element> {
     private place(anchor: Element) {
         const definition = this.footnotes.definitionOf(anchor);
         const area = anchor.closest<HTMLElement>('.pagedjs_area');
-        if (!definition || !area || isCarriedOver(anchor, area)) return;
+        if (!definition || !area) return;
 
         const footnoteArea = footnoteAreaOf(area);
         if (!footnoteArea || definition.parentElement === footnoteArea.inner) return;
+        if (isCarriedOver(anchor, area)) return;
 
         const previousArea = definition.closest<HTMLElement>('.pagedjs_area');
         footnoteArea.inner.appendChild(definition);

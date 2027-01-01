@@ -20,3 +20,27 @@ The quick brown fox jumps over the lazy dog. This is a separator text.
 | **Player 1** | W, Space | A         | D          | Shift   | CTRL   |
 | **Player 2** | Up       | Left      | Right      | X       | Z      |
 "Key bindings of the game."
+
+| #  | Element    | Symbol | Atomic Mass |
+|----|------------|--------|-------------|
+| 1  | Hydrogen   | H      | 1.008       |
+| 2  | Helium     | He     | 4.003       |
+| 3  | Lithium    | Li     | 6.941       |
+| 4  | Beryllium  | Be     | 9.012       |
+| 5  | Boron      | B      | 10.81       |
+| 6  | Carbon     | C      | 12.01       |
+| 7  | Nitrogen   | N      | 14.01       |
+| 8  | Oxygen     | O      | 16.00       |
+| 9  | Fluorine   | F      | 19.00       |
+| 10 | Neon       | Ne     | 20.18       |
+| 11 | Sodium     | Na     | 22.99       |
+| 12 | Magnesium  | Mg     | 24.31       |
+| 13 | Aluminum   | Al     | 26.98       |
+| 14 | Silicon    | Si     | 28.09       |
+| 15 | Phosphorus | P      | 30.97       |
+| 16 | Sulfur     | S      | 32.06       |
+| 17 | Chlorine   | Cl     | 35.45       |
+| 18 | Argon      | Ar     | 39.95       |
+| 19 | Potassium  | K      | 39.10       |
+| 20 | Calcium    | Ca     | 40.08       |
+"A long table spanning across pages."

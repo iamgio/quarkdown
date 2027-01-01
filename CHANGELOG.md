@@ -110,6 +110,10 @@ Added `.encode {string} {format}` and `.decode {string} {format}`, supporting `b
 
 Revamped the `.doctype {docs}` layout, styling, and navigation interactions for a modern documentation experience across desktop, tablet, and mobile viewports. Check it out on [quarkdown.com/wiki](https://quarkdown.com/wiki).
 
+#### Faster `paged` pagination and rendering
+
+Improved runtime performance for `paged` documents, where pagination is now up to ~2x faster on long documents.
+
 #### Language server: smoother completions
 
 The language server's completion engine now provides more accurate and context-aware suggestions, including:
