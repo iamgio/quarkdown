@@ -409,7 +409,7 @@ A special thanks to all the sponsors who [supported this project](https://github
 
 <p align="center">
   <a href="https://github.com/vitto4"><img src="https://avatars.githubusercontent.com/u/128498605?v=4" alt="vitto4" width="60"></a>
-  <a href="https://github.com/aaditkamat"><img src="https://avatars.githubusercontent.com/u/30969577?v=4" alt="aaditkamat" width="60"></a>
+  <a href="https://github.com/VibeDoctor-io"><img src="https://avatars.githubusercontent.com/u/276422340?v=4" alt="VibeDoctor-io" width="60"></a>
 </p>
 
 <p align="center">
@@ -418,6 +418,7 @@ A special thanks to all the sponsors who [supported this project](https://github
   <a href="https://github.com/Pallandos"><img src="https://avatars.githubusercontent.com/u/146179143?v=4" alt="Pallandos" width="35"></a>
   <a href="https://github.com/imogenxingren"><img src="https://avatars.githubusercontent.com/u/36161957?v=4" alt="imogenxingren" width="35"></a>
   <a href="https://github.com/serkonda7"><img src="https://avatars.githubusercontent.com/u/40118727?v=4" alt="serkonda7" width="35"></a>
+  <a href="https://github.com/aaditkamat"><img src="https://avatars.githubusercontent.com/u/30969577?v=4" alt="aaditkamat" width="35"></a>
 </p>
 
 ## Concept
