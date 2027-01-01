@@ -126,6 +126,12 @@ The language server's completion engine now provides more accurate and context-a
 
 Math formulas now use a slimmer font weight that mirrors LaTeX's rendering.
 
+#### Improved text wrapping and hyphenation
+
+Documents now have more natural line breaking and justification across headings, captions, paragraphs, lists, footnotes, and inline code.
+
+<img width="600" alt="Before and after text wrapping and hyphenation" src="https://github.com/user-attachments/assets/a803a1f3-bfe1-4505-934f-22e5ebfec644" />
+
 #### [`.keybinding`](https://quarkdown.com/wiki/keybindings)
 
 - Added the `platform` parameter (`auto`, `pc`, `macos`) to force PC or macOS modifier labels.

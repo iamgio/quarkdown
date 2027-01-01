@@ -9,13 +9,22 @@
     text-indent: var(--qd-paragraph-text-indent);
   }
 
-  &:not(.quarkdown-slides) p {
-    hyphens: auto;
+  &:not(.quarkdown-slides) {
+    p, li:not(nav li), caption, figcaption, .footnote-definition {
+      hyphens: auto;
+      hyphenate-limit-chars: 6 3 2;
+    }
+  }
+
+  p, li:not(nav li), .footnote-definition {
+    text-wrap: pretty;
   }
 
   p, li, td, caption, figcaption, .footnote-definition {
     line-height: var(--qd-line-height);
     letter-spacing: var(--qd-letter-spacing);
+    font-kerning: normal;
+    font-variant-ligatures: common-ligatures contextual;
   }
 }
 
